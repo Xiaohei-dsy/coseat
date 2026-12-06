@@ -7,7 +7,11 @@ import { botTarget, callBotRpc } from '@/lib/bot-hosts'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { BOTS_GROUP_ATTACHMENTS_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
-import type { BotGroup, BotGroupMessage } from '../../../../shared/bots/bot-group'
+import type {
+  BotGroup,
+  BotGroupMessage,
+  BotGroupMessageReplyTo
+} from '../../../../shared/bots/bot-group'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import type { NativeChatStructuredComposerTransport } from '../native-chat/composer/submit/native-chat-structured-composer-transport'
@@ -26,16 +30,20 @@ async function sendBotGroupPost({
   threadId,
   text,
   images,
+  replyTo,
   setSending,
   onSent,
+  onClearReplyTo,
   onError
 }: {
   group: BotGroup
   threadId: string | undefined
   text: string
   images: readonly string[]
+  replyTo?: BotGroupMessageReplyTo | null
   setSending: (sending: boolean) => void
   onSent: (message: BotGroupMessage) => void
+  onClearReplyTo?: () => void
   onError: (error: string | null) => void
 }): Promise<boolean> {
   setSending(true)
@@ -46,8 +54,10 @@ async function sendBotGroupPost({
       revision: group.revision,
       messageId: createBrowserUuid(),
       text,
-      ...(images.length > 0 ? { images } : {})
+      ...(images.length > 0 ? { images } : {}),
+      ...(replyTo ? { replyTo } : {})
     })
+    onClearReplyTo?.()
     onSent(message)
     onError(null)
     return true
@@ -64,6 +74,8 @@ export function useBotGroupComposerTransport({
   threadId,
   group,
   chosen,
+  replyTo,
+  onClearReplyTo,
   onSent,
   onError
 }: {
@@ -71,6 +83,8 @@ export function useBotGroupComposerTransport({
   threadId: string | undefined
   group: BotGroup | undefined
   chosen: BotGroupSession | undefined
+  replyTo?: BotGroupMessageReplyTo | null
+  onClearReplyTo?: () => void
   onSent: (message: BotGroupMessage) => void
   onError: (error: string | null) => void
 }): NativeChatStructuredComposerTransport {
@@ -120,8 +134,10 @@ export function useBotGroupComposerTransport({
         threadId,
         text,
         images: attachments.map(({ path }) => path),
+        replyTo,
         setSending,
         onSent,
+        onClearReplyTo,
         onError
       })
     },

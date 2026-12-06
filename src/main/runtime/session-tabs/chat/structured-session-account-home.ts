@@ -4,12 +4,39 @@ import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-p
 import { resolveHostStructuredAgentLaunchEnvironment } from '../../agent-session/launch/structured-agent-launch-support'
 import { agentWorkspaceTrustDecisionForWorkspace } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import { OrcaRuntimeWithStructuredSessionCliWriterHost } from './structured-session-cli-writer-host'
-import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import {
+  agentSessionAccountHome,
+  agentSessionAccountHomePath,
+  type AgentSessionAccountHome
+} from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import { botOfHomeWorkspace } from '../../../../shared/bots/bot-homes'
+import {
+  isBotIsolatedCodexHomeEnabled,
+  prepareBotIsolatedCodexHome,
+  resolveBotIsolatedCodexHomePath
+} from '../../../codex/configuration/homes/bot-isolated-codex-home'
+import { getSystemCodexHomePath } from '../../../codex/configuration/homes/codex-home-paths'
+import { hasCustomCodexHomeOverride } from '../../../codex/configuration/homes/codex-real-home-path'
 import { normalizeCodexRuntimeSelection } from '../../../codex-accounts/account-management/runtime-selection'
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 
 export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRuntimeWithStructuredSessionCliWriterHost {
+  private shouldIsolateBotCodexHome(
+    agent: StructuredAgentId,
+    location: AgentSessionRecord['location'] | null | undefined,
+    launchEnv: NodeJS.ProcessEnv
+  ): boolean {
+    return (
+      isBotIsolatedCodexHomeEnabled() &&
+      agent === 'codex' &&
+      location?.workspaceKind === 'folder' &&
+      !location.wslDistro &&
+      !hasCustomCodexHomeOverride(launchEnv) &&
+      Boolean(botOfHomeWorkspace(this.requireStore().getBots?.() ?? [], location.workspaceId))
+    )
+  }
+
   /** Resolve account home through this host's agent registration; null means unregistered and create refuses. */
   protected structuredAgentAccountHomeResolver(
     agent: StructuredAgentId,
@@ -21,8 +48,15 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     if (!registration) {
       return null
     }
-    return async ({ launchEnv, location }, permissionMode?: string) =>
-      registration.resolveAccountHome(
+    return async ({ launchEnv, location }, permissionMode?: string) => {
+      const isolateBotCodex = this.shouldIsolateBotCodexHome(agent, location, launchEnv)
+      if (isolateBotCodex && purpose !== 'launch') {
+        return agentSessionAccountHome(
+          { accountHomeVariable: 'CODEX_HOME' },
+          resolveBotIsolatedCodexHomePath(getProfileUserDataPath())
+        )
+      }
+      const resolved = await registration.resolveAccountHome(
         {
           launchEnv,
           location: location ?? null,
@@ -54,6 +88,15 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
           hostSettings: () => this.requireStore().getSettings()
         }
       )
+      if (isolateBotCodex && purpose === 'launch') {
+        const isolatedHome = await prepareBotIsolatedCodexHome({
+          sourceHome: agentSessionAccountHomePath(resolved) || getSystemCodexHomePath(),
+          isolatedHome: resolveBotIsolatedCodexHomePath(getProfileUserDataPath())
+        })
+        return agentSessionAccountHome({ accountHomeVariable: 'CODEX_HOME' }, isolatedHome)
+      }
+      return resolved
+    }
   }
 
   /** The account home a start of this chat would launch under now, read without side effects; null

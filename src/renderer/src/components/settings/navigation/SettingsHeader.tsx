@@ -27,7 +27,7 @@ export function SettingsHeader({
 }: SettingsHeaderProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border px-5 text-sm">
+    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border/70 bg-background/80 px-6 text-sm backdrop-blur-sm">
       <nav
         aria-label={t('settings.breadcrumb.label', 'Settings breadcrumb')}
         className="flex min-w-0 items-center gap-2"
@@ -55,15 +55,15 @@ export function SettingsHeader({
         {subPageTitle ? (
           <>
             <BreadcrumbButton onClick={onParent}>{title}</BreadcrumbButton>
-            <span aria-hidden="true" className="text-muted-foreground">
+            <span aria-hidden="true" className="text-muted-foreground/60">
               /
             </span>
-            <span aria-current="page" className="truncate">
+            <span aria-current="page" className="truncate font-medium text-foreground">
               {subPageTitle}
             </span>
           </>
         ) : (
-          <span aria-current="page" className="truncate">
+          <span aria-current="page" className="truncate font-medium text-foreground">
             {title}
           </span>
         )}

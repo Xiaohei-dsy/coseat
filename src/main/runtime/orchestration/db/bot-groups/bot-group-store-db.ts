@@ -5,7 +5,11 @@ import {
   type LegacyBotGroup
 } from '../../../../../shared/bots/bot-group-schema'
 import type { BotGroup, BotGroupLatest } from '../../../../../shared/bots/bot-group'
-import { withoutClearedRoster } from '../../../../bots/bot-group-store-tables'
+import {
+  ensureCoseatBotGroupExtensionTables,
+  withoutClearedRoster
+} from '../../../../bots/bot-group-store-tables'
+import { serializeGroupRecordWithRosters } from '../../../../external-agent-gateway/external-group-store-queries'
 import type { OrchestrationDbConnection } from '../orchestration-db'
 import {
   appendBotGroupMessage,
@@ -117,6 +121,7 @@ export function ensureBotGroupTables(this: OrchestrationDbConnection): boolean {
     CREATE TABLE IF NOT EXISTS bot_group_remote_asks_scanned (id INTEGER PRIMARY KEY CHECK (id = 1), sequence INTEGER NOT NULL);`)
   ensureBotGroupReplyIntents(this)
   ensureBotGroupReplyTables(this)
+  ensureCoseatBotGroupExtensionTables(this.db)
   for (const [table, field] of KEPT_FIELDS) {
     this.db.exec(keepFieldTrigger(table, field))
   }
@@ -226,12 +231,11 @@ export function botGroupExists(this: OrchestrationDbConnection, groupId: string)
   return this.db.prepare('SELECT 1 FROM bot_groups WHERE id = ?').get(groupId) !== undefined
 }
 
+const PUT_BOT_GROUP_SQL =
+  'INSERT INTO bot_groups(id, record) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET record = excluded.record'
+
 export function putBotGroup(this: OrchestrationDbConnection, group: BotGroup): void {
-  this.db
-    .prepare(
-      'INSERT INTO bot_groups(id, record) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET record = excluded.record'
-    )
-    .run(group.id, JSON.stringify({ ...group, remoteMembers: group.remoteMembers ?? [] }))
+  this.db.prepare(PUT_BOT_GROUP_SQL).run(group.id, serializeGroupRecordWithRosters(group))
 }
 
 export function deleteBotGroup(this: OrchestrationDbConnection, groupId: string): void {

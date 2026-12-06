@@ -33,7 +33,7 @@ export default function WebConnect({
   const t = useTranslate()
   const existingEnvironment = readStoredWebRuntimeEnvironment()
   const [name, setName] = useState(
-    (!confirmReplacingSavedServer && existingEnvironment?.name) || 'Orca Server'
+    (!confirmReplacingSavedServer && existingEnvironment?.name) || 'Coseat Server'
   )
   const [pairingCode, setPairingCode] = useState(initialPairingInput ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -46,7 +46,7 @@ export default function WebConnect({
   const connect = async (): Promise<void> => {
     setError(null)
     if (!parsedOffer) {
-      setError('Enter a valid Orca pairing URL or pairing code.')
+      setError('Enter a valid Coseat pairing URL or pairing code.')
       return
     }
     if (parsedOffer.scope === 'mobile') {
@@ -60,7 +60,7 @@ export default function WebConnect({
     }
     if (isMixedContentWebSocket(parsedOffer.endpoint)) {
       setError(
-        'This HTTPS page cannot connect to a plain ws:// Orca server. Open the web client over HTTP or pair with a wss:// endpoint.'
+        'This HTTPS page cannot connect to a plain ws:// Coseat server. Open the web client over HTTP or pair with a wss:// endpoint.'
       )
       return
     }

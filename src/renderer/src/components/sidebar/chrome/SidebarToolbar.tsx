@@ -4,10 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 import { ScrollToCurrentWorkspaceToolbarButton } from '../worktree-list/navigation/ScrollToCurrentWorkspaceToolbarButton'
-import { SidebarSettingsHelpMenu } from './SidebarSettingsHelpMenu'
-import { selectAppRailVisible } from '@/components/app-rail/app-rail-layout'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
 import { WorkspaceBoardMovedHint } from './WorkspaceBoardMovedHint'
 import { useWorkspaceBoardMovedHint } from './use-workspace-board-moved-hint'
 
@@ -28,18 +25,10 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
 }: SidebarToolbarProps) {
   // Subscribe across this memo boundary so asynchronously applied locale changes relabel the toolbar and its children.
   useTranslation()
-  // The rail owns Settings, Help, Reveal current and the Workspace board toggle when it is on,
-  // so the footer row has nothing left (and no empty bordered strip).
-  const appRailVisible = useAppStore(selectAppRailVisible)
-  if (appRailVisible) {
-    return null
-  }
   return (
     <div className="mt-auto shrink-0">
       <div className="flex items-center justify-between border-t border-worktree-sidebar-border px-2 py-1.5">
-        <div className="flex min-w-0 items-center gap-1">
-          <SidebarSettingsHelpMenu />
-        </div>
+        <div className="flex min-w-0 items-center gap-1" />
         <div className="flex items-center gap-1">
           <ScrollToCurrentWorkspaceToolbarButton />
           {/* Unmounted for new profiles, so its one-time "moved" hint never runs either. */}
@@ -56,6 +45,8 @@ function WorkspaceBoardToolbarButton({
   onWorkspaceBoardToggle
 }: WorkspaceBoardButtonProps): React.JSX.Element {
   const t = useTranslate()
+  // Subscribe across this memo boundary so asynchronously applied locale changes relabel the toolbar and its children.
+  useTranslation()
   const movedHint = useWorkspaceBoardMovedHint()
   const movedHintId = React.useId()
   const boardButtonRef = React.useRef<HTMLButtonElement>(null)

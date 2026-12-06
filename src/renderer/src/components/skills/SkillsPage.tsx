@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { cn } from '@/lib/class-names'
 import { Share2, Trash2 } from 'lucide-react'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { useAppStore } from '@/store/index'
@@ -69,7 +70,9 @@ type SkillScanState = {
   error: { detail?: string } | null
 }
 
-export default function SkillsPage(): React.JSX.Element {
+export default function SkillsPage({
+  embedded = false
+}: { embedded?: boolean } = {}): React.JSX.Element {
   const t = useTranslate()
   const closeSkillsPage = useAppStore((s) => s.closeSkillsPage)
   const pendingSkillShareId = useAppStore((s) => s.pendingSkillShareId)
@@ -200,7 +203,8 @@ export default function SkillsPage(): React.JSX.Element {
     exitSelection,
     exitSharedLinks,
     selectionMode,
-    view
+    view,
+    allowCloseOnEscape: !embedded
   })
 
   const skills = result?.skills ?? EMPTY_SKILLS
@@ -322,6 +326,8 @@ export default function SkillsPage(): React.JSX.Element {
           onInstallFromLink={openInstallDialog}
           onManageInstalls={() => setManagementOpen(true)}
           onOpenSharedLinks={openSharedLinks}
+          showCloseButton={!embedded}
+          showCloudSharing={false}
         />
       )}
       <SkillsFilterToolbar
@@ -331,8 +337,8 @@ export default function SkillsPage(): React.JSX.Element {
         sourceCounts={sourceCounts}
         totalCount={totalCount}
         resultCount={visibleSkills.length}
-        linkCount={ownedShares.shares.length}
-        linkCountKnown={!ownedShares.loading && !ownedShares.error}
+        linkCount={0}
+        linkCountKnown
         onOpenSharedLinks={openSharedLinks}
         onSelectSource={(sourceKind) => {
           if (view === 'shared') {
@@ -353,7 +359,10 @@ export default function SkillsPage(): React.JSX.Element {
         <SkillsRemoteShareNotice hostLabel={hostLabel} />
       ) : null}
 
-      <RailPageScroll as="section" className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto">
+      <RailPageScroll
+        as="section"
+        className={cn('min-h-0 flex-1', !embedded && 'scrollbar-sleek overflow-y-auto')}
+      >
         <div className="py-2" data-skills-page-list="true">
           {view === 'shared' ? (
             <div className="rail-page-row-gutter">
@@ -389,13 +398,12 @@ export default function SkillsPage(): React.JSX.Element {
                   onSelectResults={(results) =>
                     setSelectedSkillIds((current) => addSelected(current, results))
                   }
-                  onShare={(skill) => setShareSkills([skill])}
                   onDelete={(skill) => void deleteFlow.requestDelete([skill])}
                 />
               ) : skills.length > 0 ? (
                 <SkillsNoMatchesState onClearFilters={() => setFilters(NO_FILTERS)} />
               ) : result ? (
-                <SkillsEmptyState onRefresh={refreshSkills} onInstallFromLink={openInstallDialog} />
+                <SkillsEmptyState onRefresh={refreshSkills} />
               ) : null}
             </>
           )}

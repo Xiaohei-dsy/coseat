@@ -10,9 +10,9 @@ import { useAppStore } from '../../store/index'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
 import { selectActiveTerminalChromeState } from './active-terminal-chrome-selector'
 import {
+  APP_RAIL_DESTINATION_IDS,
   selectAppRailVisible,
-  selectAppRailWidth,
-  selectRailPageHidesWorkspaceList
+  selectAppRailWidth
 } from '../../components/app-rail/app-rail-layout'
 import {
   hasRequestedBackgroundTerminalWorktreeMount,
@@ -26,8 +26,8 @@ export function useAppChromeLayout() {
   const activeView = useAppStore((s) => s.activeView)
   const savedSidebarOpen = useAppStore((s) => s.sidebarOpen)
   const sidebarWidth = useAppStore((s) => s.sidebarWidth)
-  // With the rail on, a rail page fills the width: the list collapses for layout only and the saved state is kept.
-  const listHiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList)
+  // The persistent IM navigation rail owns top-level destinations; hide the workspace list on rail pages and suppress the duplicate native AppRail.
+  const listHiddenByRailPage = APP_RAIL_DESTINATION_IDS.some((id) => id === activeView)
   const sidebarOpen = savedSidebarOpen && !listHiddenByRailPage
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
   const rightSidebarTab = useAppStore((s) => s.rightSidebarTab)
@@ -141,7 +141,8 @@ export function useAppChromeLayout() {
     showSidebar,
     // Keep the pending composer in the same viewport as the workspace it hands off to.
     showRightSidebarControls: canShowRightSidebarForView(activeView),
-    showTitlebarAppName: settings?.showTitlebarAppName !== false,
+    // Suppress hardcoded brand text in the embedded titlebar; the persistent IM rail owns top-left identity.
+    showTitlebarAppName: false,
     showTitlebarExpandButton: workspaceChromeActive && !hasTabBar && effectiveActiveTabExpanded,
     // Whether the list shows (the saved state, except collapsed on a rail page).
     sidebarOpen,

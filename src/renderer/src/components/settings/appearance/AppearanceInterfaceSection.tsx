@@ -16,7 +16,6 @@ import {
   APPEARANCE_EDITOR_THEME_SETTING_ID,
   getCodeEditorThemeEntries,
   getThemeEntries,
-  getTitlebarEntries,
   getTypographyEntries,
   getZoomEntries
 } from './appearance-search'
@@ -98,12 +97,10 @@ export function AppearanceInterfaceSection({
   const systemTrayEntry = getSystemTrayEntries({ showSystemTray: true })[0]
   const themeEntry = getThemeEntries()[0]
   const themeLabel = t('auto.components.settings.AppearancePane.932ff1fbff', 'Theme')
-  const titlebarEntry = getTitlebarEntries()[0]
   const typographyEntry = getTypographyEntries()[0]
   const zoomEntry = getZoomEntries()[0]
   const reduceVisualEffectsEntry = getReduceVisualEffectsEntries()[0]
   const advancedEntries = [
-    ...getTitlebarEntries(),
     ...getReduceVisualEffectsEntries(),
     ...getSystemTrayEntries({ showSystemTray: isDesktopWindows }),
     ...getMenuBarIconEntries({ showMenuBarIcon: isDesktopMac })
@@ -293,20 +290,6 @@ export function AppearanceInterfaceSection({
 
       {showAdvanced ? (
         <SettingsGroupDisclosure>
-          <SearchableSetting
-            title={t('auto.components.settings.AppearancePane.8063dd3b6b', 'Titlebar app name')}
-            description={titlebarEntry?.description}
-            keywords={titlebarEntry?.keywords ?? ['titlebar', 'orca', 'app', 'name']}
-          >
-            <SettingsSwitchRow
-              label={t('auto.components.settings.AppearancePane.8063dd3b6b', 'Titlebar app name')}
-              checked={settings.showTitlebarAppName}
-              onChange={() =>
-                updateSettings({ showTitlebarAppName: !settings.showTitlebarAppName })
-              }
-            />
-          </SearchableSetting>
-
           <ReduceVisualEffectsSetting
             entry={reduceVisualEffectsEntry}
             enabled={settings.reduceVisualEffects === true}

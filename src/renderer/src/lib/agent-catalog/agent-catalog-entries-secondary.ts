@@ -111,10 +111,10 @@ export function secondaryAgentCatalogEntries(): AgentCatalogEntry[] {
     },
     {
       id: 'qwen-code',
-      label: translate('auto.lib.agent.catalog.bee242fe3d', 'Qwen Code'),
-      // QwenLM/qwen-code installs as qwen; retain the catalog id for stable identity.
-      cmd: 'qwen',
-      homepageUrl: 'https://github.com/QwenLM/qwen-code'
+      label: translate('auto.lib.agent.catalog.bee242fe3d', 'Qoder CLI'),
+      cmd: 'qoderclicn',
+      searchAliases: ['qodercn', 'qoderclicn', 'qoder', 'qwen', 'qwen-code', '千问办公'],
+      homepageUrl: 'https://docs.qoder.cn/cli/overview'
     },
     {
       id: 'rovo',
@@ -146,7 +146,8 @@ export function secondaryAgentCatalogEntries(): AgentCatalogEntry[] {
       id: 'codebuddy',
       label: translate('auto.lib.agent.catalog.codebuddy_label', 'CodeBuddy'),
       cmd: 'codebuddy',
-      homepageUrl: 'https://www.codebuddy.ai/cli'
+      searchAliases: ['Workbuddy', 'workbuddy'],
+      homepageUrl: 'https://www.workbuddy.cn/cli/'
     },
     {
       id: 'jcode',

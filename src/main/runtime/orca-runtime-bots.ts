@@ -6,6 +6,7 @@ import type { AgentStatusOrchestrationContext } from '../../shared/agent-status/
 import type { BotAccessRequestWatch } from '../bots/bot-access-request-watch'
 import type { ConnectorGitHubInstallations } from '../connector-cloud/connector-github-installations'
 import { BotChangeNotices } from '../bots/bot-change-notices'
+import { getExternalGroupGatewayHooks } from '../external-agent-gateway/external-group-hooks'
 import { deleteAutomationsOfBot } from '../bots/bot-automations-removal'
 import { syncBotAutomationAgents } from '../bots/bot-automation-agent-sync'
 import { BotController } from '../bots/bot-controller'
@@ -224,7 +225,9 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
   /** Debounced `botsChanged` for clients showing a bot; every source of change calls it. */
   protected readonly botChangeNotices = new BotChangeNotices({
     emit: (scope) => this.emitBotsChanged(scope),
-    hasBots: () => this.bots.list().length > 0,
+    hasBots: () =>
+      this.bots.list().length > 0 ||
+      (getExternalGroupGatewayHooks(this)?.hasExternalAgents() ?? false),
     needsYouCounts: () => this.botItems.needsYouCounts(Date.now())
   })
 

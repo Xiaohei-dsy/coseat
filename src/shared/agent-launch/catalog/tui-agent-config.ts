@@ -261,9 +261,12 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     detectCmdAliases: ['mistral-vibe'],
     promptInjectionMode: 'stdin-after-start'
   },
-  // Qwen 0.24.7 drops Enter for 500ms after paste on Windows/Node <20; delayed retry is harmless if the first submit landed.
-  // prettier-ignore
-  'qwen-code': { detectCmd: 'qwen', promptInjectionMode: 'stdin-after-start', preflightTrust: 'qwen-code', submitRetryDelayMs: 1200 },
+  'qwen-code': {
+    detectCmd: 'qoderclicn',
+    detectCmdAliases: ['qodercn'],
+    promptInjectionMode: 'flag-prompt-interactive',
+    preflightTrust: 'qoder-cn'
+  },
   rovo: {
     // Rovo is an acli subcommand; passing an instruction there would run one-shot.
     detectCmd: 'acli',
@@ -322,16 +325,9 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     submitRetryDelayMs: 1000,
     submitRetryBudgetMs: 30_000
   },
-  zcode: {
-    detectCmd: 'zcode',
-    // ZCode sets process.title to zcode-cli; matching only its zcode launch name would reject dispatch as no_agent_detected.
-    expectedProcess: 'zcode-cli',
-    // ZCode treats positional text as subcommands and -p is headless; inject into the running TUI.
-    promptInjectionMode: 'stdin-after-start',
-    // Its banner animates indefinitely; wait for the input box corner instead of render quiet.
-    draftPasteReadySignal: 'zcode-composer-prompt',
-    composerReadyCaptures: ['zcode-composer-ready', 'zcode-app-cli-composer-ready']
-  },
+  // ZCode sets process.title to zcode-cli; -p is headless and its banner animates indefinitely.
+  // prettier-ignore
+  zcode: { detectCmd: 'zcode', expectedProcess: 'zcode-cli', promptInjectionMode: 'stdin-after-start', draftPasteReadySignal: 'zcode-composer-prompt', composerReadyCaptures: ['zcode-composer-ready', 'zcode-app-cli-composer-ready'] },
   // Why: stdin-after-start's follow-up wrote before Devin's input loop existed (#26302); `devin -- <prompt>` submits reliably.
   // prettier-ignore
   devin: { detectCmd: 'devin', promptInjectionMode: 'argv', argvPromptSeparator: '--' },

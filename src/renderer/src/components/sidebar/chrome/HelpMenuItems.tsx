@@ -24,12 +24,13 @@ import {
 } from '@/app-shell/updates/update-check-click-options'
 import { openHelpLink } from './help-link-open'
 import type { HelpMenuDividers, SetupMilestones } from './help-menu-controller'
+import { IM_HELP_LINKS } from '@/im-shell/im-help-links'
 
-const DOCS_URL = 'https://orca.dev/docs'
-const CHANGELOG_URL = 'https://orca.dev/changelog'
-const GITHUB_URL = 'https://github.com/stablyai/orca'
-const DISCORD_URL = 'https://discord.gg/fzjDKHxv8Q'
-const X_URL = 'https://x.com/orca_build'
+const DOCS_URL = IM_HELP_LINKS.docs
+const CHANGELOG_URL = IM_HELP_LINKS.changelog
+const GITHUB_URL = IM_HELP_LINKS.github
+const DISCORD_URL = IM_HELP_LINKS.discord
+const X_URL = IM_HELP_LINKS.x
 const NO_UPDATE_CHECK_MODIFIERS = {
   altKey: false,
   ctrlKey: false,
@@ -175,32 +176,42 @@ export function HelpMenuItems({
         <School className="size-3.5" />
         {t('auto.components.sidebar.SidebarSettingsHelpMenu.b7e4d2a19c', 'Onboarding')}
       </DropdownMenuItem>
-      <ExternalMenuItem
-        label={t('auto.components.sidebar.SidebarSettingsHelpMenu.cdc87f897e', 'Docs')}
-        url={DOCS_URL}
-        icon={<BookOpen className="size-3.5" />}
-      />
-      <ExternalMenuItem
-        label={t('auto.components.sidebar.SidebarSettingsHelpMenu.5f83d86d92', 'Changelog')}
-        url={CHANGELOG_URL}
-        icon={<ScrollText className="size-3.5" />}
-      />
-      {innerSeparator}
-      <ExternalMenuItem
-        label={t('auto.components.sidebar.SidebarSettingsHelpMenu.5687ab246a', 'GitHub')}
-        url={GITHUB_URL}
-        icon={<Github className="size-3.5" />}
-      />
-      <DropdownMenuItem onSelect={() => openHelpLink(DISCORD_URL)}>
-        <DiscordIcon className="size-3.5" />
-        {t('auto.components.sidebar.SidebarSettingsHelpMenu.eb9884e55b', 'Discord')}
-        <ExternalLink className="ml-auto size-3 text-muted-foreground" />
-      </DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => openHelpLink(X_URL)}>
-        <XIcon />
-        {t('auto.components.sidebar.SidebarSettingsHelpMenu.c4f8e1b72a', 'X')}
-        <ExternalLink className="ml-auto size-3 text-muted-foreground" />
-      </DropdownMenuItem>
+      {DOCS_URL ? (
+        <ExternalMenuItem
+          label={t('auto.components.sidebar.SidebarSettingsHelpMenu.cdc87f897e', 'Docs')}
+          url={DOCS_URL}
+          icon={<BookOpen className="size-3.5" />}
+        />
+      ) : null}
+      {CHANGELOG_URL ? (
+        <ExternalMenuItem
+          label={t('auto.components.sidebar.SidebarSettingsHelpMenu.5f83d86d92', 'Changelog')}
+          url={CHANGELOG_URL}
+          icon={<ScrollText className="size-3.5" />}
+        />
+      ) : null}
+      {GITHUB_URL || DISCORD_URL || X_URL ? innerSeparator : null}
+      {GITHUB_URL ? (
+        <ExternalMenuItem
+          label={t('auto.components.sidebar.SidebarSettingsHelpMenu.5687ab246a', 'GitHub')}
+          url={GITHUB_URL}
+          icon={<Github className="size-3.5" />}
+        />
+      ) : null}
+      {DISCORD_URL ? (
+        <DropdownMenuItem onSelect={() => openHelpLink(DISCORD_URL)}>
+          <DiscordIcon className="size-3.5" />
+          {t('auto.components.sidebar.SidebarSettingsHelpMenu.eb9884e55b', 'Discord')}
+          <ExternalLink className="ml-auto size-3 text-muted-foreground" />
+        </DropdownMenuItem>
+      ) : null}
+      {X_URL ? (
+        <DropdownMenuItem onSelect={() => openHelpLink(X_URL)}>
+          <XIcon />
+          {t('auto.components.sidebar.SidebarSettingsHelpMenu.c4f8e1b72a', 'X')}
+          <ExternalLink className="ml-auto size-3 text-muted-foreground" />
+        </DropdownMenuItem>
+      ) : null}
       <DropdownMenuSeparator />
       <DropdownMenuItem
         disabled={updateStatus.state === 'checking' || updateStatus.state === 'downloading'}

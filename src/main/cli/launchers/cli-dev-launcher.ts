@@ -1,12 +1,44 @@
-import { existsSync } from 'node:fs'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { access, mkdir, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join } from 'node:path'
-import { DEV_COMMAND_NAME, DEV_LAUNCHER_DIR } from '../installation/cli-install-constants'
+import {
+  DEV_COMMAND_NAME,
+  DEV_LAUNCHER_DIR,
+  LEGACY_DEV_COMMAND_NAME
+} from '../installation/cli-install-constants'
 import {
   escapeWindowsBatchValue,
   isAbsoluteForPlatform
 } from '../command-paths/cli-install-path-format'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
+
+const provisionedDevLaunchers = new Map<string, string>()
+
+export function getProvisionedDevLauncherPath(userDataPath: string): string | null {
+  return provisionedDevLaunchers.get(userDataPath) ?? null
+}
+
+export async function provisionDevCliLauncherOnStartup(args: {
+  isPackaged: boolean
+  userDataPath: string
+  appPath: string
+}): Promise<void> {
+  if (args.isPackaged) {
+    return
+  }
+  const launcherPath = await ensureDevLauncher({
+    platform: process.platform,
+    userDataPath: args.userDataPath,
+    execPath: process.execPath,
+    cliEntryPath: join(args.appPath, 'out', 'cli', 'index.js'),
+    commandName: DEV_COMMAND_NAME
+  }).catch((error) => {
+    console.warn('[cli] Failed to provision dev CLI launcher:', error)
+    return null
+  })
+  if (launcherPath) {
+    provisionedDevLaunchers.set(args.userDataPath, launcherPath)
+  }
+}
 
 export async function ensureDevLauncher(args: {
   platform: NodeJS.Platform
@@ -15,10 +47,14 @@ export async function ensureDevLauncher(args: {
   cliEntryPath: string
   commandName: string
 }): Promise<string | null> {
+  const cliExists = await access(args.cliEntryPath).then(
+    () => true,
+    () => false
+  )
   if (
     !isAbsoluteForPlatform(args.platform, args.execPath) ||
     !isAbsolute(args.cliEntryPath) ||
-    !existsSync(args.cliEntryPath)
+    !cliExists
   ) {
     return null
   }
@@ -40,11 +76,14 @@ export async function ensureDevLauncher(args: {
     mode: args.platform === 'win32' ? undefined : 0o755
   })
   if (args.commandName === DEV_COMMAND_NAME && args.platform !== 'win32') {
-    // Why: dev PTYs prepend this dir to PATH, so keep a local `orca` alias without claiming the global command.
-    await writeFile(join(dirname(launcherPath), 'orca'), content, {
-      encoding: 'utf8',
-      mode: 0o755
-    })
+    // Why: dev PTYs prepend this dir to PATH; expose `coseat` plus legacy `orca-dev`/`orca` aliases locally.
+    const binDir = dirname(launcherPath)
+    for (const alias of ['coseat', LEGACY_DEV_COMMAND_NAME, 'orca']) {
+      await writeFile(join(binDir, alias), content, {
+        encoding: 'utf8',
+        mode: 0o755
+      })
+    }
   }
   return launcherPath
 }

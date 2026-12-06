@@ -12,7 +12,7 @@ import {
 import { useShortcutKeyDetails } from '@/lib/keyboard/useShortcutLabel'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
-import { hasGitHubBackedProject, type PreflightIssue } from './landing-preflight-issues'
+import type { PreflightIssue } from './landing-preflight-issues'
 import { useLandingPreflightRuntime } from './landing-preflight-runtime'
 import { useLandingOrcaStarState, type LandingStarState } from './landing-github-star-state'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
@@ -225,8 +225,8 @@ export default function Landing(): React.JSX.Element {
   const moveUpLabel = t('auto.components.Landing.moveUpWorkspace', 'Move up workspace')
   const moveDownLabel = t('auto.components.Landing.moveDownWorkspace', 'Move down workspace')
   const hasProjects = repos.length > 0
-  const hasGitHubProject = useMemo(() => hasGitHubBackedProject(repos), [repos])
-  const showGitHubSupportFooter = repos.length === 0 || hasGitHubProject
+  // Downstream Coseat build omits upstream stablyai/orca GitHub star footer.
+  const showGitHubSupportFooter = false
 
   // Probe the active execution host, including remote runtimes.
   const { preflightIssues } = useLandingPreflightRuntime()

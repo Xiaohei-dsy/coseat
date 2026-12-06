@@ -2,6 +2,7 @@ import type { BotChatIdentity } from '../../../bots/use-bot-chat-identity'
 import { BotAvatarTile } from '../../../bots/BotAvatar'
 import type { ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
+import { useImChatPresentation } from '@/im-shell/messages/im-chat-presentation-context'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -70,6 +71,7 @@ export function NativeChatWorkingStatus({
   joinsBelow?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
+  const { hideScrollToTop: inImShell, bubbleMode } = useImChatPresentation()
   const elapsedSeconds = useNativeChatElapsedSeconds(
     startedAt,
     workedSeconds == null && !pendingLabel
@@ -85,19 +87,21 @@ export function NativeChatWorkingStatus({
     'components.native-chat.status.toggleDetails',
     NATIVE_CHAT_TURN_STATUS_COPY.toggleDetails
   )
-  const identity = bot ? (
-    <span role="img" aria-label={bot.name} className="mr-1 shrink-0">
-      <BotAvatarTile
-        src={bot.src}
-        outfit={bot.outfit}
-        fallback={bot.fallback}
-        className="size-6 text-xs"
-      />
-    </span>
-  ) : null
+  const identity =
+    bot && !bubbleMode ? (
+      <span role="img" aria-label={bot.name} className="mr-1 shrink-0">
+        <BotAvatarTile
+          src={bot.src}
+          outfit={bot.outfit}
+          fallback={bot.fallback}
+          className="size-6 text-xs"
+        />
+      </span>
+    ) : null
   // `tabular-nums`: the live clock reflows its own label every second otherwise.
   const className = cn(
-    'flex min-h-6 items-center gap-1 text-sm text-chat-foreground-faint tabular-nums',
+    'flex items-center gap-1 text-chat-foreground-faint tabular-nums',
+    inImShell ? 'min-h-5 text-xs leading-tight' : 'min-h-6 text-sm',
     !actions && joinsBelow && '-mb-2'
   )
   const caret =
@@ -158,7 +162,13 @@ export function NativeChatWorkingStatus({
       </div>
     )
   return actions ? (
-    <div className={cn('flex min-h-6 items-center gap-2', joinsBelow && '-mb-2')}>
+    <div
+      className={cn(
+        'flex items-center gap-2',
+        inImShell ? 'min-h-6' : 'min-h-6',
+        joinsBelow && '-mb-2'
+      )}
+    >
       <div className="min-w-0 flex-1">{line}</div>
       {actions}
     </div>

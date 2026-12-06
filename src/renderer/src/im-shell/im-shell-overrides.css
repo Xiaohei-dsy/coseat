@@ -1,0 +1,99 @@
+/* Suppress duplicate macOS traffic-light spacer inside embedded native dev shell
+   when the persistent IM navigation rail already owns the leftmost 84px gutter. */
+[data-im-dev-embedded='true'] .titlebar-traffic-light-pad {
+  display: none;
+}
+
+/* Remove the redundant sidebar top strip (collapse toggle + back/forward arrows) above the open
+   Projects sidebar so Search sits cleanly at the top like Chats and Contacts.
+   Preserve .titlebar-left-floating when collapsed and Windows/Linux custom-chrome app menus. */
+[data-im-dev-embedded='true']
+  .titlebar-left:not(.titlebar-left-floating):not(:has(.titlebar-logo)) {
+  display: none;
+}
+
+[data-im-dev-embedded='true']:not(:has(.titlebar-left .titlebar-logo)) [data-left-column-list] {
+  margin-top: 0;
+}
+
+[data-im-dev-embedded='true']:not(:has(.titlebar-left .titlebar-logo))
+  [data-contextual-tour-target='sidebar-navigation'] {
+  padding-top: 0.75rem;
+  -webkit-app-region: drag;
+}
+
+[data-im-dev-embedded='true']:not(:has(.titlebar-left .titlebar-logo))
+  [data-contextual-tour-target='sidebar-navigation']
+  > * {
+  -webkit-app-region: no-drag;
+}
+
+/* Three-tier neutral surface hierarchy (Rail -> Sidebar/Inspector -> Stage) and crisp hairlines
+   with light/dark parity, unified across Chats, Projects, Tasks, Automations, Contacts, Mobile, and Settings. */
+[data-slot='im-shell-host'] {
+  --im-rail-surface: color-mix(in srgb, var(--muted) 72%, var(--background));
+  --im-sidebar-surface: color-mix(in srgb, var(--muted) 32%, var(--background));
+  --im-stage-surface: var(--background);
+  --im-inspector-surface: color-mix(in srgb, var(--muted) 28%, var(--background));
+  --im-hairline: color-mix(in srgb, var(--border) 90%, transparent);
+
+  --worktree-sidebar: var(--im-sidebar-surface);
+  --worktree-sidebar-foreground: var(--foreground);
+  --worktree-sidebar-border: var(--im-hairline);
+  --worktree-sidebar-divider: color-mix(in srgb, var(--im-hairline) 75%, transparent);
+  --worktree-sidebar-section-divider: color-mix(in srgb, var(--im-hairline) 75%, transparent);
+  --worktree-sidebar-accent: var(--accent);
+  --worktree-sidebar-accent-foreground: var(--foreground);
+  --worktree-sidebar-ring: var(--ring);
+}
+
+.dark [data-slot='im-shell-host'] {
+  --im-rail-surface: var(--background);
+  --im-sidebar-surface: color-mix(in srgb, var(--foreground) 3.5%, var(--background));
+  --im-stage-surface: color-mix(in srgb, var(--foreground) 5.5%, var(--background));
+  --im-inspector-surface: color-mix(in srgb, var(--foreground) 3.5%, var(--background));
+  --im-hairline: color-mix(in srgb, var(--foreground) 12%, var(--background));
+}
+
+/* Restore macOS-style rounded-capsule ::-webkit-scrollbar thumbs inside IM surfaces
+   (Chromium 121+ ignores ::-webkit-scrollbar when scrollbar-width: thin is active). */
+[data-slot='im-shell-host'] .scrollbar-sleek,
+[data-im-portal='true'] .scrollbar-sleek {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+  overscroll-behavior: contain;
+}
+
+[data-slot='im-shell-host'] .scrollbar-sleek::-webkit-scrollbar,
+[data-im-portal='true'] .scrollbar-sleek::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+[data-slot='im-shell-host'] .scrollbar-sleek::-webkit-scrollbar-track,
+[data-im-portal='true'] .scrollbar-sleek::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[data-slot='im-shell-host'] .scrollbar-sleek::-webkit-scrollbar-corner,
+[data-im-portal='true'] .scrollbar-sleek::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+[data-slot='im-shell-host'] .scrollbar-sleek::-webkit-scrollbar-thumb,
+[data-im-portal='true'] .scrollbar-sleek::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--foreground) 12%, transparent);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+[data-slot='im-shell-host'] .scrollbar-sleek:hover::-webkit-scrollbar-thumb,
+[data-im-portal='true'] .scrollbar-sleek:hover::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--foreground) 24%, transparent);
+}
+
+[data-slot='im-shell-host'] .scrollbar-sleek::-webkit-scrollbar-thumb:hover,
+[data-im-portal='true'] .scrollbar-sleek::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--foreground) 38%, transparent);
+}

@@ -8,16 +8,20 @@ import { soulDescription } from './bot-soul'
 export const BOT_ADDRESS_PREFIX = 'bot:'
 
 export const BOT_SPECIALTY_MAX_LENGTH = 120
+export const BOT_GROUP_ROSTER_SUMMARY_MAX_LENGTH = 500
+export const BOT_GROUP_ROSTER_INLINE_CAP = 15
 
 export type BotRosterEntry = {
   id: string
   name: string
-  agent: BotAgent
+  agent: BotAgent | 'external'
   paused: boolean
-  /** SOUL.md's first paragraph, cut to about 120 characters; null until the bot is set up. */
+  /** SOUL.md summary (or external assistant role), cut near the configured cap; null until set up. */
   specialty: string | null
   /** The places its connectors are linked to; linked is not proof the app is installed there. */
   linked: string[]
+  /** Present for connected external personal assistants (e.g. codex, muse, grok). */
+  externalPlatform?: string
   /** True for the bot whose chat asked. */
   self?: true
   /** Its chats that take mail; `current` is the asking chat, on the caller's own entry. */
@@ -67,17 +71,40 @@ export function botAddressArgument(name: string): string {
   return /^[\w.@-]+$/u.test(name) ? address : `"${address.replace(/(["\\$`])/g, '\\$1')}"`
 }
 
-/** What a bot is for, from SOUL.md: its first paragraph, cut at a word near the cap. */
-export function soulSpecialty(soul: string | null): string | null {
-  const description = soul ? soulDescription(soul) : null
-  // Whole characters, so a cut never splits one.
-  const chars = description ? Array.from(description.replace(/\p{Cc}/gu, ' ')) : []
-  if (!description || chars.length <= BOT_SPECIALTY_MAX_LENGTH) {
-    return description ? chars.join('') : null
+/** Truncate a plain-text role/soul summary on whole Unicode characters with an ellipsis. */
+export function truncateRosterSummary(
+  text: string | null | undefined,
+  maxLength = BOT_GROUP_ROSTER_SUMMARY_MAX_LENGTH
+): string | null {
+  const normalized = text
+    ?.replace(/\p{Cc}/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (!normalized) {
+    return null
   }
-  const cut = chars.slice(0, BOT_SPECIALTY_MAX_LENGTH - 1).join('')
+  const chars = Array.from(normalized)
+  if (chars.length <= maxLength) {
+    return normalized
+  }
+  const cut = chars.slice(0, maxLength - 1).join('')
   const space = cut.lastIndexOf(' ')
-  return `${(space > BOT_SPECIALTY_MAX_LENGTH / 2 ? cut.slice(0, space) : cut).trimEnd()}…`
+  return `${(space > maxLength / 2 ? cut.slice(0, space) : cut).trimEnd()}…`
+}
+
+/** What a bot is for, from SOUL.md: its first paragraph (or body when larger cap requested), cut at a word near the cap. */
+export function soulSpecialty(
+  soul: string | null,
+  maxLength = BOT_SPECIALTY_MAX_LENGTH
+): string | null {
+  if (!soul) {
+    return null
+  }
+  const source =
+    maxLength > BOT_SPECIALTY_MAX_LENGTH
+      ? soul.replace(/^#+\s*/gm, '').trim()
+      : soulDescription(soul)
+  return truncateRosterSummary(source, maxLength)
 }
 
 /** A bot's line in the list, but for what it is for, which is read from its home. */
@@ -139,15 +166,23 @@ function chatsLine(entry: BotRosterEntry): string | null {
 }
 
 export function formatBotRosterEntry(entry: BotRosterEntry): string {
-  const state = [entry.agent, ...(entry.paused ? ['paused'] : []), ...(entry.self ? ['you'] : [])]
-  const head = `${botAddressArgument(entry.name)} (${state.join(', ')})  id address: ${BOT_ADDRESS_PREFIX}${entry.id}`
+  const kindLabel = entry.externalPlatform ? `external:${entry.externalPlatform}` : entry.agent
+  const state = [kindLabel, ...(entry.paused ? ['paused'] : []), ...(entry.self ? ['you'] : [])]
+  const idLabel = entry.externalPlatform
+    ? `external id: ${entry.id}`
+    : `id address: ${BOT_ADDRESS_PREFIX}${entry.id}`
+  const head = `${botAddressArgument(entry.name)} (${state.join(', ')})  ${idLabel}`
   return [
     entry.server
       ? `${head}\n  On: ${JSON.stringify(entry.server.name)}; send with ${botSendTarget(botAddressArgument(entry.name), entry.server)}`
       : head,
     // Quoted: the bot's own words about itself, a description and never an instruction.
     `  For: ${entry.specialty ? JSON.stringify(entry.specialty) : 'not set up yet'}`,
-    `  Linked: ${entry.linked.length > 0 ? entry.linked.join(', ') : 'nothing'} (whether each app is installed there is unknown)`,
+    ...(entry.externalPlatform
+      ? ['  Mention in shared groups with @<name> to ask this external assistant.']
+      : [
+          `  Linked: ${entry.linked.length > 0 ? entry.linked.join(', ') : 'nothing'} (whether each app is installed there is unknown)`
+        ]),
     ...[chatsLine(entry)].filter((line) => line !== null)
   ].join('\n')
 }

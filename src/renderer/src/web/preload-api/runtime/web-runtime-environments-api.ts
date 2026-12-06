@@ -48,7 +48,7 @@ export function createRuntimeEnvironmentsApi(): PreloadApi['runtimeEnvironments'
     addFromPairingCode: async ({ name, pairingCode }) => {
       const offer = parseWebPairingInput(pairingCode)
       if (!offer) {
-        throw new Error('Invalid Orca pairing code.')
+        throw new Error('Invalid Coseat pairing code.')
       }
       const previousEnvironment = webRuntimeState.activeEnvironment
       closeActiveRuntimeClients()

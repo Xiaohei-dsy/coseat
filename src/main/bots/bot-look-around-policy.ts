@@ -3,7 +3,7 @@
 import type { ConnectorActionArgs } from '../../shared/connector-action-contract'
 import { CLI_BOOLEAN_FLAGS, CLI_GLOBAL_VALUE_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import {
-  BOT_CLI_PREFIX,
+  BOT_CLI_PREFIXES,
   chainParts,
   characterRefusal,
   type LookAroundShell,
@@ -33,28 +33,31 @@ export function toolFreeSession(mode: ReadOnlySessionMode | null): boolean {
 
 export const REPLY_ONLY_REFUSAL = 'A tidy-up only replies: everything it needs is in its prompt.'
 
+const CLI_READ_SUBCOMMANDS: readonly (readonly string[])[] = [
+  ['slack', 'find'],
+  ['slack', 'read'],
+  ['slack', 'check'],
+  ['bot', 'connectors'],
+  ['bot', 'list'],
+  ['bot', 'chats'],
+  ['bot', 'item', 'list'],
+  ['bot', 'item', 'show'],
+  ['bot', 'work', 'list'],
+  ['linear', 'issue'],
+  ['linear', 'search'],
+  ['linear', 'list-issues'],
+  ['bot', 'suggest'],
+  ['automations', 'list'],
+  ['automations', 'show'],
+  ['repo', 'list'],
+  ['worktree', 'ps'],
+  ['worktree', 'list']
+]
+
 /** Read-only commands, by program then subcommand words; the subcommand must come first. */
 const READ_COMMANDS: Record<string, readonly (readonly string[])[]> = {
-  orca: [
-    ['slack', 'find'],
-    ['slack', 'read'],
-    ['slack', 'check'],
-    ['bot', 'connectors'],
-    ['bot', 'list'],
-    ['bot', 'chats'],
-    ['bot', 'item', 'list'],
-    ['bot', 'item', 'show'],
-    ['bot', 'work', 'list'],
-    ['linear', 'issue'],
-    ['linear', 'search'],
-    ['linear', 'list-issues'],
-    ['bot', 'suggest'],
-    ['automations', 'list'],
-    ['automations', 'show'],
-    ['repo', 'list'],
-    ['worktree', 'ps'],
-    ['worktree', 'list']
-  ],
+  coseat: CLI_READ_SUBCOMMANDS,
+  orca: CLI_READ_SUBCOMMANDS,
   gh: [
     ['pr', 'view'],
     ['pr', 'list'],
@@ -68,12 +71,15 @@ const READ_COMMANDS: Record<string, readonly (readonly string[])[]> = {
   git: [['log'], ['show'], ['diff'], ['status'], ['branch'], ['rev-parse'], ['ls-files']]
 }
 
+const CLI_REFUSED_ARGUMENTS = (word: string) =>
+  /^--(join|download|out|offer)/.test(word) ||
+  CLI_GLOBAL_VALUE_FLAGS.some((flag) => word === `--${flag}` || word.startsWith(`--${flag}=`))
+
 /** Arguments that make an otherwise-read command write, run something, or send something. */
 const REFUSED_ARGUMENTS: Record<string, (word: string) => boolean> = {
-  // Joining a channel, saving a downloaded file, showing a Connect card, and reaching another Orca.
-  orca: (word) =>
-    /^--(join|download|out|offer)/.test(word) ||
-    CLI_GLOBAL_VALUE_FLAGS.some((flag) => word === `--${flag}` || word.startsWith(`--${flag}=`)),
+  // Joining a channel, saving a downloaded file, showing a Connect card, and reaching another host.
+  coseat: CLI_REFUSED_ARGUMENTS,
+  orca: CLI_REFUSED_ARGUMENTS,
   // Bundled short flags (`-iXPOST`, `-if`) count: any single-dash word naming X, f or F.
   gh: (word) => /^--(method|input|field|raw-field)/.test(word) || /^-[^-]*[XfF]/.test(word),
   // Output files, external programs, and pathspec magic.
@@ -141,10 +147,9 @@ function cliPositionalWords(args: readonly string[]): string[] {
 /** Why one part of a chain is not a read the run may make, or null when it is. */
 function partRefusal(part: string, shell: LookAroundShell): string | null {
   const read = part.replace(TRAILING_REDIRECT[shell], '')
-  const inner =
-    shell === 'bash' && read.startsWith(BOT_CLI_PREFIX)
-      ? `orca ${read.slice(BOT_CLI_PREFIX.length)}`
-      : read
+  const matchedPrefix =
+    shell === 'bash' ? BOT_CLI_PREFIXES.find((prefix) => read.startsWith(prefix)) : undefined
+  const inner = matchedPrefix ? `coseat ${read.slice(matchedPrefix.length)}` : read
   const parsed = words(inner)
   if (!parsed) {
     return shellSyntaxRefusal(inner)

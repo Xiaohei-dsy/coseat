@@ -36,7 +36,13 @@ function botNames(bots: readonly Bot[], t: Translate): string {
     : t('bots.groups.items.orNames', '{{names}} or {{last}}', { names: names.join(', '), last })
 }
 
-export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.Element {
+export function BotGroupItemsPanel({
+  group,
+  compactHeader = false
+}: {
+  group: BotGroup
+  compactHeader?: boolean
+}): React.JSX.Element {
   const t = useTranslate()
   const [heldKey, setHeldKey] = useState<string | null>(null)
   const members = useBotGroupMembers(group, heldKey)
@@ -187,15 +193,12 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
           className="@container scrollbar-sleek flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto pl-3.5 pr-2 py-3 outline-none"
           {...gutterResize}
         >
-          <BotGroupPanelHeader
-            group={group}
-            members={members}
-            needsYou={merged.needsYou}
-            working={merged.working}
-            next={merged.next}
-            now={clock}
-            filter={
-              members.length > 0 ? (
+          {compactHeader ? (
+            <div className="flex items-center justify-between gap-2 px-1">
+              <span className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {t('bots.settingsView.items', 'Items')}
+              </span>
+              {members.length > 0 ? (
                 <BotItemsFilterButton
                   items={merged.shown}
                   filter={filter}
@@ -209,9 +212,35 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
                     named: named || null
                   }}
                 />
-              ) : null
-            }
-          />
+              ) : null}
+            </div>
+          ) : (
+            <BotGroupPanelHeader
+              group={group}
+              members={members}
+              needsYou={merged.needsYou}
+              working={merged.working}
+              next={merged.next}
+              now={clock}
+              filter={
+                members.length > 0 ? (
+                  <BotItemsFilterButton
+                    items={merged.shown}
+                    filter={filter}
+                    onFilter={setFilter}
+                    group={{
+                      bots: members.map((bot) => ({
+                        bot,
+                        count: merged.openCounts.get(bot.id) ?? 0
+                      })),
+                      cleared,
+                      named: named || null
+                    }}
+                  />
+                ) : null
+              }
+            />
+          )}
           <fieldset disabled={merged.offline} className="contents">
             {/* A member's kept rows show while its refresh failed: say so above them, with Retry. */}
             {merged.ready && merged.failedRetry ? (

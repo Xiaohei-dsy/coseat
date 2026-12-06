@@ -189,7 +189,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
             ) : null}
           </ContextMenu>
         )}
-        {showSidebar && (
+        {showSidebar && !layout.listHiddenByRailPage && (
           <Tooltip>
             <TooltipTrigger asChild>
               <button
@@ -214,8 +214,8 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
           </Tooltip>
         )}
       </div>
-      {/* Show shared workspace/page history wherever its shortcut is available. */}
-      {shouldShowWorktreeHistoryControls(activeView) && (
+      {/* Show shared workspace/page history only when the Projects workspace view is active. */}
+      {shouldShowWorktreeHistoryControls(activeView) && !layout.listHiddenByRailPage && (
         // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
         <div className="ml-auto mr-3 flex items-center pl-2">
           <Tooltip>

@@ -9,6 +9,19 @@ import { isBotProseBlock, isQuietBotResult, quietBotResultText } from '../bot-qu
 import { AutomationRunMessageSchema } from '../automations/automation-run-message'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { BotGroupRemoteMemberSchema, StoredBotFailureSchema } from './bot-group-record-schema'
+import {
+  BotGroupExternalAskSchema,
+  BotGroupExternalMemberSchema,
+  type BotGroupExternalAsk,
+  type BotGroupExternalMember
+} from '../external-agents/external-agent-types'
+import {
+  BotGroupMentionStagesSchema,
+  BotGroupSmartRouteSchema,
+  type BotGroupMentionStage,
+  type BotGroupMentionStages,
+  type BotGroupSmartRoute
+} from '../external-agents/smart-router-types'
 
 export {
   cutBotGroupThreadTitle,
@@ -28,6 +41,19 @@ export {
   type BotGroupThread,
   type LegacyBotGroup
 } from './bot-group-record-schema'
+export {
+  BotGroupExternalAskSchema,
+  BotGroupExternalMemberSchema,
+  BotGroupMentionStagesSchema,
+  BotGroupSmartRouteSchema
+}
+export type {
+  BotGroupExternalAsk,
+  BotGroupExternalMember,
+  BotGroupMentionStage,
+  BotGroupMentionStages,
+  BotGroupSmartRoute
+}
 
 /** One native operation a post started; the bot's name, avatar and agent as they were then. */
 export const BotGroupTurnSchema = lazyZodSchema(() =>
@@ -109,6 +135,16 @@ export const BotGroupMessageImageSchema = lazyZodSchema(() =>
   })
 )
 
+/** Quoted message metadata when a post explicitly replies to an earlier message or turn. */
+export const BotGroupMessageReplyToSchema = lazyZodSchema(() =>
+  z.object({
+    messageId: z.string().min(1),
+    authorName: z.string().min(1).max(128),
+    excerpt: z.string().max(400),
+    targetKey: z.string().min(1).max(128).optional()
+  })
+)
+
 export const BotGroupMessageSchema = lazyZodSchema(() =>
   z.object({
     id: z.string().min(1),
@@ -122,6 +158,7 @@ export const BotGroupMessageSchema = lazyZodSchema(() =>
     ]),
     text: z.string(),
     images: z.array(BotGroupMessageImageSchema).optional(),
+    replyTo: BotGroupMessageReplyToSchema.optional().catch(undefined),
     createdAt: z.number(),
     rootRequestId: z.string().optional(),
     rootSequence: z.number().optional(),
@@ -133,6 +170,8 @@ export const BotGroupMessageSchema = lazyZodSchema(() =>
     answeredBy: z.object({ id: z.string(), name: z.string() }).optional(),
     /** Legacy, read only: the hand-off count older builds saved on a person's post. */
     handoffs: z.number().int().nonnegative().optional(),
+    /** Depth in a bot-to-bot mention handoff chain under the same rootRequestId. */
+    handoffDepth: z.number().int().nonnegative().optional().catch(undefined),
     /** Woken by an `@Name` in the requester's reply. */
     mentioned: z.literal(true).optional(),
     /** Legacy: the paused line older builds saved after a hand-off cap; it starts no turn. */
@@ -162,15 +201,30 @@ export const BotGroupMessageSchema = lazyZodSchema(() =>
       .catch(undefined),
     turns: z.array(BotGroupTurnSchema),
     /** The post's questions to remote members; older or unreadable ones are dropped, never the post. */
-    remoteAsks: z.array(BotGroupRemoteAskSchema).optional().catch(undefined)
+    remoteAsks: z.array(BotGroupRemoteAskSchema).optional().catch(undefined),
+    /** The post's questions to external personal assistants via External Agent Gateway. */
+    externalAsks: z.array(BotGroupExternalAskSchema).optional().catch(undefined),
+    /** Smart routing decision metadata when evaluated by the Jev decision router. */
+    smartRoute: BotGroupSmartRouteSchema.optional().catch(undefined),
+    /** Ordered multi-mention relay stages when planned sequentially in smart reply mode. */
+    mentionStages: BotGroupMentionStagesSchema.optional().catch(undefined)
+  })
+)
+export type BotGroupRemoteAsk = z.infer<typeof BotGroupRemoteAskSchema>
+export type BotGroupTurn = z.infer<typeof BotGroupTurnSchema>
+export const BotGroupToggleReaction = lazyZodSchema(() =>
+  z.object({
+    groupId: z.string().min(1),
+    threadId: z.string().min(1).optional(),
+    targetId: z.string().min(1).max(128),
+    emoji: z.string().min(1).max(16)
   })
 )
 
-export type BotGroupRemoteAsk = z.infer<typeof BotGroupRemoteAskSchema>
-export type BotGroupTurn = z.infer<typeof BotGroupTurnSchema>
 export type BotGroupReplyOrder = BotGroupPostedReply['order']
 export type BotGroupPostedReply = z.infer<typeof BotGroupPostedReplySchema>
 export type BotGroupMessageImage = z.infer<typeof BotGroupMessageImageSchema>
+export type BotGroupMessageReplyTo = z.infer<typeof BotGroupMessageReplyToSchema>
 export type BotGroupMessage = z.infer<typeof BotGroupMessageSchema>
 
 /** Whether a line starts a request of its own: a person's post, an item change made outside the

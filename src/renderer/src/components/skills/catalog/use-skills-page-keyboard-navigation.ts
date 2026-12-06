@@ -9,6 +9,7 @@ type UseSkillsPageKeyboardNavigationOptions = {
   exitSharedLinks: () => void
   selectionMode: 'share' | 'delete' | null
   view: SkillsPageView
+  allowCloseOnEscape?: boolean
 }
 
 export function useSkillsPageKeyboardNavigation({
@@ -16,7 +17,8 @@ export function useSkillsPageKeyboardNavigation({
   exitSelection,
   exitSharedLinks,
   selectionMode,
-  view
+  view,
+  allowCloseOnEscape = true
 }: UseSkillsPageKeyboardNavigationOptions): void {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
@@ -34,21 +36,26 @@ export function useSkillsPageKeyboardNavigation({
       ) {
         return
       }
-      event.preventDefault()
       // Why: leaving the page would silently discard a selection that can hold dozens of skills.
       if (selectionMode) {
+        event.preventDefault()
         exitSelection()
         return
       }
       if (view === 'shared') {
+        event.preventDefault()
         exitSharedLinks()
         return
       }
+      if (!allowCloseOnEscape) {
+        return
+      }
+      event.preventDefault()
       closeSkillsPage()
     }
 
     // Why: tooltips can consume Escape before bubble listeners see it.
     addAppKeyListener('keydown', handleKeyDown)
     return () => removeAppKeyListener('keydown', handleKeyDown)
-  }, [closeSkillsPage, exitSelection, exitSharedLinks, selectionMode, view])
+  }, [allowCloseOnEscape, closeSkillsPage, exitSelection, exitSharedLinks, selectionMode, view])
 }

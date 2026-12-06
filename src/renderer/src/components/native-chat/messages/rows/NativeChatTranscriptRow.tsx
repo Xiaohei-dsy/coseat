@@ -6,6 +6,7 @@ import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-clie
 import { MessageRow, type NativeChatDeliveryNotice } from './NativeChatMessageRow'
 import { NativeChatResolutionReceipt } from '../../prompts/NativeChatResolutionReceipt'
 import { NativeChatWorkingStatus } from '../../conversation/turns/NativeChatWorkingStatus'
+import { useImChatPresentation } from '@/im-shell/messages/im-chat-presentation-context'
 import { NativeChatQuietTurnLeave } from '../../conversation/turns/NativeChatQuietTurnLeave'
 import { NativeChatTurnDiffRollup } from '../../tools/diffs/NativeChatTurnDiffRollup'
 import { NativeChatOpenedPullRequestCard } from '../../tools/pull-requests/NativeChatOpenedPullRequestCard'
@@ -96,6 +97,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
   // Offered only on the conversation's own turn-opening prompts (`nativeChatRowOffersRewind`).
   const rewind = useContext(NativeChatRewindContext)
   const fork = useContext(NativeChatForkContext)
+  const { bubbleMode, directAssistant } = useImChatPresentation()
   const { expandSignal, onScrollMessageToTop, runtimeContext } = context
   const renderUpdate = useCallback(
     (update: NativeChatMessage) => (
@@ -161,13 +163,32 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
       }
     />
   ) : null
-  const statusRow =
-    bar && slot.leaving === 'bar' && !leavesWhole ? (
-      <NativeChatQuietTurnLeave gap={slot.statusAbove ? 'below' : 'above'}>
-        {bar}
-      </NativeChatQuietTurnLeave>
+  const statusNode =
+    bar && bubbleMode && directAssistant ? (
+      <div className="space-y-1">
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="shrink-0">{directAssistant.avatar}</div>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+            <span className="truncate text-sm font-semibold leading-none text-foreground">
+              {directAssistant.name}
+            </span>
+            <span className="shrink-0 rounded-full border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-2xs font-medium leading-none text-primary dark:bg-primary/15">
+              {directAssistant.badge}
+            </span>
+          </div>
+        </div>
+        <div className="pl-7">{bar}</div>
+      </div>
     ) : (
       bar
+    )
+  const statusRow =
+    statusNode && slot.leaving === 'bar' && !leavesWhole ? (
+      <NativeChatQuietTurnLeave gap={slot.statusAbove ? 'below' : 'above'}>
+        {statusNode}
+      </NativeChatQuietTurnLeave>
+    ) : (
+      statusNode
     )
   const row = (
     // The negative margin shortens the measured row, which is what moves the next one up: the
@@ -177,11 +198,15 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
     <div
       className={cn(
         'flex flex-col gap-4',
-        slot.continuesTurn &&
-          !slot.endsBlock &&
-          !(slot.endsResponse && !slot.activeTurnIsWorking) &&
-          !newRowsMarkerBelow &&
-          '-mb-2',
+        bubbleMode && directAssistant && statusRow && !slot.statusAbove
+          ? expanded === true
+            ? '-mb-2.5'
+            : '-mb-3.5'
+          : slot.continuesTurn &&
+              !slot.endsBlock &&
+              !(slot.endsResponse && !slot.activeTurnIsWorking) &&
+              !newRowsMarkerBelow &&
+              '-mb-2',
         // Into the row gap (gap-4) all but the one-line rows' own gap (gap-1.5,
         // NATIVE_CHAT_ACTIVITY_ROW_GAP_PX).
         joinsActivityAbove && '-mt-2.5'
@@ -221,49 +246,51 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
           )}
         />
       ) : (
-        <MessageRow
-          message={message}
-          agentName={context.agentName}
-          hostAgentName={context.hostAgentName}
-          previousTodoWrite={predecessors?.todowrite}
-          previousUpdatePlan={predecessors?.update_plan}
-          revealedDiff={
-            context.revealedDiff &&
-            (workRun ?? [message]).some((member) => member.id === context.revealedDiff?.messageId)
-              ? (context.revealedDiff ?? undefined)
-              : undefined
-          }
-          expandSignal={context.expandSignal}
-          activeTurnIsWorking={slot.activeTurnIsWorking}
-          trailingRun={slot.trailingRun}
-          continuesTurn={slot.continuesTurn}
-          inAutomationTurn={slot.inAutomationTurn === true}
-          inActingTurn={slot.inActingTurn === true}
-          endsResponse={slot.endsResponse}
-          latestResponse={slot.latestResponse === true}
-          onScrollMessageToTop={context.onScrollMessageToTop}
-          deliveryNotice={deliveryNotice}
-          onOpenSubagent={context.onOpenSubagent}
-          runtimeContext={context.runtimeContext}
-          structuredAttachments={context.structuredAttachments}
-          rewind={
-            nativeChatRowOffersRewind(
-              message,
-              { depth: 0, turnKey },
-              deliveryNotice !== undefined
-            ) &&
-            (!rewind?.eligibleItemIds || rewind.eligibleItemIds.has(message.id))
-              ? rewind
-              : undefined
-          }
-          fork={
-            fork &&
-            nativeChatSlotOffersFork(slot, { chat: fork, latestTurnKey: context.latestTurnKey })
-              ? fork.rowAction
-              : undefined
-          }
-          workRun={workRun}
-        />
+        <div className={cn(bubbleMode && directAssistant && message.role !== 'user' && 'pl-7')}>
+          <MessageRow
+            message={message}
+            agentName={context.agentName}
+            hostAgentName={context.hostAgentName}
+            previousTodoWrite={predecessors?.todowrite}
+            previousUpdatePlan={predecessors?.update_plan}
+            revealedDiff={
+              context.revealedDiff &&
+              (workRun ?? [message]).some((member) => member.id === context.revealedDiff?.messageId)
+                ? (context.revealedDiff ?? undefined)
+                : undefined
+            }
+            expandSignal={context.expandSignal}
+            activeTurnIsWorking={slot.activeTurnIsWorking}
+            trailingRun={slot.trailingRun}
+            continuesTurn={slot.continuesTurn}
+            inAutomationTurn={slot.inAutomationTurn === true}
+            inActingTurn={slot.inActingTurn === true}
+            endsResponse={slot.endsResponse}
+            latestResponse={slot.latestResponse === true}
+            onScrollMessageToTop={context.onScrollMessageToTop}
+            deliveryNotice={deliveryNotice}
+            onOpenSubagent={context.onOpenSubagent}
+            runtimeContext={context.runtimeContext}
+            structuredAttachments={context.structuredAttachments}
+            rewind={
+              nativeChatRowOffersRewind(
+                message,
+                { depth: 0, turnKey },
+                deliveryNotice !== undefined
+              ) &&
+              (!rewind?.eligibleItemIds || rewind.eligibleItemIds.has(message.id))
+                ? rewind
+                : undefined
+            }
+            fork={
+              fork &&
+              nativeChatSlotOffersFork(slot, { chat: fork, latestTurnKey: context.latestTurnKey })
+                ? fork.rowAction
+                : undefined
+            }
+            workRun={workRun}
+          />
+        </div>
       )}
       {newRowsMarker?.place === 'above-turn-bar' ? marker : null}
       {slot.statusAbove ? null : statusRow}

@@ -1,0 +1,61 @@
+name: Coseat CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coseat-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          check-latest: true
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            edge-gateway/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run tc
+
+      - name: Run Coseat tests
+        run: >-
+          pnpm test
+          src/shared/branding
+          src/shared/external-agents
+          src/main/external-agent-gateway
+          src/renderer/src/im-shell
+          --maxWorkers=2
+
+      - name: Verify edge-gateway
+        run: |
+          pnpm --dir edge-gateway install --frozen-lockfile
+          pnpm --dir edge-gateway run typecheck
+          pnpm exec vitest run edge-gateway/src/workspace-relay-do.test.ts

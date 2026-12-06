@@ -11,8 +11,8 @@ import { useAppStore } from '@/store/index'
 import { MobileRelayBetaNotice } from '../../mobile/pairing/MobileRelayBetaNotice'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
-const ORCA_IOS_APP_STORE_URL = 'https://apps.apple.com/app/orca-ide/id6766130217'
-const ORCA_ANDROID_APK_URL = 'https://orca.dev/download/android'
+const MOBILE_IOS_APP_STORE_URL: string | null = null
+const MOBILE_ANDROID_APK_URL: string | null = null
 
 export function MobileSettingsPane(): React.JSX.Element {
   const t = useTranslate()
@@ -32,29 +32,33 @@ export function MobileSettingsPane(): React.JSX.Element {
           className="py-3"
         >
           <div className="space-y-2 text-xs text-muted-foreground">
-            <p>
-              {t(
-                'auto.components.settings.MobileSettingsPane.installIntro',
-                'Install Orca Mobile from the'
-              )}{' '}
-              <button
-                type="button"
-                onClick={(event) => openAppHttpLink(ORCA_IOS_APP_STORE_URL, { event })}
-                className="cursor-pointer underline underline-offset-2 hover:text-foreground"
-              >
-                {t('auto.components.settings.MobileSettingsPane.b5a2ed83ff', 'App Store')}
-              </button>
-              {' · '}
-              <button
-                type="button"
-                // Link the pinned release APK until Android distribution moves to Google Play.
-                onClick={(event) => openAppHttpLink(ORCA_ANDROID_APK_URL, { event })}
-                className="cursor-pointer underline underline-offset-2 hover:text-foreground"
-              >
-                {t('auto.components.settings.MobileSettingsPane.androidApkLabel', 'Android APK')}
-              </button>
-              {t('auto.components.settings.MobileSettingsPane.installOutro', ', then pair below.')}
-            </p>
+            {MOBILE_IOS_APP_STORE_URL && MOBILE_ANDROID_APK_URL ? (
+              <p>
+                {t(
+                  'auto.components.settings.MobileSettingsPane.installIntro',
+                  'Install Orca Mobile from the'
+                )}{' '}
+                <button
+                  type="button"
+                  onClick={(event) => openAppHttpLink(MOBILE_IOS_APP_STORE_URL, { event })}
+                  className="cursor-pointer underline underline-offset-2 hover:text-foreground"
+                >
+                  {t('auto.components.settings.MobileSettingsPane.b5a2ed83ff', 'App Store')}
+                </button>
+                {' · '}
+                <button
+                  type="button"
+                  onClick={(event) => openAppHttpLink(MOBILE_ANDROID_APK_URL, { event })}
+                  className="cursor-pointer underline underline-offset-2 hover:text-foreground"
+                >
+                  {t('auto.components.settings.MobileSettingsPane.androidApkLabel', 'Android APK')}
+                </button>
+                {t(
+                  'auto.components.settings.MobileSettingsPane.installOutro',
+                  ', then pair below.'
+                )}
+              </p>
+            ) : null}
             <MobileRelayBetaNotice />
           </div>
         </SearchableSetting>

@@ -2020,7 +2020,7 @@
           "5dff448636": "OpenClaw",
           "8a9ba743cc": "Hermes",
           "4e63c7b956": "Rovo Dev",
-          "bee242fe3d": "Qwen Code",
+          "bee242fe3d": "Qoder CLI",
           "ca73055bd0": "Mistral Vibe",
           "28810273af": "Kimi",
           "739a930554": "Droid",
@@ -5635,7 +5635,7 @@
             "title": "使用量",
             "openDetails": "使用量の詳細を開く",
             "notSignedIn": "未サインイン",
-            "allAgents": "全 Agent",
+            "allAgents": "全ローカル Agent",
             "usageDetails": "使用量の詳細と履歴",
             "loadingUsage": "使用量を読み込み中…",
             "usageUnavailable": "使用量を取得できません",
@@ -5648,7 +5648,8 @@
             "notChecked": "未確認",
             "modelWeeklyLimit": "{{model}} の週間上限: {{usage}}",
             "resetsIn": "{{duration}}後にリセット",
-            "resetsNow": "今リセット"
+            "resetsNow": "今リセット",
+            "localOnlyNote": "注：クラウドおよびリモート Agent の使用量は集計できません"
           },
           "RemoteServerUpdateStatusSegment": {
             "updating": "{{value0}}/{{value1}}を更新中",
@@ -25234,10 +25235,7 @@
       "chatFailed": "サインインに失敗しました。もう一度お試しください。",
       "chatReadFailed": "{{host}} のサインインを確認できませんでした。",
       "retry": "再試行",
-      "changed": "ネイティブアカウントが変更されました。AGYを起動する前に、保存したアカウントを再度選択してください。",
       "refresh": "アカウントを更新する",
-      "saved": "保存されたGoogleアカウント",
-      "remove": "削除",
       "searchDescription": "実行ホストにネイティブのagy Googleアカウントを保存して選択します。",
       "title": "Antigravity",
       "keyword": {
@@ -25246,7 +25244,6 @@
         "google": "グーグル",
         "accounts": "アカウント"
       },
-      "windowsChanged": "ホストのデフォルトのアカウントが変更されました。もう一度適用するには、保存済みのアカウントを選択してください。",
       "switched": "{{account}} に切り替えました",
       "switchedDescription": "新規チャットではすぐに使用されます。ターンを実行中のチャットは、次のメッセージから切り替わります。",
       "switchFailedToast": "Antigravity アカウントを更新できませんでした。",
@@ -25285,8 +25282,6 @@
       "runAgy": "このホストで agy を実行してサインイン",
       "signInHelp": "サインインのヘルプ",
       "currentLogin": "現在の agy ログイン",
-      "currentNotSaved": "現在の agy ログイン · 未保存",
-      "noEmailNotSaved": "agy からメールアドレスが返されませんでした · 未保存",
       "adcAuth": "AGY_ADC_AUTH が設定されているため、agy とチャットは gcloud を使います · Google アカウントを使うには解除してください",
       "adcAuthTerminal": "AGY_ADC_AUTH が設定されているため、ターミナルの agy は gcloud を使います · Google アカウントを使うには解除してください",
       "adcTitle": "gcloud 認証情報",
@@ -25296,7 +25291,6 @@
       "expiredUnused": "{{date}} に期限切れ · 未保存",
       "expiredOn": "{{date}} に期限切れ",
       "signInAgain": "もう一度サインイン",
-      "saveShort": "保存",
       "chatTitle": "Antigravity チャット",
       "terminalTitle": "ターミナルの agy",
       "terminalDescription": "agy 自身に保存されたアカウントを使用します。切り替えは新規 agy セッションに適用されます。",
@@ -30907,5 +30901,66 @@
     "accessContextExpires": "アクセスリクエスト · {{source}} · 残り {{left}}",
     "toDo": "要対応",
     "rowCount_other": "{{count}} 件"
+  },
+  "imShell": {
+    "rail": {
+      "projects": "Projects",
+      "projectsWithShortcut": "Projects workbench ({{shortcut}})"
+    },
+    "stage": {
+      "openSplit": "Split with Projects",
+      "collapseSplit": "Collapse split workbench"
+    },
+    "inspector": {
+      "botTabsAria": "Assistant inspector sections",
+      "tabThreads": "スレッド"
+    },
+    "botSessions": {
+      "originHome": "Home",
+      "originSide": "Side",
+      "originSlack": "Slack",
+      "originLinear": "Linear",
+      "originGithub": "GitHub",
+      "originAutomation": "Automation",
+      "homeChat": "Home Chat",
+      "newSideSession": "Side chat",
+      "switchSessionAria": "Switch assistant session",
+      "sessionsHeading": "Sessions",
+      "retryLoad": "Retry loading sessions",
+      "newSession": "New session",
+      "newSessionShort": "New",
+      "newSideChat": "New side chat",
+      "otherEngines": "With another engine",
+      "newSideWithAgent": "New {{agent}} side chat",
+      "resetHomeChat": "New Home Chat",
+      "resetHomeChatHint": "Keeps memory, starts fresh",
+      "workerNeedsYou": "Needs you",
+      "workerRunning": "Running",
+      "workerFailed": "Failed",
+      "workerOffline": "Offline",
+      "workerDone": "Done",
+      "workerUnavailable": "This worker workspace is no longer active.",
+      "stateReplying": "Replying",
+      "loadFailedHint": "Could not refresh sessions",
+      "activeSessionsHeading": "Active sessions ({{count}})",
+      "workersHeading": "Spawned tasks ({{count}})",
+      "openWorkerInSplit": "Inspect in split workbench",
+      "closedSessionsHeading": "Closed sessions ({{count}})"
+    },
+    "groupThreads": {
+      "mainThread": "メインスレッド",
+      "newThreadFallback": "新規スレッド",
+      "switchAria": "グループスレッドを切り替え",
+      "heading": "スレッド",
+      "panelHeading": "スレッド ({{count}})",
+      "mainRoomSubtitle": "デフォルトのメインルーム",
+      "childThreadSubtitle": "スレッド",
+      "newThread": "新規スレッド",
+      "newShort": "新規",
+      "newThreadTooltip": "新規スレッド（新しいコンテキスト）",
+      "stateWorking": "処理中",
+      "stateNeedsYou": "確認待ち",
+      "emptyHint": "新しいスレッドを作成すると、メンバー・返信モード・ワークスペースを共有したまま新しいコンテキストで会話できます。"
+    }
   }
 }

@@ -63,7 +63,7 @@ export function SkillsEmptyState({
   onInstallFromLink
 }: {
   onRefresh: () => void
-  onInstallFromLink: () => void
+  onInstallFromLink?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -81,10 +81,12 @@ export function SkillsEmptyState({
         </p>
       </div>
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" onClick={onInstallFromLink}>
-          <Download className="size-4" />
-          {t('auto.components.skills.SkillsPage.aee7b99cc6', 'Install from link')}
-        </Button>
+        {onInstallFromLink ? (
+          <Button variant="outline" size="sm" onClick={onInstallFromLink}>
+            <Download className="size-4" />
+            {t('auto.components.skills.SkillsPage.aee7b99cc6', 'Install from link')}
+          </Button>
+        ) : null}
         <Button variant="ghost" size="sm" onClick={onRefresh}>
           <RefreshCw className="size-4" />
           {t('auto.components.skills.SkillsPage.cb142070b4', 'Refresh')}

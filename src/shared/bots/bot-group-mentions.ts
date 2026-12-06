@@ -1,11 +1,13 @@
 import type { Bot } from '../bot-types'
 import { replaceImageReferences } from '../native-chat/attachments/native-chat-image-reference'
 import { NATIVE_CHAT_QUOTED_FILE_REFERENCE } from '../native-chat/input/composer/agent-image-paste'
-import type { BotGroup, BotGroupRemoteMember } from './bot-group-schema'
+import type { BotGroup, BotGroupExternalMember, BotGroupRemoteMember } from './bot-group-schema'
+import { externalMemberKey } from '../external-agents/external-agent-types'
 import { BotFailureError } from './bot-failure-copy'
 
 type Room = Pick<BotGroup, 'members' | 'replyMode'> & {
   remoteMembers?: readonly Pick<BotGroupRemoteMember, 'environmentId' | 'botId' | 'name'>[]
+  externalMembers?: readonly Pick<BotGroupExternalMember, 'externalAgentId' | 'name'>[]
 }
 type Named = Pick<Bot, 'id' | 'name'>
 
@@ -95,14 +97,18 @@ export function remoteMemberKey(member: Pick<BotGroupRemoteMember, 'environmentI
   return `remote:${member.environmentId}:${member.botId}`
 }
 
-type RoomRoster = Pick<Room, 'members' | 'remoteMembers'>
+type RoomRoster = Pick<Room, 'members' | 'remoteMembers' | 'externalMembers'>
 
-/** The room's members as mentions name them: local bots by id, remote ones by their key. */
+/** The room's members as mentions name them: local bots by id, remote/external ones by key. */
 function roomNamed(group: RoomRoster, bots: readonly Named[]): Named[] {
   return [
     ...bots.filter((bot) => group.members.some((member) => member.botId === bot.id)),
     ...(group.remoteMembers ?? []).map((member) => ({
       id: remoteMemberKey(member),
+      name: member.name
+    })),
+    ...(group.externalMembers ?? []).map((member) => ({
+      id: externalMemberKey(member.externalAgentId),
       name: member.name
     }))
   ]
@@ -111,7 +117,8 @@ function roomNamed(group: RoomRoster, bots: readonly Named[]): Named[] {
 function roomMemberIds(group: RoomRoster): string[] {
   return [
     ...group.members.map((member) => member.botId),
-    ...(group.remoteMembers ?? []).map(remoteMemberKey)
+    ...(group.remoteMembers ?? []).map(remoteMemberKey),
+    ...(group.externalMembers ?? []).map((member) => externalMemberKey(member.externalAgentId))
   ]
 }
 
@@ -144,15 +151,17 @@ export function botGroupReplyMentions(
 ): { id: string; start: number }[] {
   const unquoted = prose.replace(QUOTED_ROOM_HISTORY, (quoted) => ' '.repeat(quoted.length))
   const named = new Map<string, number>()
-  // Names are matched against the whole room, so "@Sage Bot" never wakes a local "Sage"; but a
-  // hand-off wakes only this computer's members: a remote member is never asked by another bot.
-  const local = new Set(group.members.map((member) => member.botId))
+  // Local bots and connected external personal assistants can both participate in mention handoffs.
+  const reachable = new Set([
+    ...group.members.map((member) => member.botId),
+    ...(group.externalMembers ?? []).map((member) => externalMemberKey(member.externalAgentId))
+  ])
   for (const mention of roomMentions(unquoted, group, bots, REPLY_MENTION_END, QUOTED_STRINGS)) {
     const [id] = mention.ids
     if (
       mention.match === 'member' &&
       id !== undefined &&
-      local.has(id) &&
+      reachable.has(id) &&
       id !== speakerId &&
       !named.has(id)
     ) {
@@ -255,6 +264,9 @@ export function formatBotGroupAudience(
   const { ids } = audience
   if (!audience.addressed && group.replyMode.kind === 'all') {
     return t('bots.groups.allBots', 'All bots')
+  }
+  if (!audience.addressed && group.replyMode.kind === 'smart') {
+    return t('bots.groups.smartMode', 'Smart')
   }
   if (ids.length === 0) {
     return t('bots.groups.onlyWhenMentioned', 'Only when mentioned')

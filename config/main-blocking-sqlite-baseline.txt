@@ -12,6 +12,11 @@
 5 src/main/browser/cookies/sources/browser-cookie-firefox-import.ts
 25 src/main/browser/cookies/staging/browser-cookie-staged-import.ts
 5 src/main/codex/history/index/codex-state-db.ts
+2 src/main/external-agent-gateway/external-group-store-queries.ts # indexed external-ask lookup on bot-group SQLite store
+20 src/main/external-agent-gateway/gateway-inbox-store.ts # standalone external-agent-gateway.db inbox/edge queries
+1 src/main/external-agent-gateway/gateway-store-schema.ts # one-shot schema init for external-agent-gateway.db
+13 src/main/external-agent-gateway/gateway-store.ts # standalone external-agent-gateway.db pairing/agent queries
+10 src/main/external-agent-gateway/gateway-wake-store.ts # standalone external-agent-gateway.db wake credentials/rate-limit queries
 44 src/main/github/pr-watch/pr-check-event-tables.ts
 14 src/main/github/pr-watch/pr-pending-actions.ts
 16 src/main/github/pr-watch/pr-watch-tables.ts

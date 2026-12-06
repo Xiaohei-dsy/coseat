@@ -2,9 +2,17 @@ import type { BotGroup, BotGroupMessage } from './bot-group'
 import type { BotGroupPostedReply } from './bot-group-schema'
 import type { BotGroupReplyRange } from './bot-group-command-schemas'
 
+export type BotGroupReactionSummary = {
+  emoji: string
+  count: number
+  reactedByMe: boolean
+}
+
 export type BotGroupTranscript = {
   group: BotGroup
   messages: BotGroupMessage[]
+  readWatermarks?: Record<string, number>
+  reactions?: Record<string, BotGroupReactionSummary[]>
   replies?: BotGroupPostedReply[]
   nextReply?: BotGroupReplyRange['after']
   replyCursor?: number
@@ -166,6 +174,16 @@ export function reduceBotGroupTranscript(
             ...current,
             group,
             messages: upsert(current.messages, page.messages),
+            ...(page.readWatermarks !== undefined
+              ? { readWatermarks: page.readWatermarks }
+              : current.readWatermarks !== undefined
+                ? { readWatermarks: current.readWatermarks }
+                : {}),
+            ...(page.reactions !== undefined
+              ? { reactions: page.reactions }
+              : current.reactions !== undefined
+                ? { reactions: current.reactions }
+                : {}),
             replies: mergeReplies(current, page),
             replyCursor: page.replyCursor
           }

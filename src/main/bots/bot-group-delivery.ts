@@ -1,21 +1,12 @@
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import type { z } from 'zod'
-import {
-  isBotGroupMemberSession,
-  type BotGroupMessage,
-  type BotGroupSend,
-  type BotGroupTurn
-} from '../../shared/bots/bot-group'
-import { botGroupAudience } from '../../shared/bots/bot-group-mentions'
+import * as botGroup from '../../shared/bots/bot-group'
+import type { BotGroupMessage, BotGroupSend, BotGroupTurn } from '../../shared/bots/bot-group'
 import { cutBotGroupThreadTitle } from '../../shared/bots/bot-group-schema'
-import { stripSentImagePromptMarkers } from '../../shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { sendAgentTurn } from '../runtime/orchestration/turn-delivery/send-agent-turn'
 import { agentSessionSendBodyFingerprint } from '../../shared/agent-session/requests/structured-agent-session-send-mutation'
-import {
-  getAgentSessionAttachmentClaimer,
-  getAgentSessionAttachmentStore
-} from '../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
+import * as attachmentStoreRegistry from '../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
 import { hasAttachmentStoreReference } from './bot-attachment-images'
 import { admitBotGroupMessageAttachments, botGroupMessageSummary } from './bot-group-attachments'
 import { requireStructuredHost } from './bot-chat-session'
@@ -24,10 +15,13 @@ import { requireGroupBots } from './bot-group-membership'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { settleDeadGroupMailTurns } from './bot-group-dead-mail-turns'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
-import { botGroupTurnBody } from './bot-group-turn-body'
 import { deliverRemoteAsks } from './bot-group-remote'
 import { collectRemoteAnswers, presentPageAnswers } from './bot-group-remote-answers'
 import { remoteAsksFor } from './bot-group-remote-question'
+import * as extHooks from '../external-agent-gateway/external-group-hooks'
+import * as mentionStages from '../external-agent-gateway/group-mention-stages'
+import * as readWatermarks from '../external-agent-gateway/group-read-watermarks-store'
+import * as rosterContext from '../external-agent-gateway/group-roster-context'
 
 export type SendBotGroupMessageOptions = {
   /** This host's own window sent: local dropped images are copied into the store. */
@@ -39,8 +33,9 @@ export async function sendBotGroupMessage(
   input: z.infer<typeof BotGroupSend>,
   options: SendBotGroupMessageOptions = {}
 ): Promise<BotGroupMessage> {
-  // The remote questions of a post stored by this call; a replayed send dispatches none.
   let remoteBodies: Map<string, string> | null = null
+  const extPost = extHooks.createExternalPostSlot()
+  const preSmart = await rosterContext.preLockSmart(groups, input)
   const message = await runKeyedSerializedOperation(groups.queues, input.groupId, async () => {
     const existing = groups.store.message(input.messageId)
     if (existing) {
@@ -58,7 +53,7 @@ export async function sendBotGroupMessage(
     if (group.revision !== input.revision) {
       throw new BotFailureError('groupChangedBeforeSend')
     }
-    if (group.members.length === 0) {
+    if (group.members.length + (group.externalMembers?.length ?? 0) === 0) {
       throw new BotFailureError('groupEmptyBeforeSend')
     }
     const bots = requireGroupBots(
@@ -66,20 +61,17 @@ export async function sendBotGroupMessage(
       group.members.map((member) => member.botId)
     )
     const requestedImages = input.images ?? []
-    const audience = botGroupAudience(
-      stripSentImagePromptMarkers(input.text, requestedImages.length),
-      group,
-      bots
-    )
+    const resolved = rosterContext.resolveAudience(input, group, bots, preSmart)
+    const { audience } = resolved
     if (requestedImages.length > 0 || hasAttachmentStoreReference(input.text)) {
       await groups.runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
     }
     const images = await admitBotGroupMessageAttachments(
       {
-        store: getAgentSessionAttachmentStore(),
+        store: attachmentStoreRegistry.getAgentSessionAttachmentStore(),
         local: options.local === true,
-        claim: getAgentSessionAttachmentClaimer(),
-        memberSessionIds: group.members.map((member) => member.sessionId)
+        claim: attachmentStoreRegistry.getAgentSessionAttachmentClaimer(),
+        memberSessionIds: extHooks.groupAttachmentClaimOwners(group)
       },
       input.text,
       requestedImages
@@ -99,20 +91,22 @@ export async function sendBotGroupMessage(
       { id: input.messageId, text: input.text, images },
       groups.store.get(group.id).name
     )
-    const stored = groups.store.append(
-      {
-        id: input.messageId,
-        groupId: group.id,
-        ...(input.threadId ? { threadId: input.threadId } : {}),
-        author: { kind: 'owner' },
-        text: input.text,
-        ...(images.length > 0 ? { images } : {}),
-        createdAt: Date.now(),
-        turns,
-        ...(remote ? { remoteAsks: remote.asks } : {})
-      },
-      contexts
-    )
+    const stored = await rosterContext.appendOwnerGroupPost(groups.runtime, groups.store, extPost, {
+      group,
+      threadId: input.threadId,
+      messageId: input.messageId,
+      text: input.text,
+      images,
+      replyTo: input.replyTo,
+      turns,
+      contexts,
+      audience,
+      history,
+      completed,
+      remoteAsks: remote?.asks,
+      smartRoute: resolved.smartRoute,
+      mentionStages: resolved.mentionStages
+    })
     groups.store.setLatest(
       group.id,
       { authorName: null, text: botGroupMessageSummary(stored), at: stored.createdAt },
@@ -126,6 +120,7 @@ export async function sendBotGroupMessage(
   })
   // Marks its asks in flight before any reader can see the post.
   void deliverRemoteAsks(groups, message, remoteBodies)
+  extPost.dispatch(groups.runtime, message)
   groups.changed(message.groupId)
   for (const turn of message.turns) {
     void deliverTurn(groups, message, turn)
@@ -155,7 +150,7 @@ export function assertGroupQueuedMessageAllowed(
   sessionId: string,
   operationId: string
 ): void {
-  if (!isBotGroupMemberSession(sessionId)) {
+  if (!botGroup.isBotGroupMemberSession(sessionId)) {
     return
   }
   const message = groups.store.operationMessage(operationId)
@@ -244,14 +239,12 @@ export async function deliverTurn(
     const original =
       (message.mentioned && message.rootRequestId && groups.store.message(message.rootRequestId)) ||
       message
-    const body = botGroupTurnBody({
-      message,
-      original,
-      botName: turn.botName,
-      roomName: groups.store.get(message.groupId).name,
-      context,
-      run
-    })
+    const { body, rosterDigest } = await rosterContext.buildDeliverableGroupTurnBody(
+      groups.runtime,
+      groups.store.db,
+      groups.store.get(message.groupId),
+      { message, original, turn, context, run }
+    )
     const outcome = await sendAgentTurn({
       kind: 'structured-session',
       host,
@@ -271,9 +264,11 @@ export async function deliverTurn(
     if (outcome.kind === 'refused') {
       throw new Error(outcome.refusal.message)
     }
+    rosterContext.recordGroupTurnDelivered(groups.store.db, message, turn, rosterDigest)
     return agentSessionSendBodyFingerprint(turn.sessionId, body)
   } catch (error) {
     recordTurnError(groups, message.id, turn.operationId, error)
+    void mentionStages.advanceGroupMentionStagesIfSettled(groups, message)
     return undefined
   } finally {
     groups.store.delivered([turn.operationId])
@@ -285,11 +280,10 @@ export async function deliverTurn(
 /** At startup: a crash between reservation and native admission replays the same operation,
  *  never a fresh turn. */
 export function resumePendingGroupDeliveries(groups: BotGroupRuntime): void {
-  if (!groups.runtime.bots.enabled()) {
-    return
-  }
-  for (const { message, turn } of groups.store.pending()) {
-    void deliverTurn(groups, message, turn)
+  if (groups.runtime.bots.enabled()) {
+    for (const { message, turn } of groups.store.pending()) {
+      void deliverTurn(groups, message, turn)
+    }
   }
 }
 
@@ -308,11 +302,11 @@ export function readBotGroup(
   settleDeadGroupMailTurns(groups, messages)
   return {
     group,
-    // Saved replies feed later posts' context only; the room renders each turn from its chat.
-    messages: presentPageAnswers(messages).map(({ mailFollowUp: _mailFollowUp, ...message }) => ({
-      ...message,
-      turns: message.turns.map(({ reply: _reply, ...turn }) => turn)
+    messages: presentPageAnswers(messages).map(({ mailFollowUp: _m, ...m }) => ({
+      ...m,
+      turns: m.turns.map(({ reply: _r, ...t }) => t)
     })),
+    ...readWatermarks.listGroupRoomMeta(groups.store.db, groupId, threadId, messages),
     hasEarlier:
       messages.length > 0 &&
       groups.store.roomMessages(groupId, threadId, 1, messages[0].sequence).length > 0

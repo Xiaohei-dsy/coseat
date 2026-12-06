@@ -214,7 +214,7 @@
 22 src/main/cli/appimage/appimage-stable-launcher.ts
 6 src/main/cli/cli-installer.ts
 1 src/main/cli/installation/cli-command-installation.ts
-4 src/main/cli/installation/cli-install-location.ts
+3 src/main/cli/installation/cli-install-location.ts
 5 src/main/cli/launchers/linux-bare-orca-dispatcher.ts
 14 src/main/cli/launchers/linux-terminal-orca-cli-shim.ts
 1 src/main/cli/launchers/orca-cli-child-path.ts
@@ -476,6 +476,7 @@
 4 src/main/ephemeral-vm/workspace-removal.ts
 8 src/main/ephemeral-vm/workspace-resume.ts
 3 src/main/ephemeral-vm/workspace-suspend.ts
+1 src/main/external-agent-gateway/gateway-store.ts # initExternalGatewaySchema at store open (one-shot startup); its SQL is in main-blocking-sqlite-baseline
 8 src/main/external-editors/external-editor-launch.ts
 1 src/main/external-editors/remote-ssh-editor-launch.ts
 23 src/main/filesystem/atomic-file-publication.ts

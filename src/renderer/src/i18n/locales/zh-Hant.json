@@ -2752,7 +2752,7 @@
           "5dff448636": "OpenClaw",
           "8a9ba743cc": "Hermes",
           "4e63c7b956": "Rovo Dev",
-          "bee242fe3d": "Qwen Code",
+          "bee242fe3d": "Qoder CLI",
           "ca73055bd0": "Mistral Vibe",
           "28810273af": "Kimi",
           "739a930554": "Droid",
@@ -6378,7 +6378,7 @@
             "title": "用量",
             "openDetails": "開啟用量詳細資訊",
             "notSignedIn": "未登入",
-            "allAgents": "所有代理程式",
+            "allAgents": "所有本機代理程式",
             "usageDetails": "用量詳細資訊與歷程記錄",
             "loadingUsage": "正在載入用量…",
             "usageUnavailable": "無法取得用量",
@@ -6391,7 +6391,8 @@
             "notChecked": "未檢查",
             "modelWeeklyLimit": "{{model}} 每週上限：{{usage}}",
             "resetsIn": "{{duration}}後重設",
-            "resetsNow": "現在重設"
+            "resetsNow": "現在重設",
+            "localOnlyNote": "註：雲端及遠端代理程式的使用量暫無法統計"
           },
           "RemoteServerUpdateStatusSegment": {
             "updating": "正在更新 {{value0}}/{{value1}}",
@@ -25412,10 +25413,7 @@
       "chatFailed": "登入失敗。請再試一次。",
       "chatReadFailed": "無法檢查 {{host}} 上的登入狀態。",
       "retry": "重試",
-      "changed": "原生帳戶已變更。請在啟動 agy 前重新選擇已儲存的帳戶。",
       "refresh": "重新整理帳戶",
-      "saved": "已儲存的 Google 帳戶",
-      "remove": "移除",
       "searchDescription": "在執行主機上儲存並選擇 agy 的原生 Google 帳戶。",
       "title": "Antigravity",
       "keyword": {
@@ -25424,7 +25422,6 @@
         "google": "google",
         "accounts": "帳戶"
       },
-      "windowsChanged": "主機的預設帳戶已變更。請選擇已儲存的帳戶以重新套用。",
       "switched": "已切換至 {{account}}",
       "switchedDescription": "新聊天現在就會使用此帳戶。正在執行回合的聊天會在下一則訊息時切換。",
       "switchFailedToast": "Antigravity 帳戶更新失敗。",
@@ -25464,8 +25461,6 @@
       "runAgy": "在此主機上執行 agy 以登入",
       "signInHelp": "登入說明",
       "currentLogin": "目前的 agy 登入帳戶",
-      "currentNotSaved": "目前的 agy 登入帳戶 · 尚未儲存",
-      "noEmailNotSaved": "agy 未提供電子郵件地址 · 尚未儲存",
       "adcAuth": "已設定 AGY_ADC_AUTH，因此 agy 和聊天使用 gcloud · 取消設定即可使用 Google 帳號",
       "adcAuthTerminal": "已設定 AGY_ADC_AUTH，因此終端機中的 agy 使用 gcloud · 取消設定即可使用 Google 帳號",
       "adcTitle": "gcloud 憑證",
@@ -25475,16 +25470,9 @@
       "expiredUnused": "已於 {{date}} 過期 · 未儲存",
       "expiredOn": "已於 {{date}} 過期",
       "signInAgain": "重新登入",
-      "saveShort": "儲存",
       "chatTitle": "Antigravity 聊天",
       "terminalTitle": "終端機中的 agy",
-      "terminalDescription": "使用 agy 本身已儲存的帳戶。切換後會套用至新的 agy 工作階段。",
-      "addAccountHelp": "若要新增帳戶，請在 agy 中執行 /logout 並重新登入，然後在這裡儲存。",
-      "description": "聊天和終端機中的 agy 共用 agy 的 Google 帳戶。聊天也可以改用 Gemini API 金鑰或 gcloud 登入。",
-      "descriptionWindows": "聊天和終端機中的 agy 共用 agy 的 Google 帳戶。切換會套用至主機預設的 agy 憑證。聊天也可以改用 Gemini API 金鑰或 gcloud 登入。",
       "signInGoogle": "使用 Google 登入",
-      "addAccount": "新增帳戶",
-      "addAccountInApp": "登入另一個 Google 帳戶。兩個帳戶都會儲存在這裡，方便切換。",
       "chatCancelSignIn": "取消登入",
       "chatCopied": "已複製",
       "chatCopySignInLink": "複製登入連結",
@@ -30905,5 +30893,269 @@
     "accessContextExpires": "存取要求 · {{source}} · 將於 {{left}} 後過期",
     "toDo": "待辦",
     "rowCount_other": "{{count}} 項"
+  },
+  "imShell": {
+    "rail": {
+      "projects": "專案",
+      "projectsWithShortcut": "專案工作台 ({{shortcut}})",
+      "tasks": "任務",
+      "automations": "自動化",
+      "mobile": "手機版",
+      "restartApp": "重新啟動應用程式",
+      "restartingApp": "正在重新啟動應用程式…",
+      "restartFailed": "無法重新啟動應用程式。"
+    },
+    "stage": {
+      "openSplit": "分割開發",
+      "collapseSplit": "收合分割"
+    },
+    "inspector": {
+      "botTabsAria": "助手詳情分區",
+      "loadingPanel": "正在載入助手面板…",
+      "workspaceUnavailable": "暫時無法載入該助手的工作區。",
+      "retryWorkspace": "重試",
+      "tabMembersItems": "成員",
+      "tabThreads": "話題"
+    },
+    "botSessions": {
+      "originHome": "主聊天",
+      "originSide": "支線",
+      "originSlack": "Slack",
+      "originLinear": "Linear",
+      "originGithub": "GitHub",
+      "originAutomation": "排程任務",
+      "homeChat": "主聊天",
+      "newSideSession": "支線對話",
+      "switchSessionAria": "切換助手工作階段",
+      "sessionsHeading": "獨立工作階段",
+      "retryLoad": "重試載入工作階段",
+      "newSession": "新增工作階段",
+      "newSessionShort": "新對話",
+      "newSideChat": "新增支線對話",
+      "otherEngines": "使用其他引擎新增",
+      "newSideWithAgent": "新增 {{agent}} 支線對話",
+      "resetHomeChat": "新增空白主聊天",
+      "resetHomeChatHint": "保留記憶，清空目前對話",
+      "workerNeedsYou": "待你處理",
+      "workerRunning": "進行中",
+      "workerFailed": "失敗",
+      "workerOffline": "離線",
+      "workerDone": "已完成",
+      "workerUnavailable": "該任務工作區已清理或無法使用。",
+      "stateReplying": "回覆中",
+      "loadFailedHint": "工作階段清單重新整理失敗",
+      "activeSessionsHeading": "使用中工作階段 ({{count}})",
+      "workersHeading": "衍生任務 ({{count}})",
+      "openWorkerInSplit": "分割檢視程式碼與終端機",
+      "closedSessionsHeading": "歷史工作階段 ({{count}})"
+    },
+    "external": {
+      "cancelDisconnect": "取消",
+      "loopbackWarning": "目前僅使用本機網址 127.0.0.1，僅限這台電腦上的 CLI 存取；接入雲端或跨電腦助手請檢查網路後重試。",
+      "relayConnectingDesc": "正在建立加密遠端通道，供雲端與跨裝置助手接入。",
+      "relayConnectingTitle": "正在連線遠端服務…",
+      "relayFailedDesc": "請檢查網路後重試，以便雲端或遠端助手連線本機。",
+      "relayFailedTitle": "遠端連線暫不可用",
+      "relayReadyDesc": "雲端助手與跨裝置 CLI 可直接免設定接入，無需額外操作。",
+      "relayReadyTitle": "遠端連線已就緒",
+      "relayReconnect": "重新連線",
+      "relayResetButton": "重設連線網址",
+      "relayResetConfirmButton": "確認重設",
+      "relayResetConfirmDesc": "重設後舊連線網址將永久作廢，已配對的遠端助手需要重新配對。確定繼續嗎？",
+      "relayResetDone": "已產生新的遠端連線網址，並作廢舊網址",
+      "relayResetHint": "若配對連結不慎外洩，可一鍵作廢並換用新網址。",
+      "relayRetry": "重試",
+      "relayStandbyDesc": "開始配對或收發遠端助手訊息時會自動連線。",
+      "relayStandbyTitle": "遠端連線待命中",
+      "relayUnavailableDesc": "目前環境僅支援連線這台電腦上的本地 CLI 助手。",
+      "relayUnavailableTitle": "遠端服務未啟用",
+      "startingGateway": "正在啟動本地閘道…"
+    },
+    "settings": {
+      "catGateway": "遠端助手與閘道",
+      "loading": "正在載入設定…",
+      "gatewayRelayTitle": "外部助手閘道與公網中繼",
+      "gatewayRelayDesc": "將雲端、自託管或遠端機器上的 CLI 助手接入目前群聊。",
+      "pairRemoteAssistant": "配對遠端助手",
+      "remoteFleetTitle": "已接入的遠端助手",
+      "remoteFleetDesc": "透過 SSE、Webhook 或定時輪詢保持連線的遠端助手概覽。",
+      "remoteFleetTotal": "已配對遠端助手",
+      "remoteFleetOnlineDesc": "{{online}} 個線上或輪詢中",
+      "localGatewayUrl": "本地回環閘道網址",
+      "localGatewayUrlDesc": "本機始終可用，便於本地橋接腳本與除錯接入。",
+      "catSmartRouter": "智慧路由",
+      "smartRouterInvalidMaxResponders": "最多同時回覆人數必須為 1 到 10 的整數",
+      "smartRouterSaved": "智慧路由設定已儲存並立即生效",
+      "smartRouterPolicyTitle": "路由策略",
+      "smartRouterPolicyDesc": "控制內建智慧路由單則群聊訊息最多同時喚醒的助手數量。",
+      "smartRouterResetDefaults": "重設預設值",
+      "smartRouterMaxRespondersLabel": "最多回覆人數",
+      "smartRouterMaxRespondersDesc": "支援設定 1 到 10 的整數（預設 3），儲存後即刻生效於內建智慧路由。",
+      "smartRouterSignInRequiredHint": "內建智慧路由僅限已登入 Coseat 帳號使用，在上方登入後即可自動啟用。",
+      "smartRouterSaveButton": "儲存智慧路由設定",
+      "catGatewayDesc": "外網中繼、遠端配對與本地閘道服務",
+      "catSmartRouterDesc": "內建託管智慧路由額度與最多回覆人數上限",
+      "catGatewayKeywords": "遠端 助手 閘道 中繼 配對 webhook sse gateway relay",
+      "catSmartRouterKeywords": "智慧 路由 託管 額度 最多回覆人數 coseat smart router",
+      "about": {
+        "standaloneNotice": "目前獨立建置未啟用自動更新。"
+      },
+      "privacy": {
+        "diagnosticsDescription": "匯出本機診斷日誌包以供問題排查。"
+      }
+    },
+    "fileDialog": {
+      "saved": "檔案已儲存",
+      "unsaved": "未儲存",
+      "modeAria": "檔案檢視模式",
+      "previewTab": "預覽",
+      "editTab": "編輯",
+      "unsavedConfirm": "目前有未儲存的變更，關閉前是否儲存？",
+      "keepEditing": "繼續編輯",
+      "discardChanges": "捨棄變更",
+      "saveAndClose": "儲存並關閉",
+      "editorAria": "檔案內容編輯器",
+      "saveButton": "儲存 ({{shortcut}})",
+      "close": "關閉"
+    },
+    "smartRouter": {
+      "routedTo": "智慧路由 → {{names}}",
+      "noReplyNeeded": "智慧路由：無需回覆",
+      "unconfiguredNotice": "需登入 Coseat 後方可使用內建智慧路由",
+      "errorNotice": "智慧路由暫不可用（{{error}}）",
+      "unconfiguredBadge": "需登入",
+      "goConfigure": "去登入",
+      "configureFirstToast": "請先登入 Coseat 帳號以啟用內建智慧路由",
+      "configureOnDesktopToast": "請先在桌面端「設定 → 智慧路由」中登入 Coseat 以啟用內建智慧路由",
+      "configureOnRemoteHostToast": "內建智慧路由需先在對應電腦的「設定 → 智慧路由」中登入 Coseat",
+      "stageRelayPrefix": "順序接力：",
+      "stageRelayStoppedPrefix": "順序接力（已停止）：",
+      "stageReplying": "回覆中…",
+      "stageMemberJoiner": "、"
+    },
+    "cloudAccount": {
+      "title": "Coseat 雲端帳號",
+      "signedInToast": "已登入 Coseat 帳號",
+      "signedOutToast": "已登出 Coseat",
+      "quotaCompact": "免費路由：今日剩餘 {{remaining}}/{{limit}}",
+      "signedOutHintCompact": "登入即可獲贈每日免費智慧路由",
+      "signIn": "登入",
+      "signOut": "登出",
+      "refresh": "重新整理",
+      "signingIn": "等待瀏覽器完成登入…",
+      "signInAction": "登入 Coseat 帳號",
+      "cardTitle": "Coseat 帳號（免費託管智慧路由）",
+      "cardDesc": "使用 GitHub 或電子郵件登入即可開箱即用內建群聊智慧路由與每日免費額度。",
+      "quotaRemainingBadge": "今日剩餘 {{remaining}} / {{limit}}",
+      "notSignedInTitle": "尚未登入 Coseat",
+      "notSignedInDesc": "透過瀏覽器登入後即可免費啟用內建群聊智慧路由。"
+    },
+    "groupThreads": {
+      "mainThread": "主話題",
+      "newThreadFallback": "新話題",
+      "switchAria": "切換群聊話題",
+      "heading": "群內話題",
+      "panelHeading": "群內話題 ({{count}})",
+      "mainRoomSubtitle": "預設主房間",
+      "childThreadSubtitle": "子話題",
+      "newThread": "新建話題",
+      "newShort": "新話題",
+      "newThreadTooltip": "新建話題（全新上下文）",
+      "stateWorking": "回覆中",
+      "stateNeedsYou": "需要你處理",
+      "emptyHint": "新建話題可開啟全新上下文，並自動沿用本群成員、回覆模式與工作區。"
+    },
+    "guestGate": {
+      "groupTitle": "登入以建立更多群組",
+      "groupDesc": "未登入最多可建立 {{limit}} 個本地群組（目前已有 {{count}} 個）。免費登入 Coseat 即可解鎖不限量建群。",
+      "perkUnlimitedGroups": "不限量本地多助手群組與雲端多人協作群",
+      "perkExternalAssistants": "接入遠端、雲端與工作流外部助手",
+      "localPrivacyNote": "純本地單人群的聊天記錄仍僅儲存在本機，不會因登入而上傳雲端。",
+      "later": "暫不登入"
+    },
+    "externalGate": {
+      "title": "登入後接入外部助手",
+      "description": "接入雲端、自託管或遠端 CLI 外部助手需要免費登入 Coseat 帳號；本地原生助手無需登入即可不限量建立。",
+      "settingsDesc": "免費登入 Coseat 後，即可配對遠端、雲端或工作流外部助手並啟用官方遠端中繼連線。",
+      "perkRelay": "專屬加密遠端中繼，支援雲端、自託管與遠端 CLI 助手穩定接入",
+      "perkUnlimited": "同步解鎖不限量本地群組、每日免費託管智慧路由與好友協作群",
+      "useLocalInstead": "先看本地助手"
+    },
+    "helpContact": {
+      "wechatGroup": "微信交流群",
+      "menuItem": "聯絡作者",
+      "title": "聯絡作者",
+      "subtitle": "歡迎回饋使用問題、產品建議或合作交流",
+      "wechatLabel": "微信",
+      "wechatQrAlt": "作者微信 QR Code",
+      "wechatQrHint": "微信掃碼新增，建議備註 Coseat",
+      "emailLabel": "信箱",
+      "copy": "複製",
+      "copied": "已複製",
+      "emailCopied": "信箱地址已複製",
+      "wechatIdCopied": "微信號已複製",
+      "copyFailed": "無法複製到剪貼簿"
+    },
+    "onboarding": {
+      "helpMenuReplay": "新手引導",
+      "tour": {
+        "dialogAria": "工作台新手引導",
+        "stepCounter": "{{current}} / {{total}}",
+        "skip": "略過",
+        "prev": "上一步",
+        "next": "下一步",
+        "finish": "開始使用",
+        "signIn": "前往登入",
+        "steps": {
+          "demo-stage": {
+            "title": "多 AI 助手群組協作",
+            "desc": "像在聊天軟體裡一樣把多個 AI 助手拉進同一個群組：用 @ 指定分工、智慧路由自動分派，還能共享群組工作區檔案。"
+          },
+          "connect-assistant": {
+            "title": "新增本地或雲端助手",
+            "desc": "無須登入即可接入本地 CLI 助手，登入後還可連接外部雲端與工作流助手。"
+          },
+          "new-group": {
+            "title": "訊息管理與一鍵建群",
+            "desc": "在這裡管理所有私聊與群組，一鍵拉多個助手入群，也可邀請好友一起人機協同。"
+          },
+          "contacts": {
+            "title": "通訊錄與分組管理",
+            "desc": "集中管理本地與外部 AI 助手及人類好友，支援自訂分組整理與處理好友申請。"
+          },
+          "projects": {
+            "title": "專案工作台與分割畫面",
+            "desc": "隨時切出或與聊天分割並排使用程式碼倉庫、Git Worktree、終端機與 Diff 審查能力。"
+          },
+          "tasks": {
+            "title": "任務中心",
+            "desc": "跨工作區統一追蹤 AI 助手正在執行或待處理的任務佇列，隨時查看進度與結果。"
+          },
+          "automations": {
+            "title": "自動化工作流",
+            "desc": "設定定時或週期性自動執行的 AI 任務，在背景無人值守交付結果。"
+          },
+          "sign-in": {
+            "title": "登入雲端帳號（選用）",
+            "desc": "本地助手可直接免費使用；登入雲端帳號可解鎖外部助手接入、新增好友與雲端多人協同群組。"
+          }
+        }
+      },
+      "checklist": {
+        "title": "新手起步",
+        "completedTitle": "起步已完成",
+        "collapseAria": "摺疊起步清單",
+        "expandAria": "展開起步清單",
+        "dismissAria": "關閉起步清單",
+        "stepAddAssistant": "新增第 1 個助手",
+        "stepCreateGroup": "建立第 1 個群組",
+        "stepSendMessage": "傳送第 1 則訊息",
+        "doneHeading": "起步完成，開始協作吧！",
+        "doneBodyGuest": "登入雲端帳號，解鎖外部助手接入、好友與多人雲端協同群組。",
+        "doneBodySignedIn": "隨時可以從左下角「說明」選單重溫介面導覽。",
+        "signInAction": "登入雲端帳號",
+        "dismissDoneAction": "收起"
+      }
+    }
   }
 }

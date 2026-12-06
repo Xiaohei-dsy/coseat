@@ -26,7 +26,9 @@ export function SkillsPageHeader({
   onStartDelete,
   onInstallFromLink,
   onManageInstalls,
-  onOpenSharedLinks
+  onOpenSharedLinks,
+  showCloseButton = true,
+  showCloudSharing = true
 }: {
   skillCount: number | null
   refreshing: boolean
@@ -43,6 +45,8 @@ export function SkillsPageHeader({
   onInstallFromLink: () => void
   onManageInstalls: () => void
   onOpenSharedLinks: () => void
+  showCloseButton?: boolean
+  showCloudSharing?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const installLabel = t('auto.components.skills.SkillsPage.aee7b99cc6', 'Install from link')
@@ -54,11 +58,15 @@ export function SkillsPageHeader({
     <RailPageHeader
       title={t('auto.components.skills.SkillsPage.f43ad6edf3', 'Skills')}
       count={skillCount}
-      close={{
-        label: t('auto.components.skills.SkillsPage.closeSkills', 'Close skills'),
-        tooltip: t('auto.components.skills.SkillsPage.closeTooltip', 'Close · Esc'),
-        onClose
-      }}
+      close={
+        showCloseButton
+          ? {
+              label: t('auto.components.skills.SkillsPage.closeSkills', 'Close skills'),
+              tooltip: t('auto.components.skills.SkillsPage.closeTooltip', 'Close · Esc'),
+              onClose
+            }
+          : undefined
+      }
       scope={
         <>
           {sourceEntries.length > 0 ? (
@@ -78,21 +86,25 @@ export function SkillsPageHeader({
             busy={refreshing}
             onRefresh={onRefresh}
           />
-          <RailPageSecondaryButton
-            icon={<Share2 className="size-3.5" />}
-            label={shareLabel}
-            aria-label={shareLabel}
-            onClick={onStartShare}
-          />
+          {showCloudSharing ? (
+            <RailPageSecondaryButton
+              icon={<Share2 className="size-3.5" />}
+              label={shareLabel}
+              aria-label={shareLabel}
+              onClick={onStartShare}
+            />
+          ) : null}
           <RailPageMoreMenu>
             <DropdownMenuItem onSelect={onManageInstalls}>
               <History />
               {t('auto.components.skills.SkillsPage.c13b82793c', 'Manage installs')}
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={onOpenSharedLinks}>
-              <Link2 />
-              {t('auto.components.skills.SkillsPage.sharedLinks', 'Shared links')}
-            </DropdownMenuItem>
+            {showCloudSharing ? (
+              <DropdownMenuItem onSelect={onOpenSharedLinks}>
+                <Link2 />
+                {t('auto.components.skills.SkillsPage.sharedLinks', 'Shared links')}
+              </DropdownMenuItem>
+            ) : null}
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="pointer-events-auto block">
@@ -113,12 +125,14 @@ export function SkillsPageHeader({
               )}
             </Tooltip>
           </RailPageMoreMenu>
-          <RailPagePrimaryButton
-            icon={<Download className="size-3.5" />}
-            label={installLabel}
-            aria-label={installLabel}
-            onClick={onInstallFromLink}
-          />
+          {showCloudSharing ? (
+            <RailPagePrimaryButton
+              icon={<Download className="size-3.5" />}
+              label={installLabel}
+              aria-label={installLabel}
+              onClick={onInstallFromLink}
+            />
+          ) : null}
         </>
       }
     />

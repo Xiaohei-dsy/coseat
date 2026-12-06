@@ -15,11 +15,15 @@ import { parseSettingsTitleTargetId } from '../section-layout/settings-target-hi
 
 export const SETTINGS_NAV_GROUPS = [
   {
+    id: 'setup',
+    titleKey: 'auto.components.settings.Settings.9abb9be3bc',
+    titleDefault: 'General'
+  },
+  {
     id: 'capabilities',
     titleKey: 'auto.components.settings.Settings.23c6874fdf',
     titleDefault: 'AI Capabilities'
   },
-  { id: 'setup', titleKey: 'auto.components.settings.Settings.9abb9be3bc', titleDefault: 'Set Up' },
   {
     id: 'workflows',
     titleKey: 'auto.components.settings.Settings.e1578cd4bc',

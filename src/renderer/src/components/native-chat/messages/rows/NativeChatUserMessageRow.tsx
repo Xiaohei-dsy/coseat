@@ -2,7 +2,7 @@ import { useContext } from 'react'
 import { NativeChatSetupButton } from '../../host-access/NativeChatSetupButton'
 import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSignInRow'
 import { NativeChatUserBubble } from './NativeChatUserBubble'
-import { Clock, Goal } from 'lucide-react'
+import { Clock, Goal, Reply } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { AUTOMATION_RESULT_NOTE_COPY } from '../../../../../../shared/bots/bot-automation-result-note'
@@ -15,6 +15,12 @@ import { NativeChatRewindAction } from '../actions/NativeChatRewindAction'
 import type { NativeChatRewindSurface } from '../actions/use-native-chat-rewind-host'
 import { NativeChatUserMessageBody } from './NativeChatUserMessageBody'
 import { NativeChatCopyButton } from '../actions/NativeChatCopyButton'
+import { useImChatPresentation } from '@/im-shell/messages/im-chat-presentation-context'
+import { ImMessageBubble } from '@/im-shell/messages/ImMessageBubble'
+import {
+  ImReactionPickerButton,
+  useLocalDirectMessageReactions
+} from '@/im-shell/messages/ImReactionBar'
 import { NativeChatReplyAction } from '../actions/NativeChatReplyAction'
 import { NativeChatReplyQuoteChip } from '../../composer/reply/NativeChatReplyQuoteChip'
 import { nativeChatReplyQuoteOf } from '../../composer/reply/native-chat-reply-quote'
@@ -48,7 +54,8 @@ function UserMessageMeta({
   sending,
   replyable,
   rewind,
-  endsRow
+  endsRow,
+  onReact
 }: {
   markdown: string
   messageId: string
@@ -59,8 +66,9 @@ function UserMessageMeta({
   rewind?: { itemId: string; surface: NativeChatRewindSurface }
   /** Nothing draws under it, so where hover reveals it, it lies in the gap below and takes no height. */
   endsRow: boolean
+  onReact?: (emoji: string) => void
 }): React.JSX.Element | null {
-  if (!markdown && timestamp === null && !rewind) {
+  if (!markdown && timestamp === null && !rewind && !onReact) {
     return null
   }
   return (
@@ -77,6 +85,7 @@ function UserMessageMeta({
           'can-hover:absolute can-hover:inset-x-0 can-hover:top-full can-hover:h-4 can-hover:justify-end group-hover:z-10 [.group:has(:focus-visible)_&]:z-10'
       )}
     >
+      {onReact && !sending ? <ImReactionPickerButton onSelect={onReact} /> : null}
       {markdown ? <NativeChatCopyButton text={markdown} /> : null}
       {markdown && replyable ? (
         <NativeChatReplyAction source={{ messageId, author: 'user', text: markdown }} />
@@ -111,6 +120,10 @@ export function NativeChatUserMessageRow({
   deliveryNotice?: NativeChatDeliveryNotice
 }): React.JSX.Element {
   const t = useTranslate()
+  const { bubbleMode, directAssistant } = useImChatPresentation()
+  const localReactions = useLocalDirectMessageReactions(
+    `${directAssistant?.sessionId ?? 'direct'}:user:${message.id}`
+  )
   // Agent-authored input belongs to the turn but uses a left-aligned sender row instead of the person’s bubble.
   const from = message.from
   const sending = deliveryNotice?.sending === true
@@ -130,6 +143,60 @@ export function NativeChatUserMessageRow({
   // The quote a reply carries is for the agent; the user sees it as one compact line.
   const replyQuote = from ? null : nativeChatReplyQuoteOf(markdown)
   const shownMarkdown = replyQuote?.rest ?? markdown
+  if (bubbleMode && !from && !message.asker && !message.typist && !slackPost) {
+    const ownerLabel = t('imShell.owner.displayName', 'You')
+    return (
+      <div
+        ref={rowRef}
+        data-native-chat-message-id={markdown ? message.id : undefined}
+        data-native-chat-rewind-item={rewind && !sending ? message.id : undefined}
+      >
+        <ImMessageBubble
+          tone="owner"
+          timestamp={sending ? null : message.timestamp}
+          reactions={localReactions.reactions}
+          onToggleReaction={localReactions.toggle}
+          hoverActions={
+            !sending ? (
+              <>
+                <ImReactionPickerButton onSelect={localReactions.toggle} />
+                {markdown ? <NativeChatCopyButton text={markdown} /> : null}
+                {directAssistant?.onReplyQuote && markdown ? (
+                  <button
+                    type="button"
+                    onClick={() => directAssistant.onReplyQuote?.(ownerLabel, markdown)}
+                    aria-label={t('imShell.reply.action', 'Reply')}
+                    title={t('imShell.reply.action', 'Reply')}
+                    className="flex size-6 shrink-0 items-center justify-center rounded-md text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Reply className="size-3.5" />
+                  </button>
+                ) : null}
+                {rewind ? <NativeChatRewindAction itemId={message.id} rewind={rewind} /> : null}
+              </>
+            ) : null
+          }
+        >
+          <NativeChatImageAttachments
+            blocks={prose}
+            runtimeContext={runtimeContext}
+            enablePreview={runtimeContext !== undefined}
+          />
+          {replyQuote ? <NativeChatReplyQuoteChip quote={replyQuote} /> : null}
+          {shownMarkdown ? (
+            <NativeChatUserMessageBody
+              messageId={message.id}
+              markdown={shownMarkdown}
+              drawnMarkdown={drawn}
+              runtimeContext={runtimeContext}
+              structuredAttachments={structuredAttachments}
+              onRefolded={onRefolded}
+            />
+          ) : null}
+        </ImMessageBubble>
+      </div>
+    )
+  }
   return (
     <div
       ref={rowRef}

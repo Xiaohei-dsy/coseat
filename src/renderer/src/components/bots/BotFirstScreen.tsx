@@ -1,10 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Check, LoaderCircle, RotateCcw, X } from 'lucide-react'
+import { Check, ExternalLink, LoaderCircle, RotateCcw, X } from 'lucide-react'
 import { botTarget } from '@/lib/bot-hosts'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
+import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
+import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import { cn } from '@/lib/class-names'
 import { botAgentLabel } from '@/components/bots/bot-presentation'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
@@ -70,12 +72,37 @@ function TryAgain({
   const [asked, setAsked] = useState(false)
   const settingsAction = openAgentSettingsAction(botTarget(bot), t)
   const button = signIn?.button ?? null
+  const agentLabel = botAgentLabel(bot.agent)
+  const homepageUrl = !signIn
+    ? getAgentCatalog().find((entry) => entry.id === bot.agent)?.homepageUrl
+    : undefined
   return (
-    <div className="mt-1 flex items-center gap-2 border-t border-border pt-2">
+    <div className="mt-1 flex flex-wrap items-center gap-2 border-t border-border pt-2">
       {/* An agent whose Sign in opens its CLI says the step to take there. */}
       <span className="min-w-0 flex-1 text-xs text-muted-foreground">
-        {signIn?.steps ?? signInWhere ?? t('bots.firstScreen.failed', 'Couldn’t finish setting up')}
+        {signIn?.steps ??
+          signInWhere ??
+          (homepageUrl
+            ? t(
+                'bots.firstScreen.installDocsHint',
+                'Install {{agent}} using its official docs, then try again.',
+                { agent: agentLabel }
+              )
+            : t('bots.firstScreen.failed', 'Couldn’t finish setting up'))}
       </span>
+      {homepageUrl ? (
+        <Button variant="outline" size="xs" asChild>
+          <a
+            href={homepageUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={openAppHttpLinkFromAnchor}
+          >
+            {t('bots.firstScreen.installDocsButton', 'Install docs')}
+            <ExternalLink className="size-3" />
+          </a>
+        </Button>
+      ) : null}
       {commandSetting ? (
         <Button variant="outline" size="xs" onClick={settingsAction.onClick}>
           {settingsAction.label}

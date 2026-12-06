@@ -2,10 +2,12 @@ import * as z from 'zod'
 import { AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT } from '../agent-session/agent-session-attachments'
 import { BotNameSchema } from './bot-record-schemas'
 import {
+  BotGroupMessageReplyToSchema,
   BotGroupRemoteBotsSchema as RemoteBots,
   BotGroupThreadName as ThreadName,
   BotGroupReplyMode
 } from './bot-group-schema'
+import { createBotGroupSchema } from '../external-agents/external-agent-types'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 const GroupId = lazyZodSchema(() => z.object({ groupId: z.string().min(1) }))
@@ -13,13 +15,7 @@ const GroupId = lazyZodSchema(() => z.object({ groupId: z.string().min(1) }))
 const Room = lazyZodSchema(() => GroupId.extend({ threadId: z.string().min(1).optional() }))
 const Revision = lazyZodSchema(() => GroupId.extend({ revision: z.number().int().positive() }))
 
-export const BotGroupCreate = lazyZodSchema(() =>
-  z.object({
-    name: BotNameSchema,
-    botIds: z.array(z.string().min(1)).min(1).max(32),
-    remoteBots: RemoteBots.optional()
-  })
-)
+export const BotGroupCreate = lazyZodSchema(() => createBotGroupSchema(BotNameSchema, RemoteBots))
 
 export const BotGroupReplyPosition = lazyZodSchema(() =>
   z.object({ anchor: z.number().int().nonnegative(), id: z.number().int().nonnegative() })
@@ -46,9 +42,11 @@ export const BotGroupRead = lazyZodSchema(() =>
 export const BotGroupUpdate = lazyZodSchema(() =>
   Revision.extend({
     name: BotNameSchema.optional(),
-    botIds: z.array(z.string().min(1)).min(1).max(32).optional(),
+    botIds: z.array(z.string().min(1)).max(32).optional(),
     /** The whole remote roster when present; absent keeps it. */
     remoteBots: RemoteBots.optional(),
+    /** The whole external assistant roster when present; absent keeps it. */
+    externalAgentIds: z.array(z.string().min(1)).max(31).optional(),
     replyMode: BotGroupReplyMode.optional()
   })
 )
@@ -65,11 +63,16 @@ export const BotGroupSend = lazyZodSchema(() =>
     images: z
       .array(z.string().min(1).max(4096))
       .max(AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT, 'Group messages take up to 20 images.')
-      .optional()
+      .optional(),
+    replyTo: BotGroupMessageReplyToSchema.optional()
   }).refine(
     (value) => value.text.length > 0 || (value.images?.length ?? 0) > 0,
     'Message text or image is required.'
   )
+)
+
+export const BotGroupMarkRead = lazyZodSchema(() =>
+  Room.extend({ lastReadSequence: z.number().int().nonnegative() })
 )
 
 export const BotGroupStop = lazyZodSchema(() =>

@@ -87,6 +87,8 @@ type BotGroupStoreBackendKeys =
   | 'findBotGroupMailLine'
 
 type BotGroupStoreBackend = {
+  readonly db?: Database
+} & {
   [K in BotGroupStoreBackendKeys]: OmitThisParameter<BotGroupStoreDbMethods[K]>
 }
 
@@ -150,6 +152,7 @@ function rawDatabase(source: OrchestrationDb | Database): Database {
 export class BotGroupStore {
   /** False when this open couldn't index older posts' questions, so their mail must wait. */
   readonly remoteAsksIndexed: boolean
+  readonly db: Database
   private readonly backend: BotGroupStoreBackend
   private lastReplyOrder: number | undefined
 
@@ -157,6 +160,12 @@ export class BotGroupStore {
     this.backend = isBotGroupStoreBackend(source)
       ? source
       : createRawDatabaseBackend(rawDatabase(source))
+    this.db =
+      source instanceof Database
+        ? source
+        : 'db' in source && source.db
+          ? source.db
+          : (this.backend.db as Database)
     this.remoteAsksIndexed = this.backend.ensureBotGroupTables()
   }
 

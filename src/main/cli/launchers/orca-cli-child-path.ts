@@ -6,6 +6,7 @@ import { resolvePathEnvKey } from '../../pty/environment/windows-path-segment-me
 import { ensureLinuxTerminalOrcaCliShimDir } from './linux-terminal-orca-cli-shim'
 import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
 import { DEV_COMMAND_NAME } from '../installation/cli-install-constants'
+import { getProvisionedDevLauncherPath } from './cli-dev-launcher'
 
 export type OrcaCliChildPathOptions = {
   isPackaged: boolean
@@ -13,6 +14,8 @@ export type OrcaCliChildPathOptions = {
   resourcesPath?: string | null
   /** Test seam — production reads the real platform, which is what every branch below assumes. */
   platform?: NodeJS.Platform
+  /** Test seam — defaults to `existsSync` so missing dev launchers are not injected. */
+  exists?: (path: string) => boolean
 }
 
 /** Return the launcher path so children can bypass login shells that reorder PATH; null if unavailable. */
@@ -35,12 +38,25 @@ export function prependOrcaCliDirToChildPath(
       env.ORCA_CLI_BIN_DIR = binDir
     }
     env.ORCA_USER_DATA_PATH = opts.userDataPath
+    env.COSEAT_CLI_COMMAND = hostLauncher
     env.ORCA_CLI_COMMAND = hostLauncher
     return hostLauncher
   }
   // Development children must reach their build rather than a globally installed release.
   if (!opts.isPackaged) {
     const devCliBin = join(opts.userDataPath, 'cli', 'bin')
+    const expectedLauncher = join(
+      devCliBin,
+      platform === 'win32' ? `${DEV_COMMAND_NAME}.cmd` : DEV_COMMAND_NAME
+    )
+    const devLauncher = opts.exists
+      ? opts.exists(expectedLauncher)
+        ? expectedLauncher
+        : null
+      : getProvisionedDevLauncherPath(opts.userDataPath)
+    if (!devLauncher) {
+      return null
+    }
     if (platform !== 'win32') {
       env.ORCA_CLI_BIN_DIR = devCliBin
     }
@@ -49,7 +65,7 @@ export function prependOrcaCliDirToChildPath(
     env[resolvePathEnvKey(env, platform)] = inheritedPath
       ? `${devCliBin}${pathDelimiter}${inheritedPath}`
       : devCliBin
-    return join(devCliBin, platform === 'win32' ? `${DEV_COMMAND_NAME}.cmd` : DEV_COMMAND_NAME)
+    return devLauncher
   } else if (platform === 'linux') {
     // Managed children need bare `orca` to reach the CLI instead of GNOME's screen reader.
     const shimDir = ensureLinuxTerminalOrcaCliShimDir({ userDataPath: opts.userDataPath })
@@ -60,6 +76,7 @@ export function prependOrcaCliDirToChildPath(
         .filter((entry) => entry.length > 0 && entry !== shimDir)
       env.PATH = [shimDir, ...inheritedEntries].join(pathDelimiter)
       const launcher = join(shimDir, 'orca')
+      env.COSEAT_CLI_COMMAND = launcher
       env.ORCA_CLI_COMMAND = launcher
       env.ORCA_USER_DATA_PATH = opts.userDataPath
       return launcher

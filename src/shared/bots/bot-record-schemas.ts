@@ -20,7 +20,7 @@ import {
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 /** Native-chat agents a bot cannot run on yet; each waits on a live check of its preamble delivery. */
-export const BOT_HELD_BACK_AGENTS = [] as const
+export const BOT_HELD_BACK_AGENTS = ['qoder-cn'] as const
 
 /** Bots run in a native chat; every native-chat agent but the held-back ones. */
 export const BOT_AGENTS = [
@@ -47,8 +47,7 @@ export const BOT_AGENTS = [
   'cline',
   'devin',
   'codebuddy',
-  'dsh',
-  'qoder-cn'
+  'dsh'
 ] as const satisfies readonly Exclude<NativeChatAgent, (typeof BOT_HELD_BACK_AGENTS)[number]>[]
 
 /** A new bot's automatic agent, by priority: Antigravity is listed right after Codex for display only. */

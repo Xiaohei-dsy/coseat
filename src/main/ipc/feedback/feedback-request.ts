@@ -5,8 +5,23 @@ import type {
   FeedbackRequestFailure
 } from '../../../shared/feedback/feedback-submit-contract'
 
-// Main-process HTTP avoids CORS preflights rejected by feedback when packaged renderers use file origins.
-export const FEEDBACK_API_URL = 'https://orca.dev/v1/feedback'
+// Fail closed unless an explicit Coseat feedback endpoint is configured; never submit to upstream orca.dev.
+export const FEEDBACK_API_URL: string | null = null
+
+export function resolveFeedbackApiUrl(
+  env: Record<string, string | undefined> = process.env
+): string | null {
+  const configured = env.COSEAT_FEEDBACK_API_URL?.trim()
+  if (!configured) {
+    return FEEDBACK_API_URL
+  }
+  try {
+    const parsed = new URL(configured)
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? configured : null
+  } catch {
+    return null
+  }
+}
 const FEEDBACK_REQUEST_TIMEOUT_MS = 10_000
 const DIAGNOSTIC_BUNDLE_CONTENT_TYPE = 'application/x-ndjson'
 

@@ -60,7 +60,9 @@ delete process.env.ELECTRON_RUN_AS_NODE
 const require = createRequire(import.meta.url)
 const repoRoot = path.resolve(import.meta.dirname, '../../../..')
 const STABLE_NAME_FLAG = '--stable-name'
+const PREVIEW_MODE_FLAG = '--preview'
 const rawForwardedArgs = process.argv.slice(2)
+const isPreviewMode = rawForwardedArgs.includes(PREVIEW_MODE_FLAG)
 // Runner-only escape hatch for tools requiring stock Electron name; never forward to Chromium/electron-vite.
 const useStableElectronName =
   process.env.ORCA_DEV_STABLE_NAME === '1' || rawForwardedArgs.includes(STABLE_NAME_FLAG)
@@ -74,6 +76,7 @@ const seedProfileArg = rawForwardedArgs.findLast(isSeedProfileArg)
 const forwardedRaw = rawForwardedArgs.filter(
   (arg) =>
     arg !== STABLE_NAME_FLAG &&
+    arg !== PREVIEW_MODE_FLAG &&
     arg !== SHARED_PROFILE_FLAG &&
     arg !== WORKTREE_PROFILE_FLAG &&
     !isSeedProfileArg(arg)
@@ -119,10 +122,6 @@ function formatDevInstanceLabel(branch, worktreeName) {
   return branch || worktreeName || null
 }
 
-function createDockTitle(branch, label) {
-  return `Orca: ${branch || label || 'dev'}`
-}
-
 function seedDevInstanceIdentityEnv() {
   const branch =
     process.env.ORCA_DEV_BRANCH ||
@@ -131,7 +130,7 @@ function seedDevInstanceIdentityEnv() {
   const worktreeName = process.env.ORCA_DEV_WORKTREE_NAME || path.basename(repoRoot)
   const label = process.env.ORCA_DEV_INSTANCE_LABEL || formatDevInstanceLabel(branch, worktreeName)
   const identitySeed = process.env.ORCA_DEV_INSTANCE_KEY || repoRoot
-  const dockTitle = process.env.ORCA_DEV_DOCK_TITLE || createDockTitle(branch, label)
+  const dockTitle = process.env.ORCA_DEV_DOCK_TITLE || 'Coseat'
 
   process.env.ORCA_DEV_REPO_ROOT ||= repoRoot
   process.env.ORCA_DEV_INSTANCE_KEY ||= identitySeed
@@ -161,7 +160,7 @@ function sanitizeMacAppBundleName(value) {
       .join('')
       .replace(/\s+/g, ' ')
       .trim()
-      .slice(0, 120) || 'Orca'
+      .slice(0, 120) || 'Coseat'
   )
 }
 
@@ -203,10 +202,10 @@ function prepareMacDevElectronApp() {
     electronVersion = JSON.parse(readFileSync(electronPackagePath, 'utf8')).version ?? null
   } catch {}
 
-  const title = process.env.ORCA_DEV_DOCK_TITLE || 'Orca: dev'
+  const title = process.env.ORCA_DEV_DOCK_TITLE || 'Coseat'
   const identityKey = process.env.ORCA_DEV_INSTANCE_KEY || repoRoot
-  // v11 stabilizes Info.plist/cdhash; ignored stale marker fields permit schema narrowing without another bump.
-  const bundleLayoutVersion = 'stable-cdhash-dock-name-from-bundle-dir-v11'
+  // v12 applies Coseat icon & display name inside the dev .app bundle so macOS shows Coseat instead of Electron.
+  const bundleLayoutVersion = 'stable-cdhash-dock-name-from-bundle-dir-v12'
   const hash = createHash('sha1')
     .update(
       `${sourceAppPath}\0${electronVersion ?? ''}\0${title}\0${identityKey}\0${bundleLayoutVersion}\0${process.env.ORCA_DEV_MENU_BAR_HELPER === '1' ? menuBar.menuBarBuildIdentity(repoRoot) : ''}`
@@ -245,13 +244,6 @@ function prepareMacDevElectronApp() {
     'Resources',
     'icudtl.dat'
   )
-  const requiredResourcePaths = [
-    chromiumResourcePath,
-    path.join(appPath, 'Contents', 'MacOS', 'orca-keyboard-layout'),
-    path.join(appPath, 'Contents', 'MacOS', 'orca-process-footprint'),
-    path.join(appPath, 'Contents', 'MacOS', 'orca-socket-owner')
-  ]
-
   function copiedAppIsUsable() {
     if (!existsSync(markerPath) || !existsSync(appPath)) {
       return false
@@ -264,10 +256,7 @@ function prepareMacDevElectronApp() {
       return false
     }
     // Interrupted copy may leave marker/executable but omit Chromium resources, causing blank crash.
-    return (
-      existsSync(executablePath) &&
-      requiredResourcePaths.every((resourcePath) => existsSync(resourcePath))
-    )
+    return existsSync(executablePath) && existsSync(chromiumResourcePath)
   }
 
   // Touch before the usability check so a sibling sweep cannot delete the bundle mid-check.
@@ -315,6 +304,11 @@ function prepareMacDevElectronApp() {
   }
   for (const { key, value } of getDevHelperPlistPatches()) {
     setPlistValue(helperPlistPath, key, value)
+  }
+  const coseatIcnsPath = path.join(repoRoot, 'resources', 'build', 'icon.icns')
+  const devElectronIcnsPath = path.join(appPath, 'Contents', 'Resources', 'electron.icns')
+  if (existsSync(coseatIcnsPath) && existsSync(path.dirname(devElectronIcnsPath))) {
+    writeFileSync(devElectronIcnsPath, readFileSync(coseatIcnsPath))
   }
 
   // Bundle notification helper with dev signing ID because macOS keys authorization by it; without swiftc use delivery-probe fallback.
@@ -376,28 +370,15 @@ function prepareMacDevElectronApp() {
   process.env.ELECTRON_EXEC_PATH = executablePath
 }
 
-function isSymlink(filePath) {
-  try {
-    return lstatSync(filePath).isSymbolicLink()
-  } catch {
-    return false
-  }
-}
-
 function ensureRelativeSymlink(linkPath, target) {
-  if (isSymlink(linkPath)) {
-    try {
-      if (readlinkSync(linkPath) === target) {
-        return
-      }
-    } catch {}
-  }
-
-  const targetPath = path.join(path.dirname(linkPath), target)
-  if (!existsSync(targetPath)) {
+  try {
+    if (lstatSync(linkPath).isSymbolicLink() && readlinkSync(linkPath) === target) {
+      return
+    }
+  } catch {}
+  if (!existsSync(path.join(path.dirname(linkPath), target))) {
     return
   }
-
   rmSync(linkPath, { recursive: true, force: true })
   symlinkSync(target, linkPath)
 }
@@ -571,7 +552,7 @@ if (!isHelpOrVersion && process.env.ORCA_BACKGROUND_LAUNCH === '1') {
   console.error('[orca-dev] Background launch: window stays off screen; automate through CDP')
 }
 let forwardedExtras = []
-if (!isHelpOrVersion) {
+if (!isHelpOrVersion && !isPreviewMode) {
   const ports = await resolveDevInstancePorts({
     forwardedArgs: forwardedRaw,
     instanceKey: process.env.ORCA_DEV_INSTANCE_KEY || repoRoot
@@ -579,7 +560,7 @@ if (!isHelpOrVersion) {
   forwardedExtras = ports.forwardedExtras
   announceDevInstance({ repoRoot, profile: devProfile, ...ports })
 }
-const forwardedArgs = ['dev', ...forwardedRaw, ...forwardedExtras]
+const forwardedArgs = [isPreviewMode ? 'preview' : 'dev', ...forwardedRaw, ...forwardedExtras]
 const child = spawn(process.execPath, [electronViteCli, ...forwardedArgs], {
   stdio: 'inherit',
   env: withDevRolldownRuntimeEnv(process.env),
@@ -591,22 +572,16 @@ let webClientBuild = null
 let isShuttingDown = false
 
 child.once('spawn', () => {
-  if (!isHelpOrVersion) {
+  if (!isHelpOrVersion && !isPreviewMode) {
     startDevStorageReclaim({ repoRoot })
+    prepareDevWebClient()
   }
-  prepareDevWebClient()
 })
 
 let forcedKillTimer = null
 
 function signalExitCode(signal) {
-  if (signal === 'SIGINT') {
-    return 130
-  }
-  if (signal === 'SIGTERM') {
-    return 143
-  }
-  return 1
+  return signal === 'SIGINT' ? 130 : signal === 'SIGTERM' ? 143 : 1
 }
 
 function terminateChild(signal) {

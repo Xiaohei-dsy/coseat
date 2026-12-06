@@ -1,15 +1,15 @@
 export function resolveOrchestrationCliExecutable(
   env: NodeJS.ProcessEnv = process.env,
-  platform: NodeJS.Platform = process.platform
+  _platform: NodeJS.Platform = process.platform
 ): string {
-  const configured = env.ORCA_CLI_COMMAND?.trim()
+  const configured = env.COSEAT_CLI_COMMAND?.trim() || env.ORCA_CLI_COMMAND?.trim()
   if (configured) {
     return configured
   }
   if (env.ORCA_DEV_REPO_ROOT) {
-    return 'orca-dev'
+    return 'coseat-dev'
   }
-  return platform === 'linux' ? 'orca-ide' : 'orca'
+  return 'coseat'
 }
 
 export function buildOrchestrationRecoveryCommand(

@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "coseat-external-agent-gateway",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-10-01",
+  "assets": {
+    "directory": "./public"
+  },
+  // "managed": multi-tenant per-workspace TOFU credentials (official relay default).
+  // "single-tenant": self-hosted single shared secret via `wrangler secret put TUNNEL_SECRET`.
+  "vars": {
+    "RELAY_MODE": "managed"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "WORKSPACE_RELAY",
+        "class_name": "WorkspaceRelayDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["WorkspaceRelayDO"]
+    }
+  ]
+}

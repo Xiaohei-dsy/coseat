@@ -6,25 +6,32 @@ import { createNativeChatMessageListProjection } from '../native-chat/conversati
 import { Reply, Square } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { NativeChatWorkingStatus } from '../native-chat/conversation/turns/NativeChatWorkingStatus'
+import { NativeChatCopyButton } from '../native-chat/messages/actions/NativeChatCopyButton'
 import type { NativeChatTranscriptRowContext } from '../native-chat/messages/rows/NativeChatTranscriptRow'
 import { NativeChatTranscriptRowStack } from '../native-chat/viewport/virtualization/NativeChatTranscriptItems'
 import { desktopStructuredTranscript } from '../native-chat/conversation/projection/structured-agent-session-message-projection'
 import { buildNativeChatTranscriptSlots } from '../native-chat/conversation/slots/native-chat-transcript-slots'
 import { useNativeChatSubagentScope } from '../native-chat/subagents/use-native-chat-subagent-scope'
-import {
-  closeNativeChatSubagentOnEscape,
-  noteNativeChatSubagentParent,
-  openNativeChatSubagent,
-  useNativeChatOpenSubagent,
-  type NativeChatSubagentView
-} from '../native-chat/subagents/native-chat-open-subagent'
-import { useBotAvatarLook } from './bot-avatar-image'
-import { botFallback } from '../../../../shared/bots/bot-avatar-fallback'
+import * as subagentNav from '../native-chat/subagents/native-chat-open-subagent'
+import { useBots } from '@/lib/bot-catalog'
+import { BotAvatar } from './BotAvatar'
 import {
   type BotGroupMessage,
+  type BotGroupMessageReplyTo,
   type BotGroupTurn as Turn,
   withBotGroupTurnAnswer
 } from '../../../../shared/bots/bot-group'
+import {
+  formatAgentPlatformLabel,
+  ImMessageBubble,
+  type ImMessageQuote
+} from '@/im-shell/messages/ImMessageBubble'
+import { ImReactionPickerButton } from '@/im-shell/messages/ImReactionBar'
+import {
+  extractTurnCopyAndExcerpt,
+  splitGroupTurnSlots
+} from '@/im-shell/messages/ImGroupMessageParts'
+import type { BotGroupReactionSummary } from '../../../../shared/bots/bot-group-transcript'
 import type { BotGroupSession } from './BotGroupSessionReader'
 import type { NativeChatTurnStatus } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 
@@ -52,6 +59,13 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   session,
   onStop,
   onReply,
+  onReplyQuote,
+  parentMessageId,
+  quote,
+  onQuoteClick,
+  readReceipt,
+  reactions,
+  onToggleReaction,
   scrollMessageToTop,
   files,
   roomLinks,
@@ -74,23 +88,27 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   session?: BotGroupSession
   onStop: (botId: string) => void
   onReply: (botId: string) => void
+  onReplyQuote?: (replyTo: BotGroupMessageReplyTo) => void
+  parentMessageId?: string
+  quote?: ImMessageQuote | null
+  onQuoteClick?: (messageId: string) => void
+  readReceipt?: React.ReactNode
+  reactions?: readonly BotGroupReactionSummary[]
+  onToggleReaction?: (emoji: string) => void
   scrollMessageToTop: (element: HTMLElement) => void
 }): React.JSX.Element | null {
   const t = useTranslate()
   useUiLanguageRevision()
   const [expanded, setExpanded] = useState(false)
-  const bot = useMemo(
-    () => ({
-      hostId,
-      id: turn.botId,
-      name: turn.botName,
-      avatar: turn.avatar,
-      avatarColor: turn.avatarColor,
-      avatarOutfit: turn.avatarOutfit
-    }),
-    [hostId, turn.botId, turn.botName, turn.avatar, turn.avatarColor, turn.avatarOutfit]
-  )
-  const { src, outfit } = useBotAvatarLook(bot)
+  const liveBot = useBots().find((entry) => entry.id === turn.botId && entry.hostId === hostId)
+  const bot = liveBot ?? {
+    hostId,
+    id: turn.botId,
+    name: turn.botName,
+    avatar: turn.avatar,
+    avatarColor: turn.avatarColor,
+    avatarOutfit: turn.avatarOutfit
+  }
   const submissions = session?.submissions ?? noItems
   const readTurn = session?.groupTurnItems
   const items = useMemo(
@@ -145,13 +163,15 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   useBotGroupTranscriptRows(roomRows, turn.operationId, quiet ? noItems : messages)
   // Each room turn opens its subagents in place, as a chat pane does, keyed to this turn.
   const subagentKey = `bot-group-turn:${turn.operationId}`
-  const openId = useNativeChatOpenSubagent(subagentKey)?.agentId ?? null
-  const subagentView = useMemo<NativeChatSubagentView>(
+  const openId = subagentNav.useNativeChatOpenSubagent(subagentKey)?.agentId ?? null
+  const subagentView = useMemo<subagentNav.NativeChatSubagentView>(
     () => ({
       agentId: openId,
-      open: (agentId) => openNativeChatSubagent(subagentKey, agentId),
+      open: (agentId) => subagentNav.openNativeChatSubagent(subagentKey, agentId),
       noteParent: (parentId) =>
-        openId === null ? undefined : noteNativeChatSubagentParent(subagentKey, openId, parentId)
+        openId === null
+          ? undefined
+          : subagentNav.noteNativeChatSubagentParent(subagentKey, openId, parentId)
     }),
     [openId, subagentKey]
   )
@@ -203,11 +223,15 @@ export const BotGroupTurn = memo(function BotGroupTurn({
       subagentHeads
     ]
   )
-  // The turn's own header line draws its status; its rows must not draw it again.
+  // The turn's own header line draws its status; drop non-drawing anchor slots so collapsed turns leave no gap.
   const rows = useMemo(
-    () => slots.map((slot) => (slot.kind === 'message' ? { ...slot, status: undefined } : slot)),
+    () =>
+      slots
+        .filter((slot) => slot.kind !== 'message' || slot.drawsMessage)
+        .map((slot) => (slot.kind === 'message' ? { ...slot, status: undefined } : slot)),
     [slots]
   )
+  const { activityRows, answerRows } = useMemo(() => splitGroupTurnSlots(rows), [rows])
   useRecheckNativeChatFileLinksWhenSettled(files?.existence ?? null, working)
   const openFileLink = useNativeChatFileLinkClick(
     files?.fileLinkContext ?? null,
@@ -252,6 +276,31 @@ export const BotGroupTurn = memo(function BotGroupTurn({
       : rejection
         ? t('bots.groups.notStarted', 'Not started')
         : undefined
+  const { fullCopyText, replyExcerpt } = useMemo(
+    () => extractTurnCopyAndExcerpt(turn.answer, messages),
+    [messages, turn.answer]
+  )
+  const handleReplyClick = useCallback(() => {
+    if (onReplyQuote) {
+      onReplyQuote({
+        messageId: parentMessageId ?? turn.operationId,
+        authorName: turn.botName,
+        excerpt: replyExcerpt || turn.botName,
+        targetKey: turn.botId
+      })
+      return
+    }
+    onReply(turn.botId)
+  }, [
+    onReply,
+    onReplyQuote,
+    parentMessageId,
+    replyExcerpt,
+    turn.botId,
+    turn.botName,
+    turn.operationId
+  ])
+
   if (quiet) {
     return null
   }
@@ -268,53 +317,88 @@ export const BotGroupTurn = memo(function BotGroupTurn({
         <section
           data-group-turn={turn.operationId}
           data-group-bot={turn.botId}
-          className="space-y-4"
-          onKeyDown={(event) => closeNativeChatSubagentOnEscape(event, subagentKey)}
+          onKeyDown={(event) => subagentNav.closeNativeChatSubagentOnEscape(event, subagentKey)}
         >
-          <NativeChatWorkingStatus
-            bot={{ name: turn.botName, src, outfit, fallback: botFallback(bot), showName: true }}
-            {...status}
-            pendingLabel={pendingLabel}
-            workedSeconds={membershipEnded || waiting || rejection ? 0 : status.workedSeconds}
-            expanded={expanded}
-            onToggleExpanded={lifecycle ? () => setExpanded(!expanded) : undefined}
-            actions={
-              <>
-                {!turn.revoked && !rejection && (working || waiting) ? (
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={t('bots.groups.stopValue', 'Stop {{value0}}', {
-                      value0: turn.botName
-                    })}
-                    onClick={() => onStop(turn.botId)}
-                  >
-                    <Square className="size-3" />
-                  </Button>
-                ) : null}
+          <ImMessageBubble
+            tone="assistant"
+            avatar={<BotAvatar bot={bot} className="size-5 shrink-0 rounded-full text-[10px]" />}
+            senderName={turn.botName}
+            senderBadge={t('imShell.badge.localAgentType', 'Local · {{type}}', {
+              type: formatAgentPlatformLabel(turn.agent)
+            })}
+            timestamp={lifecycle?.completedAt ?? lifecycle?.startedAt ?? null}
+            headerExtra={
+              !turn.revoked && !rejection && (working || waiting) ? (
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  aria-label={t('bots.groups.replyToValue', 'Reply to {{value0}}', {
+                  aria-label={t('bots.groups.stopValue', 'Stop {{value0}}', {
                     value0: turn.botName
                   })}
-                  onClick={() => onReply(turn.botId)}
+                  onClick={() => onStop(turn.botId)}
                 >
-                  <Reply className="size-3.5" />
+                  <Square className="size-3" />
                 </Button>
-              </>
+              ) : null
             }
-          />
-          {rejection ? (
-            <p role="alert" className="text-sm text-chat-warning [overflow-wrap:anywhere]">
-              {rejection}
-            </p>
-          ) : null}
-          {scope.bar}
-          {scope.lead}
-          <NativeChatBotAnswerContext value>
-            <NativeChatTranscriptRowStack slots={rows} context={context} />
-          </NativeChatBotAnswerContext>
+            beforeBubble={
+              <div className="space-y-1.5">
+                <NativeChatWorkingStatus
+                  {...status}
+                  pendingLabel={pendingLabel}
+                  workedSeconds={membershipEnded || waiting || rejection ? 0 : status.workedSeconds}
+                  expanded={expanded}
+                  onToggleExpanded={lifecycle ? () => setExpanded(!expanded) : undefined}
+                />
+                {rejection ? (
+                  <p role="alert" className="text-sm text-chat-warning [overflow-wrap:anywhere]">
+                    {rejection}
+                  </p>
+                ) : null}
+                {scope.bar}
+                {scope.lead}
+                {activityRows.length > 0 ? (
+                  <div className="flow-root space-y-2 pt-1 pb-2.5">
+                    <NativeChatBotAnswerContext value>
+                      <NativeChatTranscriptRowStack slots={activityRows} context={context} />
+                    </NativeChatBotAnswerContext>
+                  </div>
+                ) : null}
+              </div>
+            }
+            quote={quote}
+            onQuoteClick={onQuoteClick}
+            readReceipt={readReceipt}
+            reactions={reactions}
+            onToggleReaction={onToggleReaction}
+            hoverActions={
+              answerRows.length > 0 ? (
+                <>
+                  {onToggleReaction ? <ImReactionPickerButton onSelect={onToggleReaction} /> : null}
+                  {!working && fullCopyText.length > 0 ? (
+                    <NativeChatCopyButton text={fullCopyText} />
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={handleReplyClick}
+                    aria-label={t('bots.groups.replyToValue', 'Reply to {{value0}}', {
+                      value0: turn.botName
+                    })}
+                    title={t('imShell.reply.action', 'Reply')}
+                    className="flex size-6 shrink-0 items-center justify-center rounded-md text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Reply className="size-3.5" />
+                  </button>
+                </>
+              ) : null
+            }
+          >
+            {answerRows.length > 0 ? (
+              <NativeChatBotAnswerContext value>
+                <NativeChatTranscriptRowStack slots={answerRows} context={context} />
+              </NativeChatBotAnswerContext>
+            ) : null}
+          </ImMessageBubble>
         </section>
       </NativeChatLinkProviders>
     </BotGroupTranscriptOwner>

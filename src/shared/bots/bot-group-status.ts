@@ -5,9 +5,26 @@ import {
   createAgentPaneActivityFlags,
   type WorktreeStatus
 } from '../worktree/row-display/worktree-status-rollup'
-import type { BotGroup } from './bot-group-schema'
+import type { BotGroup, BotGroupMessage } from './bot-group-schema'
 import { botGroupRoomMembers } from './bot-group'
 import { chatPaneKey } from '../agent-session/view/chat-pane-address'
+
+export function hasActiveExternalAsk(
+  messages: readonly Pick<BotGroupMessage, 'externalAsks'>[],
+  now = Date.now()
+): boolean {
+  return messages.some(
+    (message) =>
+      message.externalAsks?.some(
+        (ask) =>
+          !ask.reply &&
+          !ask.stopped &&
+          (ask.state === 'queued' ||
+            ask.state === 'sent' ||
+            (ask.thinkingUntil !== undefined && ask.thinkingUntil > now))
+      ) === true
+  )
+}
 
 type BotGroupDot = Extract<WorktreeStatus, 'permission' | 'working'> | null
 type MemberStatus = Parameters<typeof applyAgentPaneActivityFlags>[1]

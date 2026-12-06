@@ -1,4 +1,8 @@
 import { BOT_GROUP_METHODS } from './bot-groups'
+import { EXTERNAL_BOT_METHODS } from './external-bots'
+import { COSEAT_SOCIAL_METHODS } from './coseat-social'
+import { EXTERNAL_WORKSPACE_METHODS } from './external-workspace'
+import { GROUP_WORKSPACE_METHODS } from './group-workspaces'
 import { BOT_METHODS } from './bots'
 import { BOT_TAKE_OVER_METHOD } from './bots-take-over'
 import { BOT_RUN_SEND_AGAIN_METHOD } from './bots-run-send-again'
@@ -42,6 +46,10 @@ export const BOT_RPC_METHODS = [
   BOT_TAKE_OVER_METHOD,
   BOT_RUN_SEND_AGAIN_METHOD,
   ...BOT_GROUP_METHODS,
+  ...EXTERNAL_BOT_METHODS,
+  ...COSEAT_SOCIAL_METHODS,
+  ...EXTERNAL_WORKSPACE_METHODS,
+  ...GROUP_WORKSPACE_METHODS,
   ...BOT_ACCESS_METHODS,
   ...BOT_SLACK_METHODS,
   ...BOT_LINEAR_METHODS,

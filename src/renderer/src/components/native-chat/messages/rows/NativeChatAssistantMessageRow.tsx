@@ -1,4 +1,13 @@
 import { useContext } from 'react'
+import { Reply } from 'lucide-react'
+import { useImChatPresentation } from '@/im-shell/messages/im-chat-presentation-context'
+import { ImMessageBubble } from '@/im-shell/messages/ImMessageBubble'
+import {
+  ImReactionPickerButton,
+  useLocalDirectMessageReactions
+} from '@/im-shell/messages/ImReactionBar'
+import { NativeChatCopyButton } from '../actions/NativeChatCopyButton'
+import { withoutNativeChatVisualDirectiveLines } from '../../../../../../shared/native-chat/visuals/native-chat-visual-directive'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
 import { cn } from '@/lib/class-names'
 import { quietBotAnswer } from '../../../../../../shared/bot-quiet-result'
@@ -80,32 +89,25 @@ export function NativeChatAssistantMessageRow({
   // a turn they belong to its holder, which may draw only images when folding hid its words.
   // A subagent's sheet is read-only history: its rows offer no turn actions.
   const inSheet = useContext(NativeChatInSubagentSheet)
+  const { bubbleMode, hideInlineControls, directAssistant } = useImChatPresentation()
+  const localReactions = useLocalDirectMessageReactions(
+    `${directAssistant?.sessionId ?? 'direct'}:${message.id}`
+  )
   const showControls =
     !isSystem &&
     !inSheet &&
+    !hideInlineControls &&
     (endsResponse ?? (words.length > 0 && !continuesTurn)) &&
     (words.length > 0 || hasImages) &&
     activeTurnIsWorking !== true
+  const hasAnswerBody = Boolean(shownWords) || hasImages || quiet.nothingToReport
+  const isFinalDirectAnswer = hasAnswerBody && (endsResponse === true || !continuesTurn)
+  const useDirectImBubble =
+    bubbleMode && !isSystem && !inSheet && Boolean(directAssistant) && isFinalDirectAnswer
+  const copyableText = withoutNativeChatVisualDirectiveLines(words)
 
-  return (
-    <div
-      ref={rowRef}
-      // The context menu offers Copy message only where the row's controls offer Copy.
-      data-native-chat-message-id={showControls && words.length > 0 ? message.id : undefined}
-      data-native-chat-message-author={message.role === 'assistant' ? 'agent' : undefined}
-      data-native-chat-message-tone={isSystem ? 'faint' : undefined}
-      className={cn(
-        'group relative max-w-full select-text text-sm leading-relaxed text-chat-foreground',
-        NATIVE_CHAT_ROW_LANDING_RING,
-        // While an earlier reply's actions show in the gap below, its ring takes them in too.
-        showControls &&
-          !latestResponse &&
-          (fork?.pendingItemId === message.id
-            ? 'can-hover:after:-bottom-4'
-            : 'can-hover:hover:after:-bottom-4 can-hover:has-[:focus-visible]:after:-bottom-4'),
-        isSystem && 'text-xs text-chat-foreground-faint'
-      )}
-    >
+  const proseContent = (
+    <>
       <NativeChatImageAttachments
         blocks={prose}
         runtimeContext={runtimeContext}
@@ -132,12 +134,78 @@ export function NativeChatAssistantMessageRow({
           {t('bots.chat.nothingToReport', 'Nothing to report')}
         </p>
       ) : null}
-      {/* Tool runs rebuild and reorder their images as reads finish. */}
-      {toolRun ? (
-        <NativeChatGalleryMessageContext value={null}>
-          <NativeChatToolRun {...toolRun} />
-        </NativeChatGalleryMessageContext>
-      ) : null}
+    </>
+  )
+
+  const toolRunNode = toolRun ? (
+    <NativeChatGalleryMessageContext value={null}>
+      <NativeChatToolRun {...toolRun} />
+    </NativeChatGalleryMessageContext>
+  ) : null
+
+  if (useDirectImBubble && directAssistant) {
+    return (
+      <div
+        ref={rowRef}
+        data-native-chat-message-id={words.length > 0 ? message.id : undefined}
+        className="select-text"
+      >
+        <ImMessageBubble
+          tone="assistant"
+          beforeBubble={toolRunNode}
+          timestamp={message.timestamp}
+          reactions={localReactions.reactions}
+          onToggleReaction={localReactions.toggle}
+          hoverActions={
+            activeTurnIsWorking !== true ? (
+              <>
+                <ImReactionPickerButton onSelect={localReactions.toggle} />
+                {copyableText.length > 0 ? <NativeChatCopyButton text={copyableText} /> : null}
+                {directAssistant.onReplyQuote && copyableText.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      directAssistant.onReplyQuote?.(directAssistant.name, copyableText)
+                    }
+                    aria-label={t('imShell.reply.action', 'Reply')}
+                    title={t('imShell.reply.action', 'Reply')}
+                    className="flex size-6 shrink-0 items-center justify-center rounded-md text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Reply className="size-3.5" />
+                  </button>
+                ) : null}
+                {fork ? <NativeChatForkAction itemId={message.id} fork={fork} /> : null}
+              </>
+            ) : null
+          }
+        >
+          {proseContent}
+        </ImMessageBubble>
+      </div>
+    )
+  }
+
+  return (
+    <div
+      ref={rowRef}
+      // The context menu offers Copy message only where the row's controls offer Copy.
+      data-native-chat-message-id={showControls && words.length > 0 ? message.id : undefined}
+      data-native-chat-message-author={message.role === 'assistant' ? 'agent' : undefined}
+      data-native-chat-message-tone={isSystem ? 'faint' : undefined}
+      className={cn(
+        'group relative max-w-full select-text text-sm leading-relaxed text-chat-foreground',
+        NATIVE_CHAT_ROW_LANDING_RING,
+        // While an earlier reply's actions show in the gap below, its ring takes them in too.
+        showControls &&
+          !latestResponse &&
+          (fork?.pendingItemId === message.id
+            ? 'can-hover:after:-bottom-4'
+            : 'can-hover:hover:after:-bottom-4 can-hover:has-[:focus-visible]:after:-bottom-4'),
+        isSystem && 'text-xs text-chat-foreground-faint'
+      )}
+    >
+      {proseContent}
+      {toolRunNode}
       {showControls ? (
         <NativeChatAgentControls
           markdown={words}

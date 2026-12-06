@@ -302,7 +302,6 @@ export function getAppearancePaneSearchEntries(
     ...getZoomEntries(),
     ...getTerminalAppearanceSearchEntries(options),
     ...getLayoutEntries(),
-    ...getTitlebarEntries(),
     ...(options.showTilingWindowMode ? [getTilingWindowModeEntry()] : []),
     ...getReduceVisualEffectsEntries(),
     ...getStatusBarEntries(),

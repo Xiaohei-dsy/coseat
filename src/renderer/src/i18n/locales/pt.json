@@ -3917,7 +3917,7 @@
           "5dff448636": "OpenClaw",
           "8a9ba743cc": "Hermes",
           "4e63c7b956": "Rovo Dev",
-          "bee242fe3d": "Qwen Code",
+          "bee242fe3d": "Qoder CLI",
           "ca73055bd0": "Mistral Vibe",
           "28810273af": "Kimi",
           "739a930554": "Droid",
@@ -5216,7 +5216,7 @@
             "title": "Uso",
             "openDetails": "Abrir detalhes de uso",
             "notSignedIn": "não conectado",
-            "allAgents": "todos os agentes",
+            "allAgents": "todos os agentes locais",
             "usageDetails": "Detalhes e histórico de uso",
             "loadingUsage": "Carregando uso…",
             "usageUnavailable": "Uso indisponível",
@@ -5229,7 +5229,8 @@
             "notChecked": "Não verificado",
             "modelWeeklyLimit": "Limite semanal do {{model}}: {{usage}}",
             "resetsIn": "Redefinição em {{duration}}",
-            "resetsNow": "Redefinição agora"
+            "resetsNow": "Redefinição agora",
+            "localOnlyNote": "Nota: agentes na nuvem e remotos não podem ser contabilizados aqui."
           },
           "RemoteServerUpdateStatusSegment": {
             "updating": "Atualizando {{value0}}/{{value1}}",
@@ -26206,10 +26207,7 @@
       "chatFailed": "Falha ao entrar. Tente novamente.",
       "chatReadFailed": "Não foi possível verificar o login em {{host}}.",
       "retry": "Tentar novamente",
-      "changed": "A conta nativa mudou. Selecione uma conta salva novamente antes de iniciar o agy.",
       "refresh": "Atualizar contas",
-      "saved": "Conta Google salva",
-      "remove": "Remover",
       "searchDescription": "Salve e selecione contas Google nativas do agy no host de execução.",
       "title": "Antigravity",
       "keyword": {
@@ -26227,7 +26225,6 @@
       "settingsIncomplete": "Escolha um tipo de conta Antigravity e informe seu projeto e local do Google Cloud.",
       "settingsLoadFailed": "O Orca não conseguiu carregar suas configurações de login do Antigravity. Tente novamente.",
       "settingsSaveFailed": "O Orca não conseguiu salvar suas configurações de login do Antigravity. Tente novamente.",
-      "windowsChanged": "A conta padrão do host foi alterada. Selecione uma conta salva para aplicá-la novamente.",
       "switched": "Conta alterada para {{account}}",
       "switchedDescription": "Novos chats já usam essa conta. Os chats com um turno em andamento mudam de conta na próxima mensagem.",
       "switchFailedToast": "Falha ao atualizar a conta do Antigravity.",
@@ -26258,8 +26255,6 @@
       "runAgy": "Execute agy neste host para entrar",
       "signInHelp": "Ajuda para entrar",
       "currentLogin": "Login atual do agy",
-      "currentNotSaved": "Login atual do agy · não salvo",
-      "noEmailNotSaved": "agy não informou um e-mail · não salvo",
       "adcAuth": "AGY_ADC_AUTH está definido, então o agy e os chats usam o gcloud · remova-o para usar uma conta Google",
       "adcAuthTerminal": "AGY_ADC_AUTH está definido, então o agy no terminal usa o gcloud · remova-o para usar uma conta Google",
       "adcTitle": "Credenciais do gcloud",
@@ -26269,7 +26264,6 @@
       "expiredUnused": "Expirou em {{date}} · não salvo",
       "expiredOn": "Expirou em {{date}}",
       "signInAgain": "Entrar novamente",
-      "saveShort": "Salvar",
       "chatTitle": "Chat do Antigravity",
       "terminalTitle": "agy no terminal",
       "terminalDescription": "Usa as contas salvas do próprio agy. A troca vale para novas sessões do agy.",
@@ -32250,5 +32244,66 @@
     "rowCount_one": "{{count}} item",
     "rowCount_other": "{{count}} itens",
     "rowCount_many": "{{count}} itens"
+  },
+  "imShell": {
+    "rail": {
+      "projects": "Projects",
+      "projectsWithShortcut": "Projects workbench ({{shortcut}})"
+    },
+    "stage": {
+      "openSplit": "Split with Projects",
+      "collapseSplit": "Collapse split workbench"
+    },
+    "inspector": {
+      "botTabsAria": "Assistant inspector sections",
+      "tabThreads": "Tópicos"
+    },
+    "botSessions": {
+      "originHome": "Home",
+      "originSide": "Side",
+      "originSlack": "Slack",
+      "originLinear": "Linear",
+      "originGithub": "GitHub",
+      "originAutomation": "Automation",
+      "homeChat": "Home Chat",
+      "newSideSession": "Side chat",
+      "switchSessionAria": "Switch assistant session",
+      "sessionsHeading": "Sessions",
+      "retryLoad": "Retry loading sessions",
+      "newSession": "New session",
+      "newSessionShort": "New",
+      "newSideChat": "New side chat",
+      "otherEngines": "With another engine",
+      "newSideWithAgent": "New {{agent}} side chat",
+      "resetHomeChat": "New Home Chat",
+      "resetHomeChatHint": "Keeps memory, starts fresh",
+      "workerNeedsYou": "Needs you",
+      "workerRunning": "Running",
+      "workerFailed": "Failed",
+      "workerOffline": "Offline",
+      "workerDone": "Done",
+      "workerUnavailable": "This worker workspace is no longer active.",
+      "stateReplying": "Replying",
+      "loadFailedHint": "Could not refresh sessions",
+      "activeSessionsHeading": "Active sessions ({{count}})",
+      "workersHeading": "Spawned tasks ({{count}})",
+      "openWorkerInSplit": "Inspect in split workbench",
+      "closedSessionsHeading": "Closed sessions ({{count}})"
+    },
+    "groupThreads": {
+      "mainThread": "Tópico principal",
+      "newThreadFallback": "Novo tópico",
+      "switchAria": "Alternar tópico do grupo",
+      "heading": "Tópicos",
+      "panelHeading": "Tópicos ({{count}})",
+      "mainRoomSubtitle": "Sala principal padrão",
+      "childThreadSubtitle": "Tópico",
+      "newThread": "Novo tópico",
+      "newShort": "Novo",
+      "newThreadTooltip": "Novo tópico (começa do zero)",
+      "stateWorking": "Trabalhando",
+      "stateNeedsYou": "Precisa de você",
+      "emptyHint": "Inicie um novo tópico para um contexto limpo compartilhando membros, modo de resposta e workspace."
+    }
   }
 }

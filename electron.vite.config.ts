@@ -43,16 +43,20 @@ const ORCA_BUILD_IDENTITY_LITERAL =
   orcaBuildIdentity === 'stable' || orcaBuildIdentity === 'rc'
     ? JSON.stringify(orcaBuildIdentity)
     : 'null'
-const orcaPostHogWriteKey = process.env.ORCA_POSTHOG_WRITE_KEY
-const ORCA_POSTHOG_WRITE_KEY_LITERAL =
-  typeof orcaPostHogWriteKey === 'string' && orcaPostHogWriteKey.length > 0
-    ? JSON.stringify(orcaPostHogWriteKey)
-    : 'null'
-const orcaDiagnosticsTokenUrl = process.env.ORCA_DIAGNOSTICS_TOKEN_URL
-const ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL =
-  typeof orcaDiagnosticsTokenUrl === 'string' && orcaDiagnosticsTokenUrl.length > 0
-    ? JSON.stringify(orcaDiagnosticsTokenUrl)
-    : 'null'
+const nonEmptyEnvLiteral = (name: string): string => {
+  const value = process.env[name]
+  return typeof value === 'string' && value.length > 0 ? JSON.stringify(value) : 'null'
+}
+const ORCA_POSTHOG_WRITE_KEY_LITERAL = nonEmptyEnvLiteral('ORCA_POSTHOG_WRITE_KEY')
+const ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL = nonEmptyEnvLiteral('ORCA_DIAGNOSTICS_TOKEN_URL')
+const trimmedEnvLiteral = (name: string): string => {
+  const value = process.env[name]?.trim()
+  return value ? JSON.stringify(value) : 'null'
+}
+const COSEAT_BUILD_PUBLISH_OWNER_LITERAL = trimmedEnvLiteral('COSEAT_PUBLISH_OWNER')
+const COSEAT_BUILD_PUBLISH_REPO_LITERAL = trimmedEnvLiteral('COSEAT_PUBLISH_REPO')
+const COSEAT_BUILD_MANAGED_RELAY_URL_LITERAL = trimmedEnvLiteral('COSEAT_MANAGED_RELAY_URL')
+const COSEAT_BUILD_CLOUD_API_URL_LITERAL = trimmedEnvLiteral('COSEAT_CLOUD_API_URL')
 
 const DARK_BUILD_DEFINES = darkBuildDefinesWithFold()
 const LAYOUT_OWNER_FOLD_PLUGINS = layoutOwnerSwitchFoldPlugins()
@@ -229,6 +233,10 @@ export const electronViteConfig: UserConfig = {
       ORCA_POSTHOG_WRITE_KEY: ORCA_POSTHOG_WRITE_KEY_LITERAL,
       ORCA_DIAGNOSTICS_TOKEN_URL: ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL,
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
+      COSEAT_BUILD_PUBLISH_OWNER: COSEAT_BUILD_PUBLISH_OWNER_LITERAL,
+      COSEAT_BUILD_PUBLISH_REPO: COSEAT_BUILD_PUBLISH_REPO_LITERAL,
+      COSEAT_BUILD_MANAGED_RELAY_URL: COSEAT_BUILD_MANAGED_RELAY_URL_LITERAL,
+      COSEAT_BUILD_CLOUD_API_URL: COSEAT_BUILD_CLOUD_API_URL_LITERAL,
       ...DARK_BUILD_DEFINES
     },
     // @xterm/headless declares exports:null; point Vite directly at its published CJS main to permit inlining.
@@ -254,6 +262,8 @@ export const electronViteConfig: UserConfig = {
     cacheDir: resolve('.cache/vite/renderer'),
     define: {
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
+      COSEAT_BUILD_PUBLISH_OWNER: COSEAT_BUILD_PUBLISH_OWNER_LITERAL,
+      COSEAT_BUILD_PUBLISH_REPO: COSEAT_BUILD_PUBLISH_REPO_LITERAL,
       ...DARK_BUILD_DEFINES
     },
     resolve: {

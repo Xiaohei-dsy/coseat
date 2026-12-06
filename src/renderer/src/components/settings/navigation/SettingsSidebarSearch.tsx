@@ -6,7 +6,6 @@ import { ShortcutKeyCombo } from '../../ui/ShortcutKeyCombo'
 import { cn } from '@/lib/class-names'
 import { RepoIconGlyph } from '../../repo/repo-icon'
 import { Button } from '../../ui/button'
-import { Input } from '../../ui/input'
 import { useTranslate } from '@/i18n/use-translate'
 import { HighlightedText } from '../../worktree-jump/rows/worktree-jump-palette-row-content'
 import {
@@ -40,27 +39,24 @@ export function SettingsSearchField({
   const t = useTranslate()
   const searchShortcutCombos = useShortcutKeyComboDetails('settings.search')
   // The focus Settings opens with gets no ring; focus that comes back later from the keyboard does.
-  const [showFocusRing, setShowFocusRing] = useState(!searchAutoFocus)
+  // Pointer clicks shouldn't trigger keyboard-only focus styling.
+  const [, setShowFocusRing] = useState(!searchAutoFocus)
 
   return (
     <div
       className={cn(
-        'border-b px-3 pt-1 pb-2.5 transition-colors',
-        showScrollHairline ? 'border-worktree-sidebar-divider' : 'border-transparent'
+        'border-b px-3 py-2.5 transition-colors',
+        showScrollHairline ? 'border-border/80' : 'border-border/60'
       )}
     >
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
+      <div className="relative flex h-8 items-center gap-1.5 rounded-lg border border-border/80 bg-muted/45 px-2.5 transition-colors focus-within:border-ring/60 focus-within:bg-background">
+        <Search className="pointer-events-none size-3.5 shrink-0 text-muted-foreground" />
+        <input
           ref={searchInputRef}
           autoFocus={searchAutoFocus}
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           onKeyDown={onKeyDown}
-          variant="sidebarSearch"
-          inset="sidebarSearchIcon"
-          adornment={query === '' ? 'shortcutStatic' : 'clearButton'}
-          focusFeedback={showFocusRing ? 'default' : 'border'}
           onPointerDown={() => setShowFocusRing(false)}
           // Leaving the app also blurs the field; coming back is not a new keyboard focus.
           onBlur={() => {
@@ -75,9 +71,10 @@ export function SettingsSearchField({
           aria-expanded={expanded}
           aria-controls={expanded ? listboxId : undefined}
           aria-activedescendant={activeOptionId}
+          className="min-w-0 flex-1 bg-transparent text-[13px] text-foreground outline-none placeholder:text-muted-foreground/80"
         />
         {query === '' ? (
-          <span className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 items-center">
+          <span className="pointer-events-none flex shrink-0 items-center">
             {searchShortcutCombos.map((combo) => (
               <ShortcutKeyCombo
                 key={combo.keys.join('-')}
@@ -100,7 +97,6 @@ export function SettingsSearchField({
               searchInputRef?.current?.focus()
             }}
             aria-label={t('settings.search.clear', 'Clear search')}
-            className="absolute right-1.5 top-1/2 -translate-y-1/2"
           >
             <X />
           </Button>

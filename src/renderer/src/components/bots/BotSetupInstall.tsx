@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { installManagedRuntime } from '@/runtime/hosts/installation/managed-runtime-install-status'
 import { useManagedRuntimeInstall } from '@/runtime/hosts/installation/use-managed-runtime-install'
 import { botRefKey, botTarget } from '@/lib/bot-hosts'
 import { useAntigravityChatSignIn } from '@/components/provider-accounts/use-antigravity-chat-sign-in'
@@ -21,6 +22,8 @@ const CHANGING_PHASES: ReadonlySet<string> = new Set([
 
 // Bots whose card offered a step; outlives the card, which unmounts when its tab is left mid-download.
 const offered = new Set<string>()
+// Bots whose first setup auto-started a managed install; prevents re-triggering after cancel or failure.
+const autoInstallStarted = new Set<string>()
 
 /** What a bot whose setup failed still needs on its computer: the agent Orca downloads for it, or
  *  agy's sign-in for an Antigravity bot on a Google method. `retry` runs once a step the card
@@ -54,6 +57,23 @@ export function useBotSetupInstall(
     latestRetry.current = retry
   }, [retry])
   const key = botRefKey(bot)
+  const subject = observation.kind === 'active' ? observation.subject : null
+  const shouldAutoInstall =
+    shown &&
+    install !== null &&
+    subject !== null &&
+    state !== null &&
+    state.available &&
+    !state.damaged &&
+    state.source === null &&
+    state.operation === null
+  useEffect(() => {
+    if (!shouldAutoInstall || !subject || autoInstallStarted.has(key)) {
+      return
+    }
+    autoInstallStarted.add(key)
+    void installManagedRuntime(subject).catch(() => {})
+  }, [key, shouldAutoInstall, subject])
   useEffect(() => {
     if (waiting) {
       offered.add(key)

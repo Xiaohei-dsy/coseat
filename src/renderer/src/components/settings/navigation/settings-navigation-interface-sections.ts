@@ -25,7 +25,6 @@ export function buildInterfaceSettingsSections(
     hostQueuesMessages,
     typedChatPermissions,
     managedBrowserCreationEnabled,
-    mobileEmulatorCreationEnabled,
     showWorkspaceCardLayout,
     worktreeCardStyleInSettings,
     floatingWorkspaceShortcutsActive,
@@ -110,7 +109,7 @@ export function buildInterfaceSettingsSections(
       icon: Keyboard,
       searchEntries: getShortcutsPaneSearchEntries({
         includeManagedBrowser: managedBrowserCreationEnabled,
-        includeMobileEmulator: mobileEmulatorCreationEnabled,
+        includeMobileEmulator: false,
         includeFloatingWorkspace: floatingWorkspaceShortcutsActive,
         includeWorkspaceBoard: workspaceBoardAvailable
       }),

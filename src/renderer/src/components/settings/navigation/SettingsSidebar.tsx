@@ -8,10 +8,8 @@ import type {
 } from '@/components/settings/navigation/settings-navigation-types'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { cn } from '@/lib/class-names'
-import {
-  useSettingsSetupGuideProgress,
-  type SettingsSetupGuideProgress
-} from '../setup-guide/settings-setup-guide-progress'
+import { Button } from '../../ui/button'
+import type { SettingsSetupGuideProgress } from '../setup-guide/settings-setup-guide-progress'
 
 import { useTranslate } from '@/i18n/use-translate'
 import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
@@ -26,7 +24,6 @@ import {
 import { WorkspaceCleanupNavProgress } from '../../workspace-cleanup/removal/run/WorkspaceCleanupNavProgress'
 import { scrollActiveSettingsNavItemIntoView } from './settings-navigation-foundations'
 import { SettingsSearchField, SettingsSearchResultsList } from './SettingsSidebarSearch'
-import { SettingsSetupGuideNavRow } from './SettingsSetupGuideNavRow'
 import {
   SettingsProjectNavRow,
   selectSettingsCheckoutHostLabel,
@@ -83,7 +80,7 @@ export function SettingsSidebar({
   searchCandidates,
   searchInputRef,
   searchAutoFocus = false,
-  setupGuideProgress: setupGuideProgressProp,
+  setupGuideProgress: _setupGuideProgressProp,
   onBack,
   onSelectSection,
   onOpenSearchResult
@@ -192,15 +189,8 @@ export function SettingsSidebar({
       pickResult(selectedResult)
     }
   }
-  const liveSetupGuideProgress = useSettingsSetupGuideProgress(setupGuideProgressProp === undefined)
-  const setupGuideProgress = setupGuideProgressProp ?? liveSetupGuideProgress
   const leftSidebarStyle = useMemo(() => resolveLeftSidebarStyleVariables(settings), [settings])
-  const setupActive = activeSectionId === 'setup-guide'
-  // Hiding the app-sidebar prompt must not remove Settings’ stable checklist entry.
-  const showSetupGuideTopRow =
-    setupGuideProgress.ready && setupGuideProgress.doneCount < setupGuideProgress.total
-  const showOnboardingHairline = !isSearching && showSetupGuideTopRow && isListScrolled
-  const showSearchHairline = isListScrolled && !showOnboardingHairline
+  const showSearchHairline = isListScrolled
   const activeCheckout = repoSectionById.get(activeSectionId)?.activeCheckout
   useEffect(() => {
     if (isSearching) {
@@ -211,13 +201,13 @@ export function SettingsSidebar({
       scrollActiveSettingsNavItemIntoView(navScrollRef.current)
     )
     return () => cancelAnimationFrame(frameId)
-  }, [activeSectionId, activeCheckout, isSearching, showSetupGuideTopRow, repoSections.length])
+  }, [activeSectionId, activeCheckout, isSearching, repoSections.length])
   const navItemClassName = (isActive: boolean): string =>
     cn(
-      'flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[13px] outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-worktree-sidebar-ring/50',
+      'relative flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left text-[13px] outline-none transition-[background-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-ring/50',
       isActive
-        ? 'bg-worktree-sidebar-accent font-medium text-worktree-sidebar-accent-foreground ring-1 ring-worktree-sidebar-ring/25'
-        : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-accent/60 hover:text-worktree-sidebar-foreground'
+        ? 'bg-accent/90 font-medium text-foreground before:absolute before:bottom-1.5 before:left-0.5 before:top-1.5 before:w-[3px] before:rounded-full before:bg-primary'
+        : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
     )
   const installStatusLabel = (status: VisibleInstallStatus): string => {
     switch (status) {
@@ -235,23 +225,20 @@ export function SettingsSidebar({
 
   return (
     <aside
+      data-slot="settings-sidebar"
       data-settings-sidebar=""
-      className="flex w-[280px] shrink-0 flex-col border-r border-worktree-sidebar-border bg-worktree-sidebar"
+      className="flex w-[256px] shrink-0 flex-col border-r border-border/80 bg-background"
       style={leftSidebarStyle}
     >
-      {/* Match SettingsHeader's 48px height so Back to app aligns across the sidebar edge. */}
-      <div className="box-border flex h-12 shrink-0 items-center px-3">
-        {/* Raw button matches navItemClassName's 12/24/48px rail geometry without Button restyle overrides. */}
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex h-8 w-full items-center gap-2 rounded-lg px-3 text-left text-[13px] font-medium text-muted-foreground outline-none transition-colors hover:bg-worktree-sidebar-accent/60 hover:text-worktree-sidebar-foreground focus-visible:ring-[3px] focus-visible:ring-worktree-sidebar-ring/50"
-        >
-          <ArrowLeft className="size-4 shrink-0" />
-          <span className="truncate">
-            {t('auto.components.settings.SettingsSidebar.60f8a673a7', 'Back to app')}
-          </span>
-        </button>
+      {/* Same 48px height as SettingsHeader so both bottom borders meet in one line. */}
+      <div className="box-border flex h-12 shrink-0 items-center justify-between border-b border-border/70 px-4">
+        <span className="truncate text-sm font-semibold text-foreground">
+          {t('settings.breadcrumb.settings', 'Settings')}
+        </span>
+        <Button variant="ghost" size="xs" onClick={onBack}>
+          <ArrowLeft className="size-3.5" />
+          {t('auto.components.settings.SettingsSidebar.60f8a673a7', 'Back to app')}
+        </Button>
       </div>
 
       <SettingsSearchField
@@ -283,35 +270,22 @@ export function SettingsSidebar({
         />
       ) : null}
 
-      {!isSearching && showSetupGuideTopRow ? (
-        <div
-          className={cn(
-            'border-b px-3 pb-2 transition-colors',
-            showOnboardingHairline ? 'border-worktree-sidebar-divider' : 'border-transparent'
-          )}
-        >
-          <SettingsSetupGuideNavRow
-            progress={setupGuideProgress}
-            setupActive={setupActive}
-            onSelect={() => onSelectSection('setup-guide')}
-          />
-        </div>
-      ) : null}
+      {/* Downstream Coseat build omits upstream Onboarding checklist top row. */}
 
       {/* Not rendered while searching so typing never re-renders every project row. */}
       {isSearching ? null : (
         <div
           ref={navScrollRef}
           onScroll={handleListScroll}
-          className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek px-3 pt-1 pb-4"
+          className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek px-2.5 py-3.5"
         >
-          <div className="space-y-5">
+          <div className="space-y-4">
             {generalGroups.map((group) => (
-              <div key={group.id} className="space-y-2">
-                <p className="px-3 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+              <div key={group.id} data-settings-nav-group={group.id} className="space-y-1.5">
+                <p className="px-3 text-[11px] font-semibold tracking-wide text-muted-foreground/80">
                   {group.title}
                 </p>
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   {group.sections
                     .filter((section) => section.id !== 'setup-guide')
                     .map((section) => {
@@ -323,6 +297,7 @@ export function SettingsSidebar({
                           key={section.id}
                           aria-current={isActive ? 'page' : undefined}
                           data-current={isActive ? 'true' : undefined}
+                          data-settings-nav-item={section.id}
                           onClick={() => onSelectSection(section.id)}
                           className={navItemClassName(isActive)}
                         >
@@ -354,8 +329,8 @@ export function SettingsSidebar({
               </div>
             ))}
 
-            <div className="space-y-2">
-              <p className="px-3 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+            <div className="space-y-1.5">
+              <p className="px-3 text-[11px] font-semibold tracking-wide text-muted-foreground/80">
                 {t('auto.components.settings.SettingsSidebar.5c9669ff9c', 'Projects')}
               </p>
 

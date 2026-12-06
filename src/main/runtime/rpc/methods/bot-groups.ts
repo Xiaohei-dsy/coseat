@@ -1,5 +1,6 @@
 import {
   BotGroupCreate,
+  BotGroupMarkRead,
   BotGroupRead,
   BotGroupSend,
   BotGroupUpdate,
@@ -9,8 +10,15 @@ import {
   BotGroupRenameThread,
   BotGroupReorder
 } from '../../../../shared/bots/bot-group'
+import { BotGroupToggleReaction } from '../../../../shared/bots/bot-group-schema'
 import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
-import { defineMethod, type RpcContext } from '../core'
+import {
+  advanceGroupReadWatermark,
+  listGroupThreadSummariesForOwner,
+  seedGroupReadWatermarkIfAbsent,
+  toggleGroupReaction
+} from '../../../external-agent-gateway/group-read-watermarks-store'
+import { defineMethod, type RpcContext, notShared } from '../core'
 
 /** Rooms are run by their human owner, on the desktop or a paired device. */
 export function assertBotGroupOwner(context: Pick<RpcContext, 'caller'>): void {
@@ -37,16 +45,36 @@ function assertRemoteRosterCaller(
 export const BOT_GROUP_METHODS = [
   defineMethod({
     name: 'bots.groups.list',
-    permission: 'workspace',
+    ...notShared('workspace'),
     share: 'not-shared',
     params: null,
-    handler: (_params, { runtime }) => ({
-      groups: runtime.bots.enabled() ? runtimeBotGroups(runtime).store.listing() : []
-    })
+    handler: (_params, { runtime }) => {
+      if (!runtime.bots.enabled()) {
+        return { groups: [] }
+      }
+      const groupsRuntime = runtimeBotGroups(runtime)
+      const summaries = listGroupThreadSummariesForOwner(groupsRuntime.store.db)
+      return {
+        groups: groupsRuntime.store.listing().map((group) => {
+          const summary = summaries[group.id]
+          if (!summary) {
+            return group
+          }
+          return {
+            ...group,
+            ...(summary.unreadCount > 0 ? { unreadCount: summary.unreadCount } : {}),
+            ...(Object.keys(summary.unreadByThread).length > 0
+              ? { unreadByThread: summary.unreadByThread }
+              : {}),
+            ...(summary.latestThreadId !== null ? { latestThreadId: summary.latestThreadId } : {})
+          }
+        })
+      }
+    }
   }),
   defineMethod({
     name: 'bots.groups.create',
-    permission: 'workspace',
+    ...notShared('workspace'),
     share: 'not-shared',
     params: BotGroupCreate,
     handler: async (params, context) => {
@@ -57,7 +85,7 @@ export const BOT_GROUP_METHODS = [
   }),
   defineMethod({
     name: 'bots.groups.update',
-    permission: 'workspace',
+    ...notShared('workspace'),
     share: 'not-shared',
     params: BotGroupUpdate,
     handler: async (params, context) => {
@@ -68,7 +96,7 @@ export const BOT_GROUP_METHODS = [
   }),
   defineMethod({
     name: 'bots.groups.reorder',
-    permission: 'workspace',
+    ...notShared('workspace'),
     share: 'not-shared',
     params: BotGroupReorder,
     handler: (params, context) => {
@@ -83,7 +111,7 @@ export const BOT_GROUP_METHODS = [
   }),
   defineMethod({
     name: 'bots.groups.read',
-    permission: 'workspace',
+    ...notShared('workspace'),
     share: 'not-shared',
     params: BotGroupRead,
     handler: async (params, context) => {
@@ -94,7 +122,7 @@ export const BOT_GROUP_METHODS = [
   }),
   defineMethod({
     name: 'bots.groups.send',
-    permission: 'workspace',
+    ...notShared('workspace'),
     share: 'not-shared',
     params: BotGroupSend,
     handler: async (params, context) => {
@@ -107,8 +135,50 @@ export const BOT_GROUP_METHODS = [
     }
   }),
   defineMethod({
+    name: 'bots.groups.markRead',
+    ...notShared('workspace'),
+    params: BotGroupMarkRead,
+    handler: (params, context) => {
+      assertBotGroupOwner(context)
+      const groups = runtimeBotGroups(context.runtime)
+      groups.store.get(params.groupId)
+      if (
+        advanceGroupReadWatermark(
+          groups.store.db,
+          params.groupId,
+          params.threadId,
+          'owner',
+          params.lastReadSequence
+        )
+      ) {
+        groups.changed(params.groupId)
+      }
+      return { ok: true }
+    }
+  }),
+  defineMethod({
+    name: 'bots.groups.toggleReaction',
+    ...notShared('workspace'),
+    params: BotGroupToggleReaction,
+    handler: (params, context) => {
+      assertBotGroupOwner(context)
+      const groups = runtimeBotGroups(context.runtime)
+      groups.store.get(params.groupId)
+      const added = toggleGroupReaction(
+        groups.store.db,
+        params.groupId,
+        params.threadId,
+        params.targetId,
+        params.emoji,
+        'owner'
+      )
+      groups.changed(params.groupId)
+      return { added }
+    }
+  }),
+  defineMethod({
     name: 'bots.groups.stop',
-    permission: 'workspace',
+    ...notShared('workspace'),
     share: 'not-shared',
     params: BotGroupStop,
     handler: async (params, context) => {
@@ -124,18 +194,21 @@ export const BOT_GROUP_METHODS = [
   }),
   defineMethod({
     name: 'bots.groups.newThread',
-    permission: 'workspace',
+    ...notShared('workspace'),
     share: 'not-shared',
     params: BotGroupNewThread,
     handler: async (params, context) => {
       assertBotGroupOwner(context)
       context.runtime.bots.assertEnabled()
-      return runtimeBotGroups(context.runtime).newThread(params.groupId)
+      const groups = runtimeBotGroups(context.runtime)
+      const created = await groups.newThread(params.groupId)
+      seedGroupReadWatermarkIfAbsent(groups.store.db, params.groupId, created.threadId, 'owner', 0)
+      return created
     }
   }),
   defineMethod({
     name: 'bots.groups.renameThread',
-    permission: 'workspace',
+    ...notShared('workspace'),
     share: 'not-shared',
     params: BotGroupRenameThread,
     handler: async (params, context) => {
@@ -146,7 +219,7 @@ export const BOT_GROUP_METHODS = [
   }),
   defineMethod({
     name: 'bots.groups.delete',
-    permission: 'workspace',
+    ...notShared('workspace'),
     share: 'not-shared',
     params: BotGroupDelete,
     handler: async (params, context) => {

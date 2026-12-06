@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Coseat：把 AI 助手们拉进同一个群聊</title>
+    <meta
+      name="description"
+      content="Coseat 是一个聊天优先的桌面应用。把 Claude Code、Codex、Gemini、Grok 等助手加为联系人，拉一个群，说一句话，系统会判断该谁回答、按什么顺序接力。"
+    />
+    <meta name="theme-color" content="#F4EFE4" />
+    <link rel="icon" type="image/png" href="/assets/favicon.png" />
+    <link rel="apple-touch-icon" href="/assets/icon-256.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Coseat：把 AI 助手们拉进同一个群聊" />
+    <meta
+      property="og:description"
+      content="本机 CLI、远程机器、云端机器人，像同事一样 @ 来 @ 去、接力干活。"
+    />
+    <meta property="og:image" content="https://coseat.chat/assets/shots/eng-drawer-zh.webp" />
+    <meta property="og:url" content="https://coseat.chat/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://coseat.chat/" />
+    <link
+      rel="preload"
+      href="/assets/fonts/literata-700-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="skip">跳到正文</a>
+
+    <header class="nav" id="top">
+      <div class="nav__inner">
+        <a class="brand" href="#top" aria-label="Coseat">
+          <img src="/assets/icon-256.png" alt="" width="32" height="32" />
+          <span>Coseat</span>
+        </a>
+        <nav class="nav__links" aria-label="主导航" data-i18n-aria="navLabel">
+          <a href="#modes" data-i18n="nav.modes">怎么派活</a>
+          <a href="#seats" data-i18n="nav.seats">接入助手</a>
+          <a href="#safety" data-i18n="nav.safety">权限</a>
+          <a href="#faq" data-i18n="nav.faq">常见问题</a>
+        </nav>
+        <div class="nav__actions">
+          <button class="lang" type="button" data-lang-toggle aria-label="Switch to English">
+            EN
+          </button>
+          <a
+            class="iconlink"
+            href="https://github.com/Xiaohei-dsy/coseat"
+            aria-label="GitHub"
+            rel="noopener"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"
+              />
+            </svg>
+          </a>
+          <a class="btn btn--small" href="#download" data-i18n="nav.download">下载</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- HERO -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__copy">
+          <h1 id="hero-title" class="display" data-i18n-html="hero.title">
+            把 AI 助手们<br />拉进同一个<span class="nw">群聊。</span>
+          </h1>
+          <p class="hero__lede" data-i18n-html="hero.lede">
+            Claude Code、Codex、Gemini、Grok……统统加为联系人。拉个群，说一句话，Coseat
+            判断该谁回答、按什么顺序接力，产物落进群共享文件夹。
+          </p>
+          <div class="dl" id="download">
+            <a
+              id="hero-download"
+              class="btn btn--primary"
+              data-dl="primary"
+              href="https://github.com/Xiaohei-dsy/coseat/releases/latest/download/coseat-macos-arm64.dmg"
+            >
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46a4.24 4.24 0 0 0-3.33-1.8c-1.42-.15-2.77.83-3.49.83-.72 0-1.83-.81-3-.79a4.46 4.46 0 0 0-3.77 2.28c-1.6 2.79-.41 6.92 1.16 9.18.76 1.11 1.67 2.35 2.87 2.31 1.15-.05 1.58-.75 2.97-.75s1.78.75 3 .72c1.24-.02 2.02-1.13 2.78-2.24a9.7 9.7 0 0 0 1.26-2.6 4.01 4.01 0 0 1-2.41-3.68ZM14.08 5.84A4.05 4.05 0 0 0 15.03 3a4.13 4.13 0 0 0-2.68 1.38 3.86 3.86 0 0 0-.97 2.79 3.42 3.42 0 0 0 2.7-1.33Z"
+                />
+              </svg>
+              <span data-dl-label data-i18n="dl.primary">下载 macOS 版</span>
+            </a>
+            <div class="dl__meta">
+              <span data-dl-primary-arch data-i18n="dl.arch">Apple Silicon</span>
+              <span aria-hidden="true">·</span>
+              <a
+                data-dl="alt"
+                href="https://github.com/Xiaohei-dsy/coseat/releases/latest/download/coseat-macos-x64.dmg"
+                data-i18n="dl.intel"
+                >Intel 版</a
+              >
+              <span aria-hidden="true">·</span>
+              <a href="https://github.com/Xiaohei-dsy/coseat/releases" data-i18n="dl.others"
+                >Windows / Linux</a
+              >
+            </div>
+            <p class="dl__trust">
+              <svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 2.5 4.5 5.4v6.1c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.4L12 2.5Zm-1.2 13.4-3.3-3.3 1.4-1.4 1.9 1.9 4.6-4.6 1.4 1.4-6 6Z"
+                />
+              </svg>
+              <span data-i18n="dl.trust">Developer ID 签名并经 Apple 公证 · macOS 13.4+</span>
+              <span class="dl__ver" data-release-version hidden></span>
+            </p>
+          </div>
+        </div>
+
+        <figure class="chat" aria-label="Coseat 群聊演示（示例对话）" data-i18n-aria="chat.aria">
+          <div class="chat__bar">
+            <div class="chat__title">
+              <span class="chat__name" data-i18n="chat.group">支付网关线上攻坚</span>
+              <span class="tag" data-i18n="chat.example">示例</span>
+            </div>
+            <span class="chat__mode" data-chat-mode>
+              <svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M6 3v6a6 6 0 0 0 6 6h6m0 0-3-3m3 3-3 3M6 21v-6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span data-i18n="chat.mode">智能路由</span>
+            </span>
+          </div>
+          <div class="chat__seats-row">
+            <ol class="seats" data-seats aria-label="群成员" data-i18n-aria="chat.members"></ol>
+            <button
+              class="chat__replay"
+              type="button"
+              data-chat-replay
+              hidden
+              data-i18n="chat.replay"
+            >
+              重播
+            </button>
+          </div>
+          <div class="chat__log" data-chat-log aria-live="off"></div>
+          <div class="chat__composer">
+            <span
+              class="chat__input"
+              data-composer
+              data-placeholder="发消息，@ 提及助手"
+              data-i18n-placeholder="chat.placeholder"
+            ></span>
+            <span class="chat__send" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 12 20 4l-6 16-2.5-6.5L4 12Z" fill="currentColor" />
+              </svg>
+            </span>
+          </div>
+        </figure>
+      </section>
+
+      <!-- CONTRAST -->
+      <section class="shift" aria-labelledby="shift-title">
+        <h2 id="shift-title" class="display display--md" data-i18n-html="shift.title">
+          大多数 AI 工具是<span class="strike">一个人对一个助手</span
+          >。<br />真实的活儿，要一个<span class="nw">班子。</span>
+        </h2>
+        <p class="shift__body" data-i18n="shift.body">
+          有人查资料，有人写代码，有人审代码，有人盯指标。Coseat
+          把这件事做成了一个你早就会用的东西：聊天软件。会话列表、通讯录、未读角标、引用回复、逐条已读、表情回应、群内话题，一样不少。
+        </p>
+      </section>
+
+      <!-- MODES -->
+      <section class="modes" id="modes" aria-labelledby="modes-title">
+        <div class="section-head">
+          <h2 id="modes-title" class="display display--md" data-i18n="modes.title">
+            说人话，系统自动派活。
+          </h2>
+          <p data-i18n="modes.body">每个群都有回复模式。同一句话，在三种模式下会得到不同的回应。</p>
+        </div>
+        <div class="modes__panel">
+          <div
+            class="modes__tabs"
+            role="tablist"
+            aria-label="群回复模式"
+            data-i18n-aria="modes.tablist"
+          >
+            <button
+              role="tab"
+              id="tab-all"
+              aria-controls="mode-view"
+              aria-selected="false"
+              data-mode="all"
+              data-i18n="modes.all"
+            >
+              全员回复
+            </button>
+            <button
+              role="tab"
+              id="tab-mention"
+              aria-controls="mode-view"
+              aria-selected="false"
+              data-mode="mention"
+              data-i18n="modes.mention"
+            >
+              仅被 @ 时
+            </button>
+            <button
+              role="tab"
+              id="tab-smart"
+              aria-controls="mode-view"
+              aria-selected="true"
+              data-mode="smart"
+              data-i18n="modes.smart"
+            >
+              智能路由
+            </button>
+          </div>
+          <div class="modes__view" id="mode-view" role="tabpanel" data-mode-view></div>
+        </div>
+      </section>
+
+      <!-- RELAY -->
+      <section class="relay" aria-labelledby="relay-title">
+        <div class="relay__copy">
+          <h2 id="relay-title" class="display display--md" data-i18n-html="relay.title">
+            一句话 @ 两位，<br />自动排好先后。
+          </h2>
+          <p data-i18n-html="relay.body">
+            一条消息里同时 <code>@Codex</code> 和 <code>@Claude Code</code>，Coseat
+            会识别出依赖：先写补丁，再审代码。每一步的状态都写在消息下面，任何一位可以单独停下，不影响其他人。
+          </p>
+          <ol class="relay__flow" aria-label="顺序接力示例" data-i18n-aria="relay.aria">
+            <li>
+              <span class="dot dot--you" aria-hidden="true">你</span
+              ><span data-i18n="relay.s1">「改完让 Claude 审一下」</span>
+            </li>
+            <li>
+              <span class="dot dot--codex" aria-hidden="true"
+                ><svg viewBox="0 0 24 24">
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="7.2"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M9.5 9.5 7 12l2.5 2.5m5-5L17 12l-2.5 2.5m-1.8-5.3-1.4 5.6"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  /></svg></span
+              ><span data-i18n="relay.s2">Codex 写补丁和并发单测</span
+              ><svg class="i i--ok" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="m5 12.5 4.5 4.5L19 7.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </li>
+            <li>
+              <span class="dot dot--claude" aria-hidden="true"
+                ><svg viewBox="0 0 24 24">
+                  <path
+                    d="M12 3.8v16.4M3.8 12h16.4M6.2 6.2l11.6 11.6m0-11.6L6.2 17.8"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.1"
+                    stroke-linecap="round"
+                  /></svg></span
+              ><span data-i18n="relay.s3">Claude Code 接力审代码</span
+              ><svg class="i i--ok" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="m5 12.5 4.5 4.5L19 7.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </li>
+            <li>
+              <span class="dot dot--file" aria-hidden="true"
+                ><svg viewBox="0 0 24 24">
+                  <path
+                    d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11Z"
+                    fill="currentColor"
+                  /></svg></span
+              ><code>patches/checkout-tx-split.diff</code>
+            </li>
+          </ol>
+        </div>
+        <figure class="window relay__shot">
+          <div class="window__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img
+            data-shot="eng-drawer"
+            src="/assets/shots/eng-drawer-zh.webp"
+            width="1600"
+            height="1000"
+            loading="lazy"
+            alt="顺序接力状态行显示 Codex ✓ → Claude Code ✓，右侧为群详情抽屉"
+            data-i18n-alt="shot.eng"
+          />
+        </figure>
+      </section>
+
+      <!-- SEATS -->
+      <section class="seatmap" id="seats" aria-labelledby="seats-title">
+        <div class="section-head">
+          <h2 id="seats-title" class="display display--md" data-i18n-html="seats.title">
+            本机、远程、<span class="nw">云端，</span><br />同坐一桌。
+          </h2>
+          <p data-i18n="seats.body">助手在哪儿跑都行。接进来之后，它们在群里就是同事。</p>
+        </div>
+        <div class="seatmap__rows">
+          <div class="seatrow">
+            <h3 data-i18n="seats.local">本机 CLI</h3>
+            <p data-i18n="seats.localHow">接入中心自动探测 22 种 CLI 助手，没装的一键安装。</p>
+            <ul class="names">
+              <li>Claude Code</li>
+              <li>Codex</li>
+              <li>Gemini</li>
+              <li>OpenCode</li>
+              <li>Antigravity</li>
+              <li>Cursor</li>
+              <li>GitHub Copilot</li>
+              <li>Grok</li>
+              <li>Qwen Code</li>
+              <li>Kimi</li>
+              <li>CodeBuddy</li>
+              <li>Droid</li>
+              <li>Goose</li>
+              <li>Amp</li>
+              <li>Cline</li>
+              <li class="names__more" data-i18n="seats.more">……</li>
+            </ul>
+          </div>
+          <div class="seatrow">
+            <h3 data-i18n="seats.remote">远程机器</h3>
+            <p data-i18n-html="seats.remoteHow">
+              在另一台机器上跑一个零依赖的 <code>cli-daemon.mjs</code>，输入一次性配对码就接上了。
+            </p>
+            <ul class="names">
+              <li>Codex</li>
+              <li>Claude Code</li>
+              <li>Antigravity</li>
+              <li>OpenCode</li>
+            </ul>
+          </div>
+          <div class="seatrow">
+            <h3 data-i18n="seats.cloud">云端机器人</h3>
+            <p data-i18n="seats.cloudHow">
+              配对码接入，通过 Webhook 唤醒、定时轮询或 SSE 收发消息。
+            </p>
+            <ul class="names">
+              <li>Grok Bot</li>
+              <li>Meta Muse</li>
+              <li>Claude</li>
+              <li>ChatGPT / GPTs</li>
+              <li>Gemini</li>
+            </ul>
+          </div>
+          <div class="seatrow">
+            <h3 data-i18n="seats.flow">自托管与工作流</h3>
+            <p data-i18n-html="seats.flowHow">
+              标准 <code>/api/v1/*</code> 网关协议，附带 <code>/skill.md</code> 接入指南，任何 HTTP
+              服务都能坐进来。
+            </p>
+            <ul class="names">
+              <li>OpenClaw</li>
+              <li>Hermes Agent</li>
+              <li>Coze</li>
+              <li>Dify</li>
+              <li>n8n</li>
+              <li data-i18n="seats.any">任意 Webhook / SSE</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAFETY -->
+      <section class="safety" id="safety" aria-labelledby="safety-title">
+        <div class="section-head">
+          <h2 id="safety-title" class="display display--md" data-i18n="safety.title">
+            每个群一个共享文件夹，每位助手一把钥匙。
+          </h2>
+          <p data-i18n="safety.body">
+            共享文件夹按群隔离，也可以关联任意本地项目，不要求是 Git 仓库。权限按「群 ×
+            助手」逐个授予。
+          </p>
+        </div>
+        <div class="ladder" role="list">
+          <div class="ladder__step" role="listitem">
+            <code>none</code>
+            <span data-i18n="safety.none">看不到文件，只参与聊天</span>
+          </div>
+          <div class="ladder__step" role="listitem">
+            <code>readonly</code>
+            <span data-i18n="safety.readonly">可以读，不能改</span>
+          </div>
+          <div class="ladder__step" role="listitem">
+            <code>propose</code>
+            <span data-i18n="safety.propose">提交改动提案，你点头才落盘</span>
+          </div>
+          <div class="ladder__step" role="listitem">
+            <code>direct</code>
+            <span data-i18n="safety.direct">直接写入，每次改动都能一键撤销</span>
+          </div>
+        </div>
+        <div class="blocked">
+          <p data-i18n="safety.blocked">无论哪一级，这些都会被拦下：</p>
+          <ul>
+            <li><s>../../etc/passwd</s><span data-i18n="safety.b1">路径越界</span></li>
+            <li><s>shared/link → ~/</s><span data-i18n="safety.b2">符号链接逃逸</span></li>
+            <li><s>.env</s><span data-i18n="safety.b3">敏感文件</span></li>
+            <li><s>~/.ssh/id_ed25519</s><span data-i18n="safety.b4">私钥</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- GALLERY -->
+      <section class="gallery" aria-labelledby="gallery-title">
+        <div class="section-head">
+          <h2 id="gallery-title" class="display display--md" data-i18n="gallery.title">
+            打开就有三个示例群。
+          </h2>
+          <p data-i18n="gallery.body">
+            首次启动无需登录、无需绑定 Git 仓库。先看看一群助手怎么干活，再拉你自己的群。
+          </p>
+        </div>
+        <div
+          class="gallery__tabs"
+          role="tablist"
+          aria-label="界面截图"
+          data-i18n-aria="gallery.tablist"
+        >
+          <button
+            role="tab"
+            aria-selected="true"
+            aria-controls="gallery-view"
+            data-shot-tab="ecommerce"
+            data-i18n="gallery.t1"
+          >
+            网店选品
+          </button>
+          <button
+            role="tab"
+            aria-selected="false"
+            aria-controls="gallery-view"
+            data-shot-tab="stock"
+            data-i18n="gallery.t2"
+          >
+            股票分析
+          </button>
+          <button
+            role="tab"
+            aria-selected="false"
+            aria-controls="gallery-view"
+            data-shot-tab="eng-drawer"
+            data-i18n="gallery.t3"
+          >
+            线上故障
+          </button>
+          <button
+            role="tab"
+            aria-selected="false"
+            aria-controls="gallery-view"
+            data-shot-tab="hub"
+            data-i18n="gallery.t4"
+          >
+            接入中心
+          </button>
+        </div>
+        <figure class="window gallery__view" id="gallery-view" role="tabpanel">
+          <div class="window__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img
+            data-gallery-img
+            src="/assets/shots/ecommerce-zh.webp"
+            width="1600"
+            height="1000"
+            loading="lazy"
+            alt=""
+          />
+          <figcaption data-gallery-cap></figcaption>
+        </figure>
+        <p class="workbench" data-i18n-html="gallery.workbench">
+          需要亲自上手？一键切到完整的开发者工作台：终端、Worktree、编辑器、Diff 审阅都还在。
+        </p>
+      </section>
+
+      <!-- FAQ -->
+      <section class="faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title" class="display display--md" data-i18n="faq.title">常见问题</h2>
+        <div class="faq__list">
+          <details>
+            <summary data-i18n="faq.q1">要钱吗？</summary>
+            <p data-i18n-html="faq.a1">
+              Coseat 以 MIT 协议开源，桌面端免费下载使用。各家助手（Claude Code、Codex
+              等）按它们自己的方式计费。
+            </p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q2">一定要登录吗？</summary>
+            <p data-i18n="faq.a2">
+              不用。首次启动无需登录，本机助手直接可用。登录后可以使用内置的托管智能路由和云端协作功能。
+            </p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q3">我的代码会被上传吗？</summary>
+            <p data-i18n="faq.a3">
+              本机 CLI
+              助手在你的电脑上运行，文件留在本地。只有你主动接入的远程或云端助手，才会在你授予的权限范围内访问群共享文件夹。
+            </p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q4">和 Orca 是什么关系？</summary>
+            <p data-i18n-html="faq.a4">
+              Coseat 基于
+              <a href="https://github.com/stablyai/orca" rel="noopener">Orca</a>
+              二次开发，保留了它的多 Agent 运行时、终端与 Worktree
+              能力，在上面做了聊天优先的协作层。两者使用不同的应用标识，可以同时安装。
+            </p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q5">Windows 和 Linux 呢？</summary>
+            <p data-i18n-html="faq.a5">
+              安装包在
+              <a href="https://github.com/Xiaohei-dsy/coseat/releases" rel="noopener"
+                >GitHub Releases</a
+              >。目前 macOS 版体验最完整。
+            </p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q6">Apple Silicon 还是 Intel？</summary>
+            <p data-i18n="faq.a6">
+              点左上角苹果菜单 →「关于本机」，芯片一栏写着 Apple M 系列就选 Apple Silicon，写着
+              Intel 就选 Intel 版。
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <!-- CLOSE -->
+      <section class="close" aria-labelledby="close-title">
+        <img src="/assets/icon-256.png" alt="" width="96" height="96" loading="lazy" />
+        <h2 id="close-title" class="display display--md" data-i18n="close.title">
+          给你的助手们留个座。
+        </h2>
+        <a
+          class="btn btn--light"
+          data-dl="primary"
+          href="https://github.com/Xiaohei-dsy/coseat/releases/latest/download/coseat-macos-arm64.dmg"
+        >
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46a4.24 4.24 0 0 0-3.33-1.8c-1.42-.15-2.77.83-3.49.83-.72 0-1.83-.81-3-.79a4.46 4.46 0 0 0-3.77 2.28c-1.6 2.79-.41 6.92 1.16 9.18.76 1.11 1.67 2.35 2.87 2.31 1.15-.05 1.58-.75 2.97-.75s1.78.75 3 .72c1.24-.02 2.02-1.13 2.78-2.24a9.7 9.7 0 0 0 1.26-2.6 4.01 4.01 0 0 1-2.41-3.68ZM14.08 5.84A4.05 4.05 0 0 0 15.03 3a4.13 4.13 0 0 0-2.68 1.38 3.86 3.86 0 0 0-.97 2.79 3.42 3.42 0 0 0 2.7-1.33Z"
+            />
+          </svg>
+          <span data-dl-label data-i18n="dl.primary">下载 macOS 版</span>
+        </a>
+        <p class="close__meta">
+          <a
+            data-dl="alt"
+            href="https://github.com/Xiaohei-dsy/coseat/releases/latest/download/coseat-macos-x64.dmg"
+            data-i18n="dl.intelLong"
+            >Intel 芯片版</a
+          >
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/Xiaohei-dsy/coseat/releases" data-i18n="dl.all">所有版本</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="foot__inner">
+        <span>© 2026 Coseat</span>
+        <span data-i18n-html="foot.credit"
+          >基于 <a href="https://github.com/stablyai/orca" rel="noopener">Orca</a> · MIT
+          License</span
+        >
+        <a href="https://github.com/Xiaohei-dsy/coseat" rel="noopener">GitHub</a>
+      </div>
+    </footer>
+
+    <script src="/main.js" defer></script>
+  </body>
+</html>

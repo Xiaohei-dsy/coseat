@@ -4,6 +4,7 @@ import { BotAvatarColorSchema } from './bot-avatar-color'
 import { BotStoredOutfitSchema } from './bot-avatar-outfit'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { sliceAtCodeUnitLimit } from '../text/surrogate-safe-text-slice'
+import { BotGroupExternalMemberSchema } from '../external-agents/external-agent-types'
 
 // Read back through readBotFailure, which drops a code this build doesn't know.
 export const StoredBotFailureSchema = lazyZodSchema(() =>
@@ -20,7 +21,8 @@ export const BotGroupReplyMode = lazyZodSchema(() =>
   z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('bot'), botId: z.string().min(1) }),
     z.object({ kind: z.literal('all') }),
-    z.object({ kind: z.literal('mentions') })
+    z.object({ kind: z.literal('mentions') }),
+    z.object({ kind: z.literal('smart') })
   ])
 )
 
@@ -120,13 +122,21 @@ export const BotGroupSchema = lazyZodSchema(() =>
     /** Bots on paired computers, asked in every room of the group. An older or unreadable list is
      *  dropped, never the group. */
     remoteMembers: z.array(BotGroupRemoteMemberSchema).optional().catch(undefined),
+    /** External personal assistants (Muse, Grok Bot, self-hosted) participating via External Agent Gateway. */
+    externalMembers: z.array(BotGroupExternalMemberSchema).optional().catch(undefined),
     formerSessionIds: FormerSessionIds,
     threads: z.array(BotGroupThreadSchema).optional(),
     replyMode: BotGroupReplyMode,
     /** Listed beside the record, never in it: its place in the sidebar, set by a drag. */
     sidebarOrder: z.number().int().nonnegative().optional(),
     /** Listed beside the record, never in it. Older hosts list neither. */
-    latest: BotGroupLatestSchema.optional()
+    latest: BotGroupLatestSchema.optional(),
+    /** Number of messages newer than the owner's read watermark across all rooms. */
+    unreadCount: z.number().int().nonnegative().optional(),
+    /** Unread message counts keyed by room (`''` for main room, `<threadId>` for sub-threads). */
+    unreadByThread: z.record(z.string(), z.number().int().nonnegative()).optional(),
+    /** Thread id of the newest message across all rooms (`null` when in the main room). */
+    latestThreadId: z.string().nullable().optional()
   })
 )
 

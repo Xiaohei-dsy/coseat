@@ -1,0 +1,191 @@
+name: Coseat macOS Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (e.g. v0.1.0); leave empty to build current ref without publishing
+        required: false
+        default: ''
+        type: string
+      arch:
+        description: Target macOS architecture
+        required: true
+        default: arm64
+        type: choice
+        options:
+          - arm64
+          - dual
+      draft:
+        description: Create or update the GitHub Release as draft
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coseat-mac-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish-mac:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - name: Resolve release parameters
+        id: release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then
+            tag="${GITHUB_REF_NAME}"
+            arch="arm64"
+            draft="true"
+            publish="always"
+          else
+            tag="${{ inputs.tag }}"
+            arch="${{ inputs.arch }}"
+            draft="${{ inputs.draft }}"
+            if [[ -n "$tag" ]]; then
+              publish="always"
+            else
+              publish="never"
+            fi
+          fi
+          repo_owner="${GITHUB_REPOSITORY%%/*}"
+          repo_name="${GITHUB_REPOSITORY#*/}"
+          echo "tag=$tag" >>"$GITHUB_OUTPUT"
+          echo "arch=$arch" >>"$GITHUB_OUTPUT"
+          echo "draft=$draft" >>"$GITHUB_OUTPUT"
+          echo "publish=$publish" >>"$GITHUB_OUTPUT"
+          echo "repo_owner=$repo_owner" >>"$GITHUB_OUTPUT"
+          echo "repo_name=$repo_name" >>"$GITHUB_OUTPUT"
+
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref || (inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || github.sha) }}
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          check-latest: true
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+
+      - name: Cache electron-builder downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/Library/Caches/electron
+            ~/Library/Caches/electron-builder
+          key: coseat-electron-builder-mac-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            coseat-electron-builder-mac-
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ steps.release.outputs.arch }}" == "dual" ]]; then
+            pnpm install --frozen-lockfile --cpu=current,x64,arm64
+          else
+            pnpm install --frozen-lockfile --cpu=current,arm64
+          fi
+
+      - name: Install mobile web dependencies
+        uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Verify macOS signing & notarization secrets
+        run: node config/scripts/desktop-distribution/macos/verify-macos-release-env.mjs
+        env:
+          CSC_LINK: ${{ secrets.MAC_CERTS }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+      - name: Verify macOS entitlements
+        run: pnpm verify:macos-entitlements
+
+      - name: Build desktop assets & native macOS helpers
+        run: pnpm run build:release
+        env:
+          COSEAT_PUBLISH_OWNER: ${{ steps.release.outputs.repo_owner }}
+          COSEAT_PUBLISH_REPO: ${{ steps.release.outputs.repo_name }}
+          COSEAT_MANAGED_RELAY_URL: ${{ vars.COSEAT_MANAGED_RELAY_URL }}
+
+      - name: Ensure Electron native runtime
+        run: pnpm run ensure:electron-runtime
+
+      - name: Package, sign, and notarize macOS app
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ORCA_MAC_RELEASE: '1'
+          COSEAT_PUBLISH_OWNER: ${{ steps.release.outputs.repo_owner }}
+          COSEAT_PUBLISH_REPO: ${{ steps.release.outputs.repo_name }}
+          COSEAT_MANAGED_RELAY_URL: ${{ vars.COSEAT_MANAGED_RELAY_URL }}
+          CSC_LINK: ${{ secrets.MAC_CERTS }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          arch_args=(--arm64)
+          if [[ "${{ steps.release.outputs.arch }}" == "dual" ]]; then
+            arch_args=(--arm64 --x64)
+          fi
+          release_type="draft"
+          if [[ "${{ steps.release.outputs.draft }}" != "true" ]]; then
+            release_type="release"
+          fi
+          pnpm exec electron-builder \
+            --config config/electron-builder.config.cjs \
+            --mac "${arch_args[@]}" \
+            --publish "${{ steps.release.outputs.publish }}" \
+            -c.publish.releaseType="$release_type"
+
+      - name: Gate minimum macOS version in update manifests
+        if: hashFiles('config/scripts/desktop-distribution/macos/gate-mac-update-manifests.mjs') != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.release.outputs.tag }}
+          PUBLISH: ${{ steps.release.outputs.publish }}
+        run: |
+          set -euo pipefail
+          node config/scripts/desktop-distribution/macos/gate-mac-update-manifests.mjs dist
+          if [[ "$PUBLISH" == "always" && -n "$TAG" ]]; then
+            gh release upload "$TAG" dist/*-mac.yml --repo "$GITHUB_REPOSITORY" --clobber
+          fi
+
+      - name: Upload build artifacts (dry run)
+        if: steps.release.outputs.publish == 'never'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coseat-macos-artifacts
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            dist/*.blockmap
+            dist/*.yml
+          if-no-files-found: error
+          retention-days: 7

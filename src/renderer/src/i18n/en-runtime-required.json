@@ -805,8 +805,10 @@
           "23931df7e8": "Remote Hosts",
           "23c6874fdf": "AI Capabilities",
           "8bd117d669": "Interface",
-          "9abb9be3bc": "Set Up",
-          "e1578cd4bc": "Workflows"
+          "9abb9be3bc": "General",
+          "e1578cd4bc": "Workflows",
+          "742ca66ea6": "Privacy & telemetry",
+          "c1b43dc4e2": "Anonymous usage data and telemetry controls."
         },
         "SshPane": {
           "syncedServerPlural": "Synced {{count}} servers",
@@ -958,6 +960,87 @@
           "imported_other": "Imported {{value0}} themes",
           "over_limit_one": "Importing these themes would exceed the {{value0}} custom terminal theme limit. Deselect {{value1}} new theme and try again.",
           "over_limit_other": "Importing these themes would exceed the {{value0}} custom terminal theme limit. Deselect {{value1}} new themes and try again."
+        },
+        "AppearancePane": {
+          "61d842eca0": "Show the Orca Mobile shortcut in the sidebar. It remains available from Toolbox.",
+          "8063dd3b6b": "Titlebar app name",
+          "d2b4ddbea0": "Show Orca Mobile button"
+        },
+        "GeneralUpdateSettingsSection": {
+          "02dc082e70": "Could not start the update download.",
+          "31fd7150cf": "Checking for updates...",
+          "6d27bd46e3": "Check for updates",
+          "b9ad70c30d": "Update error. {{value0}}",
+          "bd79d412f0": "Update check failed. {{value0}}",
+          "ceb579abaf": "Check for app updates and install a newer Orca version.",
+          "d69a09b672": "Updates are checked automatically on launch.",
+          "downloadUpdate": "Download update",
+          "downloadingVersion": "Downloading version {{version}} ({{percent}}%)…",
+          "externallyManagedVersionAvailable": "Version {{version}} is available. Update Orca through your system package manager — Orca cannot install this release itself.",
+          "f40d88390d": "You’re on the latest version.",
+          "restartToUpdate": "Restart to update",
+          "versionAvailable": "Version {{version}} is available.",
+          "versionInstalling": "Version {{version}} is being installed.",
+          "versionReadyToInstall": "Version {{version}} is ready to install."
+        },
+        "PrivacyPane": {
+          "36e0e2e63b": "environment variable. Unset it and restart to re-enable.",
+          "77410e0566": "Privacy policy",
+          "79a0f3c16c": "Telemetry is disabled by the",
+          "8bfdd23a88": "Help us figure out what to build next. Orca sends anonymous counts of which features you use and where things break.",
+          "e3970bbbf5": "Telemetry is disabled because a CI environment variable is set. Unset it and restart.",
+          "fe904ac984": "Share anonymous usage data"
+        },
+        "SettingsSidebar": {
+          "6503182299": "Onboarding checklist",
+          "82db1b7de4": "Onboarding checklist, {{value0}} of {{value1}} done. Show setup guide.",
+          "progressComplete": "{{value0}}/{{value1}} complete"
+        },
+        "appearance": {
+          "search": {
+            "1b404ee6ad": "Show Orca Mobile button",
+            "5e5b8878bf": "phone",
+            "682293cadf": "Show the Orca Mobile button at the top of the left sidebar.",
+            "74618577c7": "mobile",
+            "839fb1e3ed": "toolbox"
+          }
+        },
+        "general": {
+          "search": {
+            "0504f69ba0": "Check for updates",
+            "79ff46776e": "Check for app updates and install a newer Orca version.",
+            "c9d8c1ce66": "release notes",
+            "e49e739a59": "download",
+            "f89a94773c": "update"
+          }
+        },
+        "privacy": {
+          "search": {
+            "3922051573": "data",
+            "058550f6bc": "do_not_track",
+            "27a27b2f63": "opt out",
+            "2b5a5c312f": "posthog",
+            "4104f6f0f3": "analytics",
+            "4d4bb76bf4": "opt in",
+            "5854a5c752": "ci",
+            "664f1a8984": "continuous integration",
+            "6776226be7": "Share anonymous usage data",
+            "69637f4dc4": "orca_telemetry_disabled",
+            "77d3180def": "telemetry",
+            "79c319948b": "usage",
+            "83a6cd79b3": "do not track",
+            "8b08f32366": "App diagnostics and support sharing controls.",
+            "94e04427f6": "env",
+            "a966af0840": "Privacy & telemetry",
+            "aa3b794c17": "Anonymous product usage data, diagnostics, and telemetry controls.",
+            "b021b9cb81": "anonymous",
+            "b707cc3981": "Help improve Orca by sending anonymous feature-usage events.",
+            "d8191ae5ca": "environment variable",
+            "e058a3c98d": "Telemetry environment variables",
+            "e8bc614a18": "disable",
+            "ead1deded2": "share",
+            "f7a2d9f137": "Environment variables that disable telemetry transmission."
+          }
         }
       },
       "sidebar": {
@@ -1117,6 +1200,9 @@
         "worktreeCardModel": {
           "sparsePreviewMore_one": "{{preview}}, +{{count}} more",
           "sparsePreviewMore_other": "{{preview}}, +{{count}} more"
+        },
+        "SidebarNav": {
+          "c86d83b5c3": "New"
         }
       },
       "skills": {
@@ -1343,6 +1429,9 @@
             }
           }
         }
+      },
+      "UpdateCard": {
+        "b3b02a9d84": "Try again"
       }
     },
     "hooks": {
@@ -1355,6 +1444,33 @@
         "nativeDropTempCopyFailed": "Orca couldn't copy {{count}} dropped files.",
         "nativeDropTempCopyFailed_one": "Orca couldn't copy {{count}} dropped file.",
         "nativeDropTempCopyFailed_other": "Orca couldn't copy {{count}} dropped files."
+      },
+      "useIpcEvents": {
+        "11992d0337": "If this was your phone or another Orca client, re-pair it from Settings → Mobile.",
+        "6573cfe955": "Open Mobile Settings",
+        "ef223fbb6b": "A device tried to connect but is not paired"
+      },
+      "useSettingsNavigationMetadata": {
+        "0505d0df29": "get started with Orca",
+        "17005c73d4": "Open the onboarding checklist for setup and milestone steps.",
+        "1cd25673df": "Mobile",
+        "1e761cff2b": "Mobile Emulator",
+        "3618579df6": "Privacy & Telemetry",
+        "3d65d3f1b9": "Configure mobile emulator support for Orca and coding agents.",
+        "40d80bad8a": "Beta",
+        "5f32ac08f3": "Finish the onboarding checklist for core Orca workflows.",
+        "724c440e72": "getting started",
+        "8400cfe1c1": "Anonymous usage data and telemetry controls.",
+        "95a1886d94": "Control terminals and agents from your phone.",
+        "artifactsDescription": "Share HTML and Markdown files with your team and manage their public links.",
+        "artifactsTitle": "Artifacts",
+        "de0c2907a1": "Remote Orca Servers",
+        "ded9e9032f": "Onboarding checklist",
+        "ea0b1bc7b8": "setup guide",
+        "pluginsDescription": "Install and manage Orca plugins (Alpha).",
+        "pluginsTitle": "Plugins",
+        "shareSkillsDescription": "Share your skills with an unlisted link. Anyone who has it can install them.",
+        "shareSkillsTitle": "Share Skills"
       }
     },
     "lib": {
@@ -1968,7 +2084,8 @@
       "memoryFiles_one": "{{count}} file",
       "memoryFiles_other": "{{count}} files",
       "youAndOthers_one": "You and {{count}} other",
-      "youAndOthers_other": "You and {{count}} others"
+      "youAndOthers_other": "You and {{count}} others",
+      "shareAction": "Share"
     },
     "share": {
       "ownersComputer": "{{name}}’s computer",
@@ -3641,7 +3758,9 @@
     "services": "Services",
     "toggleFullScreen": "Toggle Full Screen",
     "unhide": "Show All",
-    "zoom": "Zoom"
+    "zoom": "Zoom",
+    "showMobileButton": "Show Orca Mobile Button",
+    "showTitlebarAppName": "Show Titlebar App Name"
   },
   "perfNotices": {
     "hiddenTabs": {
@@ -3835,7 +3954,20 @@
         "moved_other": "Moved {{count}} old lines to memory/archive.md",
         "readChats_one": "read {{count}} chat",
         "readChats_other": "read {{count}} chats"
-      }
+      },
+      "comingSoon": "Coming soon",
+      "composioEventsAnotherComputer": "another computer",
+      "composioEventsElsewhere": "Composio events for this key go to {{holder}}. Use a separate key on {{host}}.",
+      "composioKey": "Composio key",
+      "composioKeyDescription": "One key for every bot on this computer, for the apps you connect at Composio. Your app sign-ins are held by Composio.",
+      "composioKeyOnHost": "One key for every bot on {{host}}, for the apps you connect at Composio. Your app sign-ins are held by Composio.",
+      "connectorsDescription": "Where people can reach your bots.",
+      "connectorsOnHost": "Where people can reach the bots on {{host}}.",
+      "googleNotConnected": "Not connected yet",
+      "noGitHubBots": "No bots on GitHub yet",
+      "noLinearBots": "No bots on Linear yet",
+      "noSlackWorkspaces": "No Slack workspaces yet",
+      "slackConnected": "Connected"
     },
     "browser": {
       "passwords": {
@@ -4047,6 +4179,18 @@
         "problems_one": "1 item needs you before you delete the app.",
         "problems_other": "{{count}} items need you before you delete the app."
       }
+    },
+    "sharedLinks": {
+      "keywordBots": "bots",
+      "keywordShare": "share",
+      "keywordSkills": "skills"
+    },
+    "updateDelay": {
+      "heldReleaseReady": "A newer release is ready. Check for updates to get it.",
+      "keywordCooldown": "cooldown",
+      "keywordDelay": "delay",
+      "keywordSecurity": "security",
+      "upToDateWithHeld": "You’re up to date. A newer release is on hold until {{date}}."
     }
   },
   "sidebar": {
@@ -4405,6 +4549,48 @@
     "filter": {
       "ariaActiveCount_one": "Filter: {{count}} active.",
       "ariaActiveCount_other": "Filter: {{count}} active."
+    }
+  },
+  "imShell": {
+    "external": {
+      "edgeUrlPlaceholder": "Cloudflare Worker URL (https://...workers.dev)"
+    },
+    "inspector": {
+      "tabFiles": "Files",
+      "tabMembersItems": "Members",
+      "tabThreads": "Threads"
+    },
+    "profile": {
+      "perkSocialSoon": "Add friends, 1-on-1 chats & multi-user AI groups",
+      "qrHint": "Share this QR card or Coseat ID so friends can add you directly."
+    },
+    "rail": {
+      "me": "Me",
+      "mobile": "Mobile",
+      "restartApp": "Restart App",
+      "restartFailed": "Could not restart application.",
+      "restartingApp": "Restarting application…"
+    },
+    "remoteWorkspace": {
+      "fileCount_one": "{{count}} file",
+      "fileCount_other": "{{count}} files"
+    },
+    "sidebar": {
+      "quickCreate": "Quick actions",
+      "workspaceCounts": "{{groups}} groups · {{bots}} assistants",
+      "workspaceTitle": "My Space"
+    },
+    "social": {
+      "dmComposerPlaceholder": "Write a message or drag a file (≤5MB)…",
+      "groupComposerPlaceholder": "Type a message, drag a file (≤5MB), or @ an assistant…",
+      "groupDetails": "Collaborative Group",
+      "imageTooLarge": "Image exceeds 2MB limit.",
+      "imageUnsupported": "Only PNG, JPEG, and WebP images are supported.",
+      "uploadImage": "Attach image"
+    },
+    "stage": {
+      "collapseSplit": "Collapse split workbench",
+      "openSplit": "Split with Projects"
     }
   }
 }

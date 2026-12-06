@@ -17,6 +17,7 @@ import {
 import { NativeChatComposerBranchPicker } from './NativeChatComposerBranchPicker'
 import { NativeChatSlackMirrorItem } from '../../slack-mirror/NativeChatSlackMirrorItem'
 import { NativeChatAntigravityAuthChip } from '../../antigravity-auth/NativeChatAntigravityAuthChip'
+import { useImChatPresentation } from '@/im-shell/messages/im-chat-presentation-context'
 
 // Trim to cap height so flex centering aligns glyphs with icons; clip x only to keep descenders.
 const FOOTER_TEXT =
@@ -32,8 +33,9 @@ export function NativeChatComposerWorkspace({
   pendingCreationId?: string
   structuredTransport?: NativeChatComposerWorkspaceTarget
   isWorking?: boolean
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
+  const { groupWorkspace, hideWorkspaceFooter } = useImChatPresentation()
   const { worktreeId, runtimeEnvironmentId } = structuredTransport ?? {}
   const creationId = pendingCreationId ?? structuredTransport?.pendingCreationId
   const hasTransport = structuredTransport !== undefined
@@ -133,9 +135,13 @@ export function NativeChatComposerWorkspace({
       </Tooltip>
     ) : null
 
+  if (hideWorkspaceFooter) {
+    return null
+  }
+
   return (
     <div className="@container mt-1 flex h-5.5 shrink-0 min-w-0 items-center gap-1.5 px-3 text-2xs text-chat-foreground-faint">
-      {hostId && (
+      {hostId && (!groupWorkspace || hostId !== 'local') && (
         <span
           className={
             identity
@@ -153,7 +159,25 @@ export function NativeChatComposerWorkspace({
           )}
         </span>
       )}
-      {checkout && (
+      {groupWorkspace ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="h-5.5 min-w-0 max-w-64 shrink justify-start"
+              onClick={groupWorkspace.onClick}
+            >
+              <Folder className="size-3" aria-hidden />
+              <span className={FOOTER_TEXT}>{groupWorkspace.label}</span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top" sideOffset={4}>
+            {groupWorkspace.tooltip}
+          </TooltipContent>
+        </Tooltip>
+      ) : checkout ? (
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -187,7 +211,7 @@ export function NativeChatComposerWorkspace({
             {path}
           </TooltipContent>
         </Tooltip>
-      )}
+      ) : null}
       <NativeChatSlackMirrorItem />
       {identity && (
         <div className="flex min-w-[min(100%,calc(var(--spacing)*18))] flex-1 items-center">

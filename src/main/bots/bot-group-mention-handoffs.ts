@@ -8,10 +8,19 @@ import {
 } from '../../shared/bots/bot-group'
 import { botGroupReplyMentions } from '../../shared/bots/bot-group-mentions'
 import { startsBotGroupRequest } from '../../shared/bots/bot-group-schema'
+import {
+  BOT_GROUP_MAX_HANDOFF_DEPTH,
+  isExternalMemberKey
+} from '../../shared/external-agents/external-agent-types'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { deliverTurn } from './bot-group-delivery'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import type { BotGroupRuntime } from './bot-group-runtime'
+import { createExternalPostSlot } from '../external-agent-gateway/external-group-hooks'
+import {
+  findInFlightRootMembers,
+  findPendingMentionStageTargets
+} from '../external-agent-gateway/group-mention-coordination'
 
 type MarkdownParser = { parse(value: string): Nodes }
 let markdownLoader: Promise<MarkdownParser> | null = null
@@ -79,7 +88,9 @@ export async function handOffGroupMentions(
 ): Promise<void> {
   const rootRequestId = message.rootRequestId ?? message.id
   const rootSequence = message.rootSequence ?? message.sequence
+  const currentDepth = message.handoffDepth ?? 0
   const { groupId, threadId } = message
+  const extPost = createExternalPostSlot()
   const woken = await runKeyedSerializedOperation(groups.queues, groupId, async () => {
     // A turn's hand-offs are reserved once; a replayed end finds them marked and wakes no one.
     const speaking = groups.store
@@ -87,6 +98,11 @@ export async function handOffGroupMentions(
       ?.turns.find((candidate) => candidate.operationId === turn.operationId)
     const root = groups.store.message(rootRequestId)
     if (!speaking || speaking.handedOff || !root || !startsBotGroupRequest(root)) {
+      return []
+    }
+    if (currentDepth >= BOT_GROUP_MAX_HANDOFF_DEPTH) {
+      markHandedOff(groups, message.id, turn.operationId, [], BOT_GROUP_MAX_HANDOFF_DEPTH)
+      groups.changed(groupId)
       return []
     }
     const room = groups.store.room(groupId, threadId)
@@ -106,10 +122,22 @@ export async function handOffGroupMentions(
       mailed.add(requester.id)
     }
     const bots = groups.runtime.bots.list()
+    const inFlight = findInFlightRootMembers(
+      groups.store,
+      room,
+      threadId,
+      rootRequestId,
+      rootSequence
+    )
+    const pendingStageTargets = findPendingMentionStageTargets(root)
     const named = active(turn.botId, turn.sessionId)
       ? botGroupReplyMentions(await blankMarkdownCode(reply.full), room, bots, turn.botId).filter(
           ({ id }) =>
-            active(id) && !mailed.has(id) && bots.some((bot) => bot.id === id && !bot.paused)
+            !inFlight.has(id) &&
+            !pendingStageTargets.has(id) &&
+            (isExternalMemberKey(id)
+              ? !mailed.has(id)
+              : active(id) && !mailed.has(id) && bots.some((bot) => bot.id === id && !bot.paused))
         )
       : []
     const targets = named.map(({ id }) => id)
@@ -118,7 +146,16 @@ export async function handOffGroupMentions(
       markHandedOff(groups, message.id, turn.operationId, [])
       return []
     }
-    const { turns, contexts } = await reserveGroupTurns(groups, room, threadId, bots, targets)
+    const localTargets = targets.filter((id) => !isExternalMemberKey(id))
+    const externalTargets = targets.filter((id) => isExternalMemberKey(id))
+    const { turns, contexts, history, completed } = await reserveGroupTurns(
+      groups,
+      room,
+      threadId,
+      bots,
+      localTargets
+    )
+    const extFields = extPost.prepareFields(room, externalTargets, history, completed)
     // Each woken member sees the part of the reply that named it, however long the reply or late
     // its history was taken.
     for (const woken of turns) {
@@ -128,7 +165,13 @@ export async function handOffGroupMentions(
         contexts.set(woken.operationId, withNamingReply(context, turn, reply, start))
       }
     }
-    const place = { groupId, ...(threadId ? { threadId } : {}), rootRequestId, rootSequence }
+    const place = {
+      groupId,
+      ...(threadId ? { threadId } : {}),
+      rootRequestId,
+      rootSequence,
+      handoffDepth: currentDepth + 1
+    }
     const speaker = { kind: 'bot' as const, id: turn.botId, name: turn.botName }
     const stored: BotGroupMessage[] = []
     // The marker and each woken line with its owed delivery commit together.
@@ -152,6 +195,21 @@ export async function handOffGroupMentions(
           )
         )
       }
+      if (extFields.externalAsks?.length) {
+        stored.push(
+          groups.store.append({
+            ...place,
+            id: `handoff:${turn.operationId}:external`,
+            author: speaker,
+            text: reply.saved,
+            createdAt: Date.now(),
+            requester: { id: turn.botId, name: turn.botName },
+            mentioned: true,
+            turns: [],
+            externalAsks: extFields.externalAsks
+          })
+        )
+      }
     })
     groups.changed(groupId)
     return stored
@@ -160,6 +218,7 @@ export async function handOffGroupMentions(
     for (const wokenTurn of line.turns) {
       void deliverTurn(groups, line, wokenTurn)
     }
+    extPost.dispatch(groups.runtime, line)
   }
 }
 
@@ -187,12 +246,14 @@ function markHandedOff(
   groups: BotGroupRuntime,
   messageId: string,
   operationId: string,
-  handedOff: string[]
+  handedOff: string[],
+  pausedAfter?: number
 ): void {
   const source = groups.store.message(messageId)
   if (source) {
     groups.store.update({
       ...source,
+      ...(pausedAfter !== undefined ? { pausedAfter } : {}),
       turns: source.turns.map((turn) =>
         turn.operationId === operationId ? { ...turn, handedOff } : turn
       )

@@ -51,6 +51,10 @@ import { noteGroupTurnMailed } from './bot-group-mention-handoffs'
 import { botGroupRoomChat } from './bot-group-automation-run'
 import { nameBotGroupMemberChats } from './bot-group-member-chat-names'
 import type { BotChatLookup } from '../runtime/integrations/automations/runtime-automation-target'
+import { getExternalGroupGatewayHooks } from '../external-agent-gateway/external-group-hooks'
+import { listPendingExternalAskMessages } from '../external-agent-gateway/external-group-store-queries'
+import { runtimeExternalAgentGateway } from '../external-agent-gateway/external-agent-gateway-service'
+import { recoverPendingMentionStages } from '../external-agent-gateway/group-mention-stages'
 
 const runtimes = new WeakMap<OrcaRuntimeService, BotGroupRuntime>()
 
@@ -83,11 +87,15 @@ export function botGroupRoomOfSession(runtime: OrcaRuntimeService, sessionId: st
     : null
 }
 
-/** A member's turn ended, so its reply is in the room: the group's home reads unread until seen.
- *  Where the host owns unread it skips a room on screen; elsewhere the open room clears it. */
-export function markBotGroupRoomUnread(runtime: OrcaRuntimeService, sessionId: string): void {
-  const group = botGroupRoomOfSession(runtime, sessionId)?.group
-  if (!group) {
+/** Marks a group's home workspace unread after any local or external reply lands. */
+export function markBotGroupRoomUnreadByGroupId(
+  runtime: OrcaRuntimeService,
+  groupId: string
+): void {
+  let group: BotGroup
+  try {
+    group = runtimeBotGroups(runtime).store.get(groupId)
+  } catch {
     return
   }
   const facts = runtime.sidebarFacts
@@ -98,6 +106,16 @@ export function markBotGroupRoomUnread(runtime: OrcaRuntimeService, sessionId: s
   void runtime
     .updateFolderWorkspace(group.folderWorkspaceId, { isUnread: true, lastActivityAt: Date.now() })
     .catch((error: unknown) => console.warn('[bot-groups] could not mark a room unread', error))
+}
+
+/** A member's turn ended, so its reply is in the room: the group's home reads unread until seen.
+ *  Where the host owns unread it skips a room on screen; elsewhere the open room clears it. */
+export function markBotGroupRoomUnread(runtime: OrcaRuntimeService, sessionId: string): void {
+  const group = botGroupRoomOfSession(runtime, sessionId)?.group
+  if (!group) {
+    return
+  }
+  markBotGroupRoomUnreadByGroupId(runtime, group.id)
 }
 
 /** After the open returns: give groups saved before homes their own, then resume the group turns a
@@ -157,13 +175,19 @@ export function startBotGroupsSoon(runtime: OrcaRuntimeService, isCurrent: () =>
     try {
       if (isCurrent()) {
         const groups = runtimeBotGroups(runtime)
+        void runtimeExternalAgentGateway(runtime).ensureStarted().catch(warn)
         settleStoredRoomMail(groups)
+        getExternalGroupGatewayHooks(runtime)?.onPendingExternalAsksRestored(
+          listPendingExternalAskMessages(groups.store)
+        )
         void import('./bot-group-latest')
           .then(({ resumeBotGroupReplies }) => resumeBotGroupReplies(groups, isCurrent))
           .catch(warn)
         void migrateBotGroupHomes(groups)
           .catch(warn)
           .then(() => groups.resumePending())
+          .catch(warn)
+          .then(() => recoverPendingMentionStages(groups))
           .catch(warn)
           // Chats made before member chats were named after their room.
           .then(() => nameBotGroupMemberChats(groups, undefined, { kept: true }))

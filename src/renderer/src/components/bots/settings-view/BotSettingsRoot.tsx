@@ -6,22 +6,17 @@ import {
   Bot as BotIcon,
   Brain,
   Eye,
-  Laptop,
   Moon,
-  Plug,
-  Server,
   Share2,
   Shield,
   Smile,
   Trash2,
-  Users,
   Wrench
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAccessRequests } from '@/lib/bot-access-requests'
 import { useAppStore } from '@/store'
 import { nativeChatPermissionModeLabel } from '@/components/native-chat/session/options/controls/native-chat-permission-mode-labels'
 import {
@@ -29,7 +24,7 @@ import {
   chatAsksNoApprovals,
   savedChatPermissionMode
 } from '../../../../../shared/agent-launch/permissions/agent-chat-permission-support'
-import { botMembersFrom, tidyUpSupported, type Bot } from '../../../../../shared/bot-types'
+import { tidyUpSupported, type Bot } from '../../../../../shared/bot-types'
 import { botLookAround, lookAroundSupported } from '../../../../../shared/bots/bot-look-around'
 import { botTidyUp } from '../../../../../shared/bots/bot-tidy-up'
 import type { BotUpdateParams } from '../../../../../shared/rpc-contract/bots-params'
@@ -41,22 +36,13 @@ import { botSkillSourceNames, useBotOwnSkills } from '../../settings/bots/use-bo
 import { useBotPictureSetting } from '../../settings/bots/use-bot-picture-setting'
 import { BotNameInlineEdit } from '../BotNameInlineEdit'
 import { BotPictureButton } from '../BotPictureButton'
-import { ACCOUNT_CONNECTORS, useBotConnectorState } from '../bot-connectors'
 import { botAgentLabel } from '../bot-presentation'
-import {
-  countValue,
-  lookAroundValue,
-  memoryValue,
-  tidyUpValue,
-  whoCanAskValue
-} from '../bot-settings-row-states'
+import { countValue, lookAroundValue, memoryValue, tidyUpValue } from '../bot-settings-row-states'
 import { useBotTools } from '../bot-tool-checks'
 import { useDeleteBot } from '../use-delete-bot'
 import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { BotShareFlow } from '../sharing/BotShareFlow'
 import { BotSharedFromLine } from './BotSharedFromLine'
-import { BotSharingGroup } from './BotSharingPage'
-import { useBotComputerName } from './BotComputerPage'
 import type { BotSettingsPage } from './bot-settings-place'
 import { SettingsControlsOffContext, SettingsInsetGroup, SettingsInsetRow } from './BotSettingsRows'
 import { BotItemsSettingsGroup } from './BotItemsSettingsGroup'
@@ -67,21 +53,6 @@ type Update = (updates: BotUpdateParams['updates']) => Promise<Bot | null>
 function BotSettingsSwitch(props: React.ComponentProps<typeof Switch>): React.JSX.Element {
   // Extend the pointer target into the row padding around the compact track.
   return <Switch {...props} size="compact" className="after:absolute after:-inset-2" />
-}
-
-function useAccessValues(bot: Bot): { connectors: string; whoCanAsk: string } {
-  const state = useBotConnectorState(bot)
-  const requests = useAccessRequests().filter(
-    (request) => request.botId === bot.id && request.hostId === bot.hostId
-  ).length
-  const people = ACCOUNT_CONNECTORS.filter((connector) => connector.id !== 'google').reduce(
-    (sum, connector) => sum + botMembersFrom(bot.members, connector.id).length,
-    0
-  )
-  return {
-    connectors: countValue(state.catalog.filter(state.added).length),
-    whoCanAsk: whoCanAskValue(people, requests)
-  }
 }
 
 function permissionLine(bot: Bot, t: ReturnType<typeof useTranslate>): string {
@@ -184,7 +155,6 @@ function AccessGroup({
   open: (page: BotSettingsPage) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const values = useAccessValues(bot)
   const { view } = useBotTools(bot, 'finished')
   const repos = useAppStore((state) => state.repos)
   const own = useBotOwnSkills(bot)
@@ -198,20 +168,7 @@ function AccessGroup({
   )
   return (
     <SettingsInsetGroup title={t('bots.settingsView.access', 'Access')}>
-      <SettingsInsetRow
-        icon={<Plug />}
-        title={t('settings.bots.connectors', 'Connectors')}
-        value={values.connectors}
-        page="connectors"
-        onOpen={() => open('connectors')}
-      />
-      <SettingsInsetRow
-        icon={<Users />}
-        title={t('bots.settingsView.whoCanAsk', 'Who can ask')}
-        value={values.whoCanAsk}
-        page="who-can-ask"
-        onOpen={() => open('who-can-ask')}
-      />
+      {/* Downstream Coseat build omits Orca Cloud connectors and external-people rows. */}
       <SettingsInsetRow
         icon={<Wrench />}
         title={t('settings.bots.tools.title', 'Tools')}
@@ -297,7 +254,6 @@ export function BotSettingsRoot({
   onDeleted: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const computer = useBotComputerName(bot)
   const deleteBot = useDeleteBot(bot)
   const controlsOff = useContext(SettingsControlsOffContext)
   const shareLabel = t('bots.settingsView.shareAction', 'Share')
@@ -365,13 +321,6 @@ export function BotSettingsRoot({
           onOpen={() => open('permissions')}
         />
         <SettingsInsetRow
-          icon={bot.hostId === 'local' ? <Laptop /> : <Server />}
-          title={t('bots.settingsView.computer', 'Computer')}
-          value={computer}
-          page="computer"
-          onOpen={() => open('computer')}
-        />
-        <SettingsInsetRow
           icon={<Activity />}
           title={t('settings.bots.active', 'Active')}
           end={
@@ -388,7 +337,6 @@ export function BotSettingsRoot({
       <BotItemsSettingsGroup bot={bot} update={update} />
       {home ? <SoulAndMemoryGroup home={home} open={open} /> : null}
       <AccessGroup bot={bot} open={open} />
-      <BotSharingGroup bot={bot} open={open} />
       <NotificationsGroup bot={bot} update={update} />
       <div>
         <Button

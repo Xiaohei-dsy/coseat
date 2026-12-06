@@ -14,6 +14,7 @@ import {
   renderAccountsSettingsSection,
   renderAgentsSettingsSection,
   renderDesktopCapabilitySettingsSections,
+  renderImCapabilitySettingsSections,
   renderLinearSettingsSection,
   renderMcpServersSettingsSection,
   renderOrchestrationSettingsSection
@@ -24,9 +25,7 @@ import {
   renderAutomationsSettingsSection,
   renderGeneralSettingsSection,
   renderIntegrationsSettingsSection,
-  renderMobileSettingsSection,
   renderOrcaAccountSettingsSection,
-  renderSetupGuideSettingsSection,
   renderShareSkillsSettingsSection,
   renderSharedLinksSettingsSection,
   renderWorkspaceCleanupSettingsSection
@@ -38,7 +37,6 @@ import {
 import {
   renderBrowserSettingsSection,
   renderFloatingWorkspaceSettingsSection,
-  renderMobileEmulatorSettingsSection,
   renderQuickCommandsSettingsSection,
   renderTerminalSettingsSection
 } from './settings-interface-primary-section-renderers'
@@ -151,6 +149,8 @@ export function renderSettingsPage(
           hostPicker={
             !model.isWebClient &&
             !isBotsSettingsSection(model.activeSectionId) &&
+            model.activeSectionId !== 'external-gateway' &&
+            model.activeSectionId !== 'smart-router' &&
             shouldShowSettingsHostScopePicker(
               model.settingsHostScope,
               model.runtimeEnvironments
@@ -177,7 +177,9 @@ export function renderSettingsPage(
             className={cn(
               'mx-auto flex w-full flex-col gap-6 px-8 pt-6',
               view.isFocusedShortcutsPane ? 'h-full pb-6' : 'pb-24',
-              view.isFocusedSetupGuidePane || view.isWidePluginsPane ? 'max-w-6xl' : 'max-w-[784px]'
+              view.isFocusedSetupGuidePane || view.isWidePluginsPane || view.isWideSkillsPane
+                ? 'max-w-6xl'
+                : 'max-w-[784px]'
             )}
           >
             {navigation.visibleNavSections.length === 0 ? (
@@ -200,13 +202,12 @@ export function renderSettingsPage(
                     {renderOrchestrationSettingsSection(context, t)}
                     {renderLinearSettingsSection(context, t)}
                     {renderDesktopCapabilitySettingsSections(context, t)}
+                    {renderImCapabilitySettingsSections(context, t)}
                     {renderOrcaAccountSettingsSection(context, t)}
-                    {renderSetupGuideSettingsSection(context, t)}
                     {renderGeneralSettingsSection(context, t)}
                     {renderWorkspaceCleanupSettingsSection(context, t)}
                     {renderIntegrationsSettingsSection(context, t)}
                     {renderBotsSettingsSections(context)}
-                    {renderMobileSettingsSection(context, t)}
                     {renderAutomationsSettingsSection(context, t)}
                     {renderArtifactsSettingsSection(context, t)}
                     {renderShareSkillsSettingsSection(context, t)}
@@ -217,7 +218,6 @@ export function renderSettingsPage(
                     {renderTerminalSettingsSection(context, t)}
                     {renderQuickCommandsSettingsSection(context, t)}
                     {renderBrowserSettingsSection(context, t)}
-                    {renderMobileEmulatorSettingsSection(context, t)}
                     {renderFloatingWorkspaceSettingsSection(context, t)}
                     {renderAppearanceSettingsSection(context, t)}
                     {renderChatSettingsSection(context)}

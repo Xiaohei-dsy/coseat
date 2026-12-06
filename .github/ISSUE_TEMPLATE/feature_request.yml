@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an improvement for Orca
+description: Suggest an improvement for Coseat
 title: '[Feature]: '
 type: Feature
 labels:
@@ -8,16 +8,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        Use this form for new features or workflow improvements.
-
-        Please write your issue in English.
+        Use this form for new features or workflow improvements (中文 / English are both welcome).
 
   - type: textarea
     id: problem
     attributes:
       label: Problem or use case
-      description: What are you trying to do, and what is missing today? Include a short summary here too.
-      placeholder: It is hard to switch between the same few repositories throughout the day.
+      description: What are you trying to do, and what is missing today?
     validations:
       required: true
 
@@ -25,8 +22,7 @@ body:
     id: proposal
     attributes:
       label: Proposed solution
-      description: Describe the change you want to see
-      placeholder: Add a pinned repositories section to the home screen.
+      description: Describe the change you want to see.
     validations:
       required: true
 
@@ -34,6 +30,5 @@ body:
     id: alternatives
     attributes:
       label: Alternatives or additional context
-      description: Workarounds, related tools, mockups, or anything else that helps
     validations:
       required: false

@@ -1,16 +1,5 @@
 import { SHARE_BY_BOT, SHARE_SCOPED } from '../../../../shared/bots/bot-share-rpc-methods'
-import {
-  BotActivityRead,
-  BotAvatarRead,
-  BotAvatarUpload,
-  BotChatReset,
-  BotDelete,
-  BotRoster,
-  BotSessionStart,
-  BotSkillProjectsScan,
-  BotUpdate,
-  type BotChatResetParams
-} from '../../../../shared/rpc-contract/bots-params'
+import * as botParams from '../../../../shared/rpc-contract/bots-params'
 import {
   BotSlackIconUpload,
   BotSlackIconWanted
@@ -23,6 +12,7 @@ import { showBotSessionTab } from '../../../bots/bot-session-tab-show'
 import { readPairedBotRosters, withPairedBotRosters } from '../../../bots/paired-bot-rosters'
 import { connectedClientRosters } from '../../orchestration/federation/client-asks/client-ask-listeners'
 import { botOfSession } from '../../../bots/bot-session-tabs'
+import { getExternalGroupGatewayHooks } from '../../../external-agent-gateway/external-group-hooks'
 import { openEmptyBotChat, runtimeBotChatTreeHost } from '../../../bots/bot-chat-tree-host'
 import { forgetDeletedBotTools } from './bots-tools'
 import { composioBotsOf } from './bots-composio'
@@ -52,7 +42,7 @@ import { startBotShareSession } from '../../../bots/team-share/bot-share-session
 import { botShareScopedView } from '../../../bots/team-share/bot-share-scoped-view'
 
 /** New Home Chat: from Orca, a script, or the bot's own Home Chat, whatever started its turn. */
-async function newHomeChat(params: BotChatResetParams, context: RpcContext) {
+async function newHomeChat(params: botParams.BotChatResetParams, context: RpcContext) {
   const { runtime } = context
   runtime.bots.assertEnabled()
   const { bot, caller, callerBot } = namedOrCallerBot(params, context)
@@ -127,7 +117,7 @@ export const BOT_METHODS = [
     name: 'bots.roster',
     permission: 'workspace',
     share: SHARE_SCOPED,
-    params: BotRoster,
+    params: botParams.BotRoster,
     handler: async (params, context) => {
       const { runtime } = context
       const share = botShareScopedView(context)
@@ -164,9 +154,11 @@ export const BOT_METHODS = [
           return entry.id === caller?.id ? { ...entry, self: true as const } : entry
         })
       )
-      const listed = paired ? withPairedBotRosters(own, await paired) : { bots: own }
-      // Computers paired to this one, connected now, and the bots each lets this Orca's agents ask:
-      // only for this host's own callers, so a paired computer reading it never lists itself.
+      const combined = [
+        ...own,
+        ...(getExternalGroupGatewayHooks(runtime)?.listExternalRosterEntries() ?? [])
+      ]
+      const listed = paired ? withPairedBotRosters(combined, await paired) : { bots: combined }
       const clients = paired ? connectedClientRosters(runtime) : []
       return clients.length > 0 ? { ...listed, clients } : listed
     }
@@ -180,13 +172,13 @@ export const BOT_METHODS = [
     name: 'bots.update',
     permission: 'workspace',
     share: SHARE_BY_BOT,
-    params: BotUpdate,
+    params: botParams.BotUpdate,
     handler: updateBot
   }),
   defineMethod({
     name: 'bots.skillProjects.scan',
     ...notShared('workspace'),
-    params: BotSkillProjectsScan,
+    params: botParams.BotSkillProjectsScan,
     handler: async (params, { runtime }) => {
       const bot = params.botId
         ? runtime.bots.list().find((entry) => entry.id === params.botId)
@@ -201,7 +193,7 @@ export const BOT_METHODS = [
   defineMethod({
     name: 'bots.avatar.upload',
     ...notShared('workspace'),
-    params: BotAvatarUpload,
+    params: botParams.BotAvatarUpload,
     handler: async (params, { runtime }) => ({
       bot: await runtime.bots.setAvatarImage(
         params.botId,
@@ -215,7 +207,7 @@ export const BOT_METHODS = [
     name: 'bots.avatar.read',
     permission: 'workspace',
     share: SHARE_BY_BOT,
-    params: BotAvatarRead,
+    params: botParams.BotAvatarRead,
     handler: async (params, { runtime }) =>
       params.catalogRevision === undefined
         ? { png: (await runtime.bots.readAvatarImage(params.botId))?.toString('base64') ?? null }
@@ -243,7 +235,7 @@ export const BOT_METHODS = [
     name: 'bots.activity',
     permission: 'workspace',
     share: SHARE_BY_BOT,
-    params: BotActivityRead,
+    params: botParams.BotActivityRead,
     handler: async (params, context) => ({
       activity:
         (await botShareScopedView(context)?.['bots.activity']()) ??
@@ -253,7 +245,7 @@ export const BOT_METHODS = [
   defineMethod({
     name: 'bots.delete',
     ...notShared('workspace'),
-    params: BotDelete,
+    params: botParams.BotDelete,
     handler: async (params, { runtime }) => {
       const bot = runtime.bots.list().find((entry) => entry.id === params.botId)
       if (bot) {
@@ -279,7 +271,7 @@ export const BOT_METHODS = [
     name: 'bots.chat.reset',
     permission: 'workspace',
     share: SHARE_BY_BOT,
-    params: BotChatReset,
+    params: botParams.BotChatReset,
     handler: newHomeChat
   }),
   defineMethod({
@@ -287,7 +279,7 @@ export const BOT_METHODS = [
     name: 'bots.session.start',
     permission: 'workspace',
     share: SHARE_BY_BOT,
-    params: BotSessionStart,
+    params: botParams.BotSessionStart,
     handler: async (params, context) => {
       const { runtime } = context
       runtime.bots.assertEnabled()
@@ -316,10 +308,12 @@ export const BOT_METHODS = [
         console.error('[bots] failed to look for an empty chat to reuse:', error)
         return null
       })
-      // The owner's own chat, as Home Chat is: recorded so a /clear never leaves it unattributed.
-      const actsFor = { actsFor: [...OWNER_ACTS_FOR] }
       if (empty === null) {
-        return { sessionId: await startBotSession(runtime, onAgent, { actsFor }) }
+        return {
+          sessionId: await startBotSession(runtime, onAgent, {
+            actsFor: { actsFor: [...OWNER_ACTS_FOR] }
+          })
+        }
       }
       await showBotSessionTab(runtime, onAgent, empty).catch((error: unknown) =>
         console.error('[bots] reused chat tab was not opened:', error)

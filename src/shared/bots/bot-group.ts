@@ -2,6 +2,7 @@ import type { AgentJournalRenderItem } from '../agent-session/journal/agent-sess
 import { readAgentJournalTurnOutcome } from '../agent-session/lifecycle/records/agent-session-turn-record'
 import { structuredAgentSessionTurnReply } from '../agent-session/requests/structured-agent-session-turn-reply'
 import { remoteMemberKey } from './bot-group-mentions'
+import { externalAnswerLines } from '../external-agents/external-agent-types'
 import { remoteAnswerLines, remoteMemberAsked } from './bot-group-remote-context'
 import type { BotGroup, BotGroupMember, BotGroupMessage } from './bot-group-schema'
 
@@ -23,6 +24,7 @@ export {
   BotGroupUpdate,
   BotGroupReorder,
   BotGroupSend,
+  BotGroupMarkRead,
   BotGroupStop,
   BotGroupNewThread,
   BotGroupRenameThread,
@@ -30,6 +32,7 @@ export {
 } from './bot-group-command-schemas'
 
 export {
+  BotGroupMessageReplyToSchema,
   BotGroupReplyMode,
   botGroupOwnerMessageBlocks,
   botGroupTurnReplyText,
@@ -41,6 +44,7 @@ export type {
   BotGroupMember,
   BotGroupMessage,
   BotGroupMessageImage,
+  BotGroupMessageReplyTo,
   BotGroupRemoteAsk,
   BotGroupRemoteMember,
   BotGroupThread,
@@ -176,7 +180,8 @@ export function botGroupContext(
         ? [{ author: { kind: 'bot' as const, id: turn.botId, name: turn.botName }, text }]
         : []
     }),
-    ...remoteAnswerLines(message, remoteKey)
+    ...remoteAnswerLines(message, remoteKey),
+    ...externalAnswerLines(message.externalAsks, remoteKey)
   ])
   return fitBotGroupContext(lines)
 }

@@ -207,7 +207,8 @@ function DefaultAgentAction(): React.JSX.Element {
     settings?.defaultTuiAgent && settings.defaultTuiAgent !== 'blank'
       ? settings.defaultTuiAgent
       : null
-  const agentSurface: AgentSurface = settings?.agentDefaultSurface === 'chat' ? 'chat' : 'terminal'
+  const agentSurface: AgentSurface =
+    settings?.agentDefaultSurface === 'terminal' ? 'terminal' : 'chat'
   const detectedSet = useMemo(() => new Set(detectedAgentIds ?? []), [detectedAgentIds])
   const handleSelectAgent = useCallback(
     (agent: TuiAgent) => {

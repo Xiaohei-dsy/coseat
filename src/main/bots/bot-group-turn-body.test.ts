@@ -118,4 +118,39 @@ describe("a room turn on an event's or an item's words never reads as the owner'
     const own = line({ text: 'Ship the release today.' })
     expect(ownerLines(turnOn(handoff, own)).map(({ by }) => by)).toEqual(['owner', 'bot'])
   })
+
+  it('includes group_members when provided and omits it when absent, and includes replyTo quote', () => {
+    const quoted = line({
+      text: '@Forge please check this',
+      replyTo: {
+        messageId: 'post-0',
+        authorName: 'Codex',
+        excerpt: 'Ready to deploy v2'
+      }
+    })
+    const withRoster = botGroupTurnBody({
+      message: quoted,
+      original: quoted,
+      botName: 'Forge',
+      roomName: 'Release',
+      context: '',
+      groupMembersBlock: '- @Forge [local:claude]: Leader\n- @Codex [external:codex]: Worker'
+    })
+    const firstBlock = withRoster.blocks[0]
+    expect(firstBlock?.type === 'text' ? firstBlock.text : '').toContain('<group_members>')
+    expect(firstBlock?.type === 'text' ? firstBlock.text : '').toContain('@Codex [external:codex]')
+    expect(firstBlock?.type === 'text' ? firstBlock.text : '').toContain(
+      '[Replying to Codex: Ready to deploy v2]'
+    )
+
+    const withoutRoster = botGroupTurnBody({
+      message: quoted,
+      original: quoted,
+      botName: 'Forge',
+      roomName: 'Release',
+      context: ''
+    })
+    const secondBlock = withoutRoster.blocks[0]
+    expect(secondBlock?.type === 'text' ? secondBlock.text : '').not.toContain('<group_members>')
+  })
 })

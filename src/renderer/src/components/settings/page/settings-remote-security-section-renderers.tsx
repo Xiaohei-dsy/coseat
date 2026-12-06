@@ -97,10 +97,10 @@ export function renderPrivacySettingsSection(
   return (
     <SettingsSection
       id="privacy"
-      title={t('auto.components.settings.Settings.742ca66ea6', 'Privacy & telemetry')}
+      title={t('auto.components.settings.privacy.search.6d258d2ed6', 'Diagnostics')}
       description={t(
-        'auto.components.settings.Settings.c1b43dc4e2',
-        'Anonymous usage data and telemetry controls.'
+        'imShell.settings.privacy.diagnosticsDescription',
+        'Export local diagnostic bundles for troubleshooting.'
       )}
       searchEntries={navigation.getSectionSearchEntries('privacy')}
     >

@@ -13,6 +13,11 @@ const openOrcaRepoUrl = (): Promise<void> => window.api.shell.openUrl(ORCA_REPO_
 
 /** Main owns visibility thresholds and GitHub checks. Keep the card until explicit action; nonterminal exits persist a cooldown. */
 export function StarNagCard(): React.JSX.Element | null {
+  // Downstream Coseat build suppresses upstream stablyai/orca star-nag card.
+  return null
+}
+
+export function UnusedStarNagCard(): React.JSX.Element | null {
   const [visible, setVisible] = useState(false)
   const [busy, setBusy] = useState(false)
   const [mode, setMode] = useState<StarNagMode>('gh')

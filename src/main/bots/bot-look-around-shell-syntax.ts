@@ -127,8 +127,16 @@ export function unwrapCodexPowerShell(command: string): string | null {
     : null
 }
 
-/** How a bot's preamble names this session's own CLI on POSIX; Orca seals the variable. */
-export const BOT_CLI_PREFIX = `${ORCA_CLI_SHELL_LAUNCHER} `
+/** How a bot's preamble names this session's own CLI on POSIX; Coseat seals the variables. */
+export const BOT_CLI_PREFIX = '"${COSEAT_CLI_COMMAND:-${ORCA_CLI_COMMAND:-coseat}}" '
+
+/** Accepted sealed CLI prefixes (current Coseat form plus backward-compatible Orca alias). */
+export const BOT_CLI_PREFIXES: readonly string[] = [
+  BOT_CLI_PREFIX,
+  '"${COSEAT_CLI_COMMAND:-coseat}" ',
+  `${ORCA_CLI_SHELL_LAUNCHER} `,
+  '"${ORCA_CLI_COMMAND:-orca}" '
+]
 
 /** Shell syntax a look-around command may not use, named for the refusal, with the matched text or not. */
 const SHELL_SYNTAX: readonly (readonly [RegExp, string, boolean])[] = [

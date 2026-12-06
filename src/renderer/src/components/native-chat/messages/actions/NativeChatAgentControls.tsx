@@ -1,4 +1,5 @@
 import { ArrowUp } from 'lucide-react'
+import { useImChatPresentation } from '@/im-shell/messages/im-chat-presentation-context'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '../../../../lib/class-names'
 import { useTranslate } from '../../../../i18n/use-translate'
@@ -25,6 +26,7 @@ export function NativeChatAgentControls({
   className?: string
 }): React.JSX.Element {
   const t = useTranslate()
+  const { hideScrollToTop } = useImChatPresentation()
   const scrollToTopLabel = t(
     'components.native-chat.scrollMessageToTop',
     'Scroll this message to top'
@@ -53,21 +55,23 @@ export function NativeChatAgentControls({
         />
       ) : null}
       {action}
-      <Tooltip>
-        <TooltipTrigger asChild aria-describedby={undefined}>
-          <button
-            type="button"
-            onClick={onScrollToTop}
-            aria-label={scrollToTopLabel}
-            className="flex size-6 shrink-0 items-center justify-center rounded-md text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <ArrowUp className="size-3.5" />
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={4}>
-          {scrollToTopLabel}
-        </TooltipContent>
-      </Tooltip>
+      {!hideScrollToTop ? (
+        <Tooltip>
+          <TooltipTrigger asChild aria-describedby={undefined}>
+            <button
+              type="button"
+              onClick={onScrollToTop}
+              aria-label={scrollToTopLabel}
+              className="flex size-6 shrink-0 items-center justify-center rounded-md text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ArrowUp className="size-3.5" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="top" sideOffset={4}>
+            {scrollToTopLabel}
+          </TooltipContent>
+        </Tooltip>
+      ) : null}
       <NativeChatMessageTimestamp timestamp={timestamp} />
     </div>
   )

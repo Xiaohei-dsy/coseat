@@ -2482,7 +2482,7 @@
           "5dff448636": "OpenClaw",
           "8a9ba743cc": "Hermes",
           "4e63c7b956": "Rovo Dev",
-          "bee242fe3d": "Qwen Code",
+          "bee242fe3d": "Qoder CLI",
           "ca73055bd0": "Mistral Vibe",
           "28810273af": "Kimi",
           "739a930554": "Droid",
@@ -6169,7 +6169,7 @@
             "title": "Utilisation",
             "openDetails": "Ouvrir les détails d'utilisation",
             "notSignedIn": "non connecté",
-            "allAgents": "tous les agents",
+            "allAgents": "tous les agents locaux",
             "usageDetails": "Détails et historique d'utilisation",
             "loadingUsage": "Chargement de l'utilisation…",
             "usageUnavailable": "Utilisation indisponible",
@@ -6182,7 +6182,8 @@
             "notChecked": "Non vérifié",
             "modelWeeklyLimit": "Limite hebdomadaire {{model}} : {{usage}}",
             "resetsIn": "Réinitialisation dans {{duration}}",
-            "resetsNow": "Réinitialisation maintenant"
+            "resetsNow": "Réinitialisation maintenant",
+            "localOnlyNote": "Remarque : les agents cloud et distants ne peuvent pas être suivis ici."
           },
           "RemoteServerUpdateStatusSegment": {
             "updating": "Mise à jour de {{value0}}/{{value1}}",
@@ -26012,10 +26013,7 @@
       "chatFailed": "La connexion a échoué. Réessayez.",
       "chatReadFailed": "Impossible de vérifier la connexion sur {{host}}.",
       "retry": "Réessayer",
-      "changed": "Le compte natif a changé. Sélectionnez à nouveau un compte enregistré avant de lancer agy.",
       "refresh": "Actualiser les comptes",
-      "saved": "Compte Google enregistré",
-      "remove": "Retirer",
       "searchDescription": "Enregistrez et sélectionnez les comptes Google agy natifs sur l’hôte d’exécution.",
       "title": "Antigravity",
       "keyword": {
@@ -26064,8 +26062,6 @@
       "runAgy": "Exécutez agy sur cet hôte pour vous connecter",
       "signInHelp": "Aide à la connexion",
       "currentLogin": "Connexion agy actuelle",
-      "currentNotSaved": "Connexion agy actuelle · non enregistrée",
-      "noEmailNotSaved": "agy n’a pas indiqué d’adresse e-mail · non enregistrée",
       "adcAuth": "AGY_ADC_AUTH est défini : agy et les chats utilisent gcloud · supprimez-le pour utiliser un compte Google",
       "adcAuthTerminal": "AGY_ADC_AUTH est défini : agy dans le terminal utilise gcloud · supprimez-le pour utiliser un compte Google",
       "adcTitle": "Identifiants gcloud",
@@ -26075,7 +26071,6 @@
       "expiredUnused": "Expirée le {{date}} · non enregistrée",
       "expiredOn": "Expirée le {{date}}",
       "signInAgain": "Se reconnecter",
-      "saveShort": "Enregistrer",
       "chatTitle": "Antigravity Chat",
       "terminalTitle": "agy dans le terminal",
       "terminalDescription": "Utilise les comptes enregistrés propres à agy. Le changement s'applique aux nouvelles sessions agy.",
@@ -31819,5 +31814,66 @@
     "rowCount_one": "{{count}} élément",
     "rowCount_other": "{{count}} éléments",
     "rowCount_many": "{{count}} éléments"
+  },
+  "imShell": {
+    "rail": {
+      "projects": "Projects",
+      "projectsWithShortcut": "Projects workbench ({{shortcut}})"
+    },
+    "stage": {
+      "openSplit": "Split with Projects",
+      "collapseSplit": "Collapse split workbench"
+    },
+    "inspector": {
+      "botTabsAria": "Assistant inspector sections",
+      "tabThreads": "Fils"
+    },
+    "botSessions": {
+      "originHome": "Home",
+      "originSide": "Side",
+      "originSlack": "Slack",
+      "originLinear": "Linear",
+      "originGithub": "GitHub",
+      "originAutomation": "Automation",
+      "homeChat": "Home Chat",
+      "newSideSession": "Side chat",
+      "switchSessionAria": "Switch assistant session",
+      "sessionsHeading": "Sessions",
+      "retryLoad": "Retry loading sessions",
+      "newSession": "New session",
+      "newSessionShort": "New",
+      "newSideChat": "New side chat",
+      "otherEngines": "With another engine",
+      "newSideWithAgent": "New {{agent}} side chat",
+      "resetHomeChat": "New Home Chat",
+      "resetHomeChatHint": "Keeps memory, starts fresh",
+      "workerNeedsYou": "Needs you",
+      "workerRunning": "Running",
+      "workerFailed": "Failed",
+      "workerOffline": "Offline",
+      "workerDone": "Done",
+      "workerUnavailable": "This worker workspace is no longer active.",
+      "stateReplying": "Replying",
+      "loadFailedHint": "Could not refresh sessions",
+      "activeSessionsHeading": "Active sessions ({{count}})",
+      "workersHeading": "Spawned tasks ({{count}})",
+      "openWorkerInSplit": "Inspect in split workbench",
+      "closedSessionsHeading": "Closed sessions ({{count}})"
+    },
+    "groupThreads": {
+      "mainThread": "Fil principal",
+      "newThreadFallback": "Nouveau fil",
+      "switchAria": "Changer de fil du groupe",
+      "heading": "Fils",
+      "panelHeading": "Fils ({{count}})",
+      "mainRoomSubtitle": "Salon principal par défaut",
+      "childThreadSubtitle": "Fil",
+      "newThread": "Nouveau fil",
+      "newShort": "Nouveau",
+      "newThreadTooltip": "Nouveau fil (repart à zéro)",
+      "stateWorking": "En cours",
+      "stateNeedsYou": "Action requise",
+      "emptyHint": "Démarrez un nouveau fil avec un contexte neuf tout en partageant les membres, le mode de réponse et l’espace de travail."
+    }
   }
 }

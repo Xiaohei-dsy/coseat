@@ -6,6 +6,11 @@ import { botRefKey } from '@/lib/bot-hosts'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import { botGroupSingleRecipient } from '../../../../shared/bots/bot-group-mentions'
+import {
+  externalDirectMember,
+  externalMemberKey
+} from '../../../../shared/external-agents/external-agent-types'
+import { ExternalAgentAvatar } from '@/im-shell/external-bots/ExternalAgentAvatar'
 import type { NativeChatComposerRoom } from '../native-chat/composer/native-chat-composer-types'
 import { subscribeToNativeChatComposerDraft } from '../native-chat/drafts/native-chat-composer-draft-store'
 import { readNativeChatDraftCache } from '../native-chat/drafts/native-chat-draft-views'
@@ -51,29 +56,55 @@ export function useBotGroupComposerRoom(
     [bots, group]
   )
   // Keyed by the names so transcript markdown keeps its extension across transcript polls.
-  const namesKey = memberBots.map((bot) => bot.name).join('\n')
+  const externalMembers = group?.externalMembers
+  const namesKey = [
+    ...memberBots.map((bot) => bot.name),
+    ...(externalMembers ?? []).map((member) => member.name)
+  ].join('\n')
   const mentionNames = useMemo(() => (namesKey ? namesKey.split('\n') : []), [namesKey])
+  const directExternal = externalDirectMember(group)
   const changeGroup = useLatestHandler(onGroupChange)
-  const room = useMemo<NativeChatComposerRoom | undefined>(
-    () =>
-      group && {
-        replies: (draft) => (
-          <BotGroupReplyPicker group={group} draft={draft} onChange={changeGroup} />
-        ),
-        mentions: [
-          ...memberBots.map((bot) => ({
-            name: bot.name,
-            recentKey: botRefKey(bot),
-            icon: <BotAvatar bot={bot} className="size-5 shrink-0" />
-          })),
-          {
-            name: 'everyone',
-            icon: <Users className="size-4 shrink-0 text-muted-foreground" />
-          }
-        ],
-        placeholder: t('bots.groups.composerPlaceholder', 'Message the group, @ to mention a bot')
-      },
-    [changeGroup, group, memberBots, t]
-  )
+  const room = useMemo<NativeChatComposerRoom | undefined>(() => {
+    if (!group) {
+      return undefined
+    }
+    if (directExternal) {
+      return {
+        mentions: [],
+        placeholder: t('imShell.external.directComposerPlaceholder', 'Message {{name}}…', {
+          name: directExternal.name
+        })
+      }
+    }
+    return {
+      replies: (draft) => (
+        <BotGroupReplyPicker group={group} draft={draft} onChange={changeGroup} />
+      ),
+      mentions: [
+        ...memberBots.map((bot) => ({
+          name: bot.name,
+          recentKey: botRefKey(bot),
+          icon: <BotAvatar bot={bot} className="size-5 shrink-0" />
+        })),
+        ...(externalMembers ?? []).map((member) => ({
+          name: member.name,
+          recentKey: externalMemberKey(member.externalAgentId),
+          icon: (
+            <ExternalAgentAvatar
+              platform={member.platform}
+              avatar={member.avatar}
+              iconSize={13}
+              className="size-5 shrink-0"
+            />
+          )
+        })),
+        {
+          name: 'everyone',
+          icon: <Users className="size-4 shrink-0 text-muted-foreground" />
+        }
+      ],
+      placeholder: t('bots.groups.composerPlaceholder', 'Message the group, @ to mention a bot')
+    }
+  }, [changeGroup, directExternal, externalMembers, group, memberBots, t])
   return { room, mentionNames, recipientId }
 }

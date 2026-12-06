@@ -1,4 +1,5 @@
 import { app, session } from 'electron'
+import { provisionDevCliLauncherOnStartup } from '../cli/launchers/cli-dev-launcher'
 import { configureMacMenuDeadKeyGuard } from '../menu/macos-menu-dead-key'
 import * as activation from '../window/activation/foreground-activation-policy'
 import { applyElectronProxySettings } from '../network/proxy-settings'
@@ -8,10 +9,7 @@ import { setNodeDistMirrorSettingReader } from '../node-runtime/node-dist-mirror
 import { handleBrowserGuestLogin } from '../browser/guest-lifecycle/prompts/browser-http-auth-prompt'
 import { installMainThreadHangWatchdog } from '../hang-watchdog/main-thread-hang-watchdog'
 import { preservePreviousHangDetection } from '../hang-watchdog/previous-hang-detection'
-import {
-  browserCertificateTrustController,
-  browserManager
-} from '../browser/guest-lifecycle/manager/browser-manager'
+import * as browserManagerMod from '../browser/guest-lifecycle/manager/browser-manager'
 import { browserSiteDisplayController } from '../browser/site-settings/display/browser-site-display-controller'
 import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
 import { initializeTeamCapabilities } from '../orca-profiles/cloud-auth/initialize-team-capabilities'
@@ -33,10 +31,7 @@ import { applyAppIcon } from '../window/desktop-integration/app-icon'
 import { setBrowserNetworkProxySettingsResolver } from '../browser/sessions/proxy/browser-session-proxy'
 import { installPreviewProtocolHandlers } from './preview-protocol-handlers'
 import { registerLazyDocPreviewGrantHandlers } from '../ipc/register-lazy-doc-preview-grant-handlers'
-import {
-  initializeBrowserSessionsForApp,
-  whenBrowserSessionsReadyForRestoredTabs
-} from '../browser/sessions/browser-session-startup'
+import * as browserSessionStartup from '../browser/sessions/browser-session-startup'
 import { initializeBrowserExtensionSupportIfEnabled } from '../browser/extensions/browser-extension-support'
 import { logStartupMilestone } from './diagnostics/startup-diagnostics'
 import { writeHttp1CompatibilityMarker } from './network-compatibility/http1-compatibility-marker'
@@ -76,7 +71,7 @@ export async function initializeReadyFoundation(): Promise<void> {
   app.on(
     'certificate-error',
     (event, webContents, url, error, certificate, callback, isMainFrame) => {
-      browserCertificateTrustController.handleCertificateError({
+      browserManagerMod.browserCertificateTrustController.handleCertificateError({
         event,
         webContents,
         url,
@@ -141,6 +136,11 @@ export async function initializeReadyFoundation(): Promise<void> {
   }
   const profile = ensureActiveOrcaProfile()
   state.activeOrcaProfile = profile
+  await provisionDevCliLauncherOnStartup({
+    isPackaged: app.isPackaged,
+    userDataPath: getProfileUserDataPath(),
+    appPath: app.getAppPath()
+  })
   await initializeTeamCapabilities(getProfileUserDataPath(), profile.profile)
   // Read durable browser hosting ID before window argv stamps it or renderer and lease ownership diverge.
   initializeBrowserClientHostId(profile.profileDirectory)
@@ -292,10 +292,9 @@ export async function initializeReadyFoundation(): Promise<void> {
   })
   applyAppIcon(nativeSettings.getSettings().appIcon)
   if (!app.isPackaged) {
-    const { shouldSuppressDevEducation, suppressDevEducationForStore } =
-      await import('./profile-startup/dev-education-suppression')
-    if (shouldSuppressDevEducation({ isDev: true })) {
-      suppressDevEducationForStore(store)
+    const devEd = await import('./profile-startup/dev-education-suppression')
+    if (devEd.shouldSuppressDevEducation({ isDev: true })) {
+      devEd.suppressDevEducationForStore(store)
     }
   }
   // Install the proxy resolver before partitions materialize.
@@ -308,7 +307,7 @@ export async function initializeReadyFoundation(): Promise<void> {
     savedBrowserTabs: store
   })
   // Desktop webviews and runtime commands share sessions; initialize without waiting for renderer IPC.
-  await initializeBrowserSessionsForApp({
+  await browserSessionStartup.initializeBrowserSessionsForApp({
     orcaProfileId: profile.profile.id,
     profileDirectory: profile.profileDirectory,
     // Sweep against current SSH targets or live target cookie jars look orphaned.
@@ -322,6 +321,6 @@ export async function initializeReadyFoundation(): Promise<void> {
     }
   })
   browserSiteDisplayController.followZoomSettings(nativeSettings)
-  browserManager.setSiteDisplayController(browserSiteDisplayController)
-  await whenBrowserSessionsReadyForRestoredTabs()
+  browserManagerMod.browserManager.setSiteDisplayController(browserSiteDisplayController)
+  await browserSessionStartup.whenBrowserSessionsReadyForRestoredTabs()
 }

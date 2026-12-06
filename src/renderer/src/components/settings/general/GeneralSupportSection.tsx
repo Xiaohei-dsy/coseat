@@ -17,8 +17,12 @@ type SupportState =
   | 'starred'
   | 'hidden'
 
-/** The About group's quiet Star action, on the header's right edge. */
+/** Downstream Coseat build omits upstream stablyai/orca GitHub star action. */
 export function GeneralSupportStarAction(): React.JSX.Element | null {
+  return null
+}
+
+export function UnusedGeneralSupportStarAction(): React.JSX.Element | null {
   const t = useTranslate()
   const mountedRef = useMountedRef()
   // Keep gh-derived state local; nothing renders until the starred check returns.

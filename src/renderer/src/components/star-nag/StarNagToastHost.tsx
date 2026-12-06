@@ -13,6 +13,11 @@ const requestStarNagToast = createSharedChunkLoad(
 )
 
 export function StarNagToastHost(): null {
+  // Downstream Coseat build suppresses upstream stablyai/orca star-nag toast.
+  return null
+}
+
+export function UnusedStarNagToastHost(): null {
   const activeToastIdRef = useRef<string | number | null>(null)
   const activeToastResolvedRef = useRef<(() => void) | null>(null)
 

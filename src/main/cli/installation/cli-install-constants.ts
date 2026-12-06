@@ -1,5 +1,6 @@
-export const DEFAULT_MAC_COMMAND_PATH = '/usr/local/bin/orca'
-export const DEV_COMMAND_NAME = 'orca-dev'
+export const DEFAULT_MAC_COMMAND_PATH = '/usr/local/bin/coseat'
+export const DEV_COMMAND_NAME = 'coseat-dev'
+export const LEGACY_DEV_COMMAND_NAME = 'orca-dev'
 export const LEGACY_LINUX_COMMAND_NAME = 'orca'
 export const DEV_LAUNCHER_DIR = ['cli', 'bin'] as const
 // Cold PowerShell start plus the WM_SETTINGCHANGE broadcast exceeded 5 s on low-spec machines.

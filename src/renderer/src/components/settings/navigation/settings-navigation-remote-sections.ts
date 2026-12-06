@@ -3,11 +3,6 @@ import { getRepositoryGitHooksSearchEntries } from '@/components/settings/reposi
 import { getAdvancedPaneSearchEntries } from '@/components/settings/advanced/advanced-search'
 import { getDeveloperPermissionsPaneSearchEntries } from '@/components/settings/developer-permissions/developer-permissions-search'
 import { getExperimentalPaneSearchEntries } from '@/components/settings/advanced/experimental-search'
-import { getWslHostsSearchEntries } from '@/components/settings/wsl/hosts/wsl-hosts-search'
-import {
-  getPluginsPaneSearchEntries,
-  getPluginsSectionPresentation
-} from '@/components/settings/plugins/plugins-search'
 import { getPrivacyPaneSearchEntries } from '@/components/settings/privacy/privacy-search'
 import { getRepositoryPaneSearchEntries } from '@/components/settings/repository/repository-search'
 import { buildSettingsProjectList } from '@/components/settings/navigation/settings-project-list'
@@ -22,12 +17,10 @@ import type { SettingsNavSection } from '@/components/settings/navigation/settin
 import { getRepoKindLabel, isFolderRepo } from '../../../../../shared/repository/repo-kind'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import {
-  Blocks,
   Bug,
   Cable,
   FlaskConical,
   Lock,
-  Server,
   ShieldCheck,
   SlidersHorizontal,
   Wrench
@@ -42,7 +35,6 @@ export function buildRemoteSettingsSections(
     optInOnlyExperiments,
     accountSelfDeleteAvailable = false
   }: SettingsNavigationBuildOptions,
-  runtimeEnvironmentsSearchEntry: SettingsNavSection['searchEntries'][number],
   t: Translate = translate
 ): SettingsNavSection[] {
   const showDesktopOnlySettings = !isWebClient
@@ -62,19 +54,6 @@ export function buildRemoteSettingsSections(
           }
         ]
       : []),
-    {
-      id: 'servers',
-      title: t('auto.hooks.useSettingsNavigationMetadata.de0c2907a1', 'Remote Orca Servers'),
-      description: isWebClient
-        ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved Orca server.')
-        : t(
-            'auto.components.settings.Settings.remoteServersDescription',
-            'Work on another machine from here.'
-          ),
-      icon: Server,
-      searchEntries: [runtimeEnvironmentsSearchEntry, ...getWslHostsSearchEntries()],
-      group: 'remote'
-    },
     ...(showDesktopOnlySettings && isMac
       ? [
           {
@@ -92,10 +71,10 @@ export function buildRemoteSettingsSections(
       : []),
     {
       id: 'privacy',
-      title: t('auto.hooks.useSettingsNavigationMetadata.3618579df6', 'Privacy & Telemetry'),
+      title: t('auto.components.settings.privacy.search.6d258d2ed6', 'Diagnostics'),
       description: t(
-        'auto.hooks.useSettingsNavigationMetadata.8400cfe1c1',
-        'Anonymous usage data and telemetry controls.'
+        'imShell.settings.privacy.diagnosticsDescription',
+        'Export local diagnostic bundles for troubleshooting.'
       ),
       icon: Lock,
       searchEntries: getPrivacyPaneSearchEntries(),
@@ -146,23 +125,8 @@ export function buildRemoteSettingsSections(
       icon: FlaskConical,
       searchEntries: getExperimentalPaneSearchEntries(optInOnlyExperiments),
       group: 'experimental'
-    },
-    ...(showDesktopOnlySettings
-      ? [
-          {
-            id: 'plugins',
-            title: t('auto.hooks.useSettingsNavigationMetadata.pluginsTitle', 'Plugins'),
-            description: t(
-              'auto.hooks.useSettingsNavigationMetadata.pluginsDescription',
-              'Install and manage Orca plugins (Alpha).'
-            ),
-            icon: Blocks,
-            searchEntries: getPluginsPaneSearchEntries(),
-            group: 'experimental',
-            badge: getPluginsSectionPresentation(t).badge
-          }
-        ]
-      : [])
+    }
+    // Downstream Coseat build omits upstream Orca Plugins (Alpha) marketplace entry.
   ]
 }
 

@@ -1,40 +1,23 @@
-// Settings › Bots below the switches: each Orca account's Slack, Linear and GitHub once, then each
-// computer's own group (its Enable switch, connectors, Google and Composio key).
+// Settings › Bots below the switches: each computer's own group with its bots list.
 import React, { useState } from 'react'
 import { ChevronDown, ChevronRight, Laptop, Server, UserRound } from 'lucide-react'
-import {
-  ACCOUNT_CONNECTORS,
-  type BotConnector,
-  useBotConnectorAvailable
-} from '@/components/bots/bot-connectors'
-import { BotHostSignInNotice } from '@/components/bots/BotConnectorsHostNotice'
-import { ComposioKeyControl } from '@/components/bots/composio/ComposioKeyControl'
-import { useComposioEventsHolder } from '@/components/bots/composio/composio-key-client'
-import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { GitHubAccountSettings } from '@/components/bots/github/GitHubAccountSettings'
-import { GoogleAccountSettings } from '@/components/bots/google/GoogleAccountSettings'
-import { useGoogleHost } from '@/components/bots/google/google-connect-client'
 import { LinearAccountSettings } from '@/components/bots/linear/LinearAccountSettings'
-import {
-  slackWorkspaces,
-  SlackWorkspacesSettings
-} from '@/components/bots/slack/SlackWorkspacesSettings'
+import { SlackWorkspacesSettings } from '@/components/bots/slack/SlackWorkspacesSettings'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { useHostBots } from '@/lib/bot-catalog'
 import { useBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
 import { useBotHostNeedsBot } from '@/lib/bot-host-page'
 import { botHostNeedsBotMessage } from '@/components/bots/bot-host-copy'
-import { botHostTarget } from '@/lib/bot-hosts'
 import { useAppStore } from '@/store'
-import type { Bot } from '../../../../../shared/bot-types'
+import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import {
   toRuntimeExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { useSharedBotHosts } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
-import { SettingsSubsectionHeader, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
+import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import type { BotSettingsAccount, BotSettingsComputer } from './bot-settings-computers'
 import { useServerBotsEnabled } from './use-server-bots-enabled'
 import { PairedServerAgentAccessSection } from './PairedServerAgentAccessSwitch'
@@ -119,74 +102,6 @@ export function BotAccountGroup({ account }: { account: BotSettingsAccount }): R
       <LinearAccountSettings hostId={account.hostId} hostName={account.hostName} />
       <GitHubAccountSettings hostId={account.hostId} hostName={account.hostName} />
     </SettingsGroup>
-  )
-}
-
-function connectorSummary(
-  id: BotConnector['id'],
-  bots: readonly Bot[],
-  googleConnected: boolean
-): string {
-  const connected =
-    id === 'linear'
-      ? bots.some((bot) => bot.linear)
-      : id === 'github'
-        ? bots.some((bot) => bot.github)
-        : id === 'google'
-          ? googleConnected
-          : slackWorkspaces(bots).length > 0
-  if (connected) {
-    return translate('settings.bots.slackConnected', 'Connected')
-  }
-  return id === 'linear'
-    ? translate('settings.bots.noLinearBots', 'No bots on Linear yet')
-    : id === 'github'
-      ? translate('settings.bots.noGitHubBots', 'No bots on GitHub yet')
-      : id === 'google'
-        ? translate('settings.bots.googleNotConnected', 'Not connected yet')
-        : translate('settings.bots.noSlackWorkspaces', 'No Slack workspaces yet')
-}
-
-/** Where people can reach one computer's bots, and why not when its server isn't signed in. */
-function ComputerConnectors({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {
-  const t = useTranslate()
-  const bots = useHostBots(computer.hostId)
-  const available = useBotConnectorAvailable(computer.hostId)
-  const google = useGoogleHost(botHostTarget(computer.hostId))
-  const googleConnected = google.status === 'ready' && google.google.accounts.length > 0
-  return (
-    <section className="space-y-3">
-      <SettingsSubsectionHeader
-        title={t('settings.bots.connectors', 'Connectors')}
-        description={
-          computer.local
-            ? t('settings.bots.connectorsDescription', 'Where people can reach your bots.')
-            : t('settings.bots.connectorsOnHost', 'Where people can reach the bots on {{host}}.', {
-                host: computer.name
-              })
-        }
-      />
-      {computer.local ? null : (
-        <BotHostSignInNotice hostId={computer.hostId} host={computer.name} />
-      )}
-      <ul className="divide-y divide-border rounded-md border border-border">
-        {ACCOUNT_CONNECTORS.map((connector) => (
-          <li
-            key={connector.id}
-            aria-disabled={!available(connector)}
-            className="flex items-center gap-3 px-3 py-2.5 text-sm aria-disabled:text-muted-foreground"
-          >
-            <connector.Icon className="size-4 shrink-0" />
-            <span className="min-w-0 flex-1">{connector.label}</span>
-            <span className="text-xs text-muted-foreground">
-              {available(connector)
-                ? connectorSummary(connector.id, bots, googleConnected)
-                : t('settings.bots.comingSoon', 'Coming soon')}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
   )
 }
 
@@ -291,7 +206,6 @@ function ServerGroup({ computer }: { computer: BotSettingsComputer }): React.JSX
 }
 
 function LiveServerGroup({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {
-  const t = useTranslate()
   const host = computer.name
   const needsBot = useBotHostNeedsBot(computer.hostId)
   return (
@@ -304,53 +218,7 @@ function LiveServerGroup({ computer }: { computer: BotSettingsComputer }): React
       <ServerEnableRow hostId={computer.hostId} host={host} />
       <ComputerBots computer={computer} />
       <PairedHostServerAccessSwitches hostId={computer.hostId} />
-      <ComputerConnectors computer={computer} />
-      <GoogleAccountSettings target={botHostTarget(computer.hostId)} />
-      <ComposioKeySection
-        computer={computer}
-        description={t(
-          'settings.bots.composioKeyOnHost',
-          'One key for every bot on {{host}}, for the apps you connect at Composio. Your app sign-ins are held by Composio.',
-          { host }
-        )}
-      />
     </SettingsGroup>
-  )
-}
-
-function ComposioKeySection({
-  computer,
-  description
-}: {
-  computer: BotSettingsComputer
-  description: string
-}): React.JSX.Element {
-  const t = useTranslate()
-  const holder = useComposioEventsHolder(computer.hostId)
-  const holderName = useAppStore((state) =>
-    holder ? selectExecutionHostDisplayLabel(state, holder) : null
-  )
-  return (
-    <section className="space-y-3">
-      <SettingsSubsectionHeader
-        title={t('settings.bots.composioKey', 'Composio key')}
-        description={description}
-      />
-      <ComposioKeyControl hostId={computer.hostId} />
-      {holder === null ? null : (
-        <p role="status" className="text-xs text-muted-foreground">
-          {t(
-            'settings.bots.composioEventsElsewhere',
-            'Composio events for this key go to {{holder}}. Use a separate key on {{host}}.',
-            {
-              holder:
-                holderName ?? t('settings.bots.composioEventsAnotherComputer', 'another computer'),
-              host: computer.name
-            }
-          )}
-        </p>
-      )}
-    </section>
   )
 }
 
@@ -382,23 +250,12 @@ function LocalPairedServers(): React.JSX.Element | null {
   )
 }
 
-/** This computer's group: its connectors, Google and Composio key; its switch is at the top. */
+/** This computer's group: local bots list (cloud connectors omitted in downstream Coseat build). */
 function LocalGroup({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {
-  const t = useTranslate()
-  const email = useAppStore((state) => state.orcaProfileAuthStatus?.cloud?.email ?? null)
   return (
-    <SettingsGroup icon={Laptop} title={computer.name} detail={email}>
+    <SettingsGroup icon={Laptop} title={computer.name} detail={null}>
       <ComputerBots computer={computer} />
       <LocalPairedServers />
-      <ComputerConnectors computer={computer} />
-      <GoogleAccountSettings target={botHostTarget(computer.hostId)} />
-      <ComposioKeySection
-        computer={computer}
-        description={t(
-          'settings.bots.composioKeyDescription',
-          'One key for every bot on this computer, for the apps you connect at Composio. Your app sign-ins are held by Composio.'
-        )}
-      />
     </SettingsGroup>
   )
 }

@@ -73,7 +73,7 @@ export function newAgentLaunchesMayOpenChats(
   settings: StructuredChatSettings | undefined
 ): boolean {
   return (
-    settings?.agentDefaultSurface === 'chat' ||
+    (settings != null && settings.agentDefaultSurface !== 'terminal') ||
     Object.values(settings?.nativeChatProviders ?? {}).some((on) => on === true)
   )
 }

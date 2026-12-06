@@ -12,6 +12,9 @@ import { McpServersSettings } from '../mcp-servers/McpServersSettings'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
 import { LOCAL_SETTINGS_HOST_SCOPE } from '../host-scope/settings-host-scope'
 import { wslHostDistroForTarget } from '@/runtime/provider-accounts/ownership/wsl-host-account-owner'
+import { ImSettingsGatewayPane } from '@/im-shell/settings/ImSettingsGatewayPane'
+import { ImSettingsSmartRouterSection } from '@/im-shell/settings/ImSettingsSmartRouterSection'
+import SkillsPage from '@/components/skills/SkillsPage'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { getSettingsHostServerName, type SettingsRenderContext } from './settings-render-context'
@@ -236,4 +239,55 @@ export function renderDesktopCapabilitySettingsSections(
       </SettingsSection>
     </>
   ) : null
+}
+
+export function renderImCapabilitySettingsSections(
+  context: SettingsRenderContext,
+  t: Translate = translate
+): React.JSX.Element {
+  const { model, navigation, view } = context
+  return (
+    <>
+      {model.showDesktopOnlySettings ? (
+        <>
+          <SettingsSection
+            id="external-gateway"
+            title={t('imShell.settings.catGateway', 'Remote Assistants & Gateway')}
+            description={t(
+              'imShell.settings.catGatewayDesc',
+              'Edge relay, remote pairing, and local gateway'
+            )}
+            searchEntries={navigation.getSectionSearchEntries('external-gateway')}
+          >
+            {view.isSectionMounted('external-gateway') ? <ImSettingsGatewayPane /> : null}
+          </SettingsSection>
+
+          <SettingsSection
+            id="smart-router"
+            title={t('imShell.settings.catSmartRouter', 'Smart Routing')}
+            description={t(
+              'imShell.settings.catSmartRouterDesc',
+              'Built-in hosted routing quota and max responders limit'
+            )}
+            searchEntries={navigation.getSectionSearchEntries('smart-router')}
+          >
+            {view.isSectionMounted('smart-router') ? <ImSettingsSmartRouterSection /> : null}
+          </SettingsSection>
+        </>
+      ) : null}
+
+      <SettingsSection
+        id="skills"
+        title={t('auto.components.skills.SkillsPage.f43ad6edf3', 'Skills')}
+        description={t(
+          'settings.skills.description',
+          'Browse, install, share, and manage agent skills on this host.'
+        )}
+        searchEntries={navigation.getSectionSearchEntries('skills')}
+        hideHeader
+      >
+        {view.isSectionMounted('skills') ? <SkillsPage embedded /> : null}
+      </SettingsSection>
+    </>
+  )
 }

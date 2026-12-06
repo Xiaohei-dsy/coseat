@@ -1,6 +1,7 @@
 import { Menu, Tray, nativeTheme, type NativeImage } from 'electron'
 import { deferAppKitSceneMutation } from '../window/desktop-integration/appkit-scene-mutation'
 import { createAppIconImage } from '../window/desktop-integration/app-icon'
+import { BRAND_NAME } from '../../shared/branding/coseat-brand'
 import { translateMain } from '../i18n/main-i18n'
 import { quitAndStopAllSessionsMenuText } from '../menu/app-menu-quit-item'
 import { composeTrayAttentionIcon, tintTrayTemplateForAttention } from './tray-attention-icon'
@@ -8,14 +9,7 @@ import { createMacMenuBarImage, stampMacDevBadge } from './mac-menu-bar-image'
 import { MacMenuBarTray, waitForMacMenuBarRetirement, type TrayMenuItem } from './mac-menu-bar-tray'
 
 import type { MenuBarQACommand } from './mac-menu-bar-protocol'
-import {
-  awaitMacIconShown,
-  inProcessMenuBarHost,
-  launchMacMenuBarHost,
-  markMacIconShown,
-  markMacMenuBarHelperUnavailable,
-  reportMenuBarHost
-} from './mac-menu-bar-host'
+import * as macMenuBarHost from './mac-menu-bar-host'
 
 export type SystemTray = Tray | MacMenuBarTray
 
@@ -59,9 +53,9 @@ let nativeThemeUpdatedListener: (() => void) | null = null
 // Per-worktree tooltips distinguish concurrent dev instances.
 function baseTooltip(): string {
   if (!devIndicator) {
-    return 'Orca'
+    return BRAND_NAME
   }
-  return devIndicator.label ? `Orca DEV (${devIndicator.label})` : 'Orca DEV'
+  return devIndicator.label ? `${BRAND_NAME} DEV (${devIndicator.label})` : `${BRAND_NAME} DEV`
 }
 
 // Downscale the app image for Windows' 16px notification-area slot.
@@ -166,12 +160,15 @@ export function createSystemTray(opts: SystemTrayOptions): SystemTray | null {
     return null
   }
   if (process.platform === 'darwin') {
-    awaitMacIconShown(opts.onCreated)
+    macMenuBarHost.awaitMacIconShown(opts.onCreated)
   }
   if (tray && !tray.isDestroyed()) {
     return tray
   }
-  if (process.platform === 'darwin' && launchMacMenuBarHost(opts.installId) === 'off') {
+  if (
+    process.platform === 'darwin' &&
+    macMenuBarHost.launchMacMenuBarHost(opts.installId) === 'off'
+  ) {
     return null
   }
 
@@ -193,13 +190,16 @@ export function createSystemTray(opts: SystemTrayOptions): SystemTray | null {
   }
 
   // The helper owns NSStatusItem so AppKit scene deadlocks cannot freeze main.
-  if (process.platform === 'darwin' && launchMacMenuBarHost(opts.installId) === 'helper') {
+  if (
+    process.platform === 'darwin' &&
+    macMenuBarHost.launchMacMenuBarHost(opts.installId) === 'helper'
+  ) {
     const helperTray: MacMenuBarTray = new MacMenuBarTray(baseTrayImage, {
-      onCreated: () => markMacIconShown(true),
-      onOwnerChange: (owned) => reportMenuBarHost(owned ? 'helper' : null),
+      onCreated: () => macMenuBarHost.markMacIconShown(true),
+      onOwnerChange: (owned) => macMenuBarHost.reportMenuBarHost(owned ? 'helper' : null),
       onUnavailable: (reason) => {
         // Recorded now so a toggle before the deferred swap can't relaunch the helper with fresh strikes.
-        markMacMenuBarHelperUnavailable(reason === 'fallback' ? 'in-process' : 'off')
+        macMenuBarHost.markMacMenuBarHelperUnavailable(reason === 'fallback' ? 'in-process' : 'off')
         deferAppKitSceneMutation(() => replaceFailedHelperTray(helperTray, reason))
       }
     })
@@ -221,7 +221,7 @@ export function createSystemTray(opts: SystemTrayOptions): SystemTray | null {
 function createNativeTray(image: NativeImage, opts: SystemTrayOptions): Tray {
   if (process.platform !== 'win32') {
     // Tagged before creation, which can itself hit the AppKit deadlock.
-    reportMenuBarHost(inProcessMenuBarHost())
+    macMenuBarHost.reportMenuBarHost(macMenuBarHost.inProcessMenuBarHost())
   }
   const nativeTray = new Tray(image)
   if (process.platform === 'win32') {
@@ -231,7 +231,7 @@ function createNativeTray(image: NativeImage, opts: SystemTrayOptions): Tray {
       safeMenuAction(() => opts.onOpen())
     )
   } else {
-    markMacIconShown(true)
+    macMenuBarHost.markMacIconShown(true)
   }
   return nativeTray
 }
@@ -350,8 +350,8 @@ export function setTrayAttention(active: boolean): void {
 export function destroySystemTray(): Promise<void> {
   stopWatchingMacAppearance()
   if (tray) {
-    reportMenuBarHost(null)
-    markMacIconShown(false)
+    macMenuBarHost.reportMenuBarHost(null)
+    macMenuBarHost.markMacIconShown(false)
   }
   if (tray && !tray.isDestroyed()) {
     void tray.destroy()

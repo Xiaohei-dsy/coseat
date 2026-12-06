@@ -15,6 +15,7 @@ import { requireStructuredHost, startBotSession } from './bot-chat-session'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import * as remote from './bot-group-remote'
 import { closeMemberChat } from './bot-mail-chat'
+import * as extHooks from '../external-agent-gateway/external-group-hooks'
 import { publishMembershipRevocation } from './bot-group-membership-revocation'
 
 /** The bots behind these ids, refusing duplicates and bots this host cannot run in a room. */
@@ -40,12 +41,13 @@ export async function createBotGroup(
   input: z.infer<typeof BotGroupCreate>
 ): Promise<BotGroup> {
   const bots = requireGroupBots(groups, input.botIds)
+  const externalMembers = extHooks.resolveCreateExternal(groups.runtime, bots.length, input)
   const remoteMembers = await remote.resolveNewGroupRemoteMembers(groups, bots, input)
   const id = randomUUID()
   const members = await startMembers(groups, bots)
   let home: Awaited<ReturnType<typeof groups.runtime.bots.createGroupHome>> | null = null
   try {
-    home = await groups.runtime.bots.createGroupHome(input.name, bots[0].agent)
+    home = await groups.runtime.bots.createGroupHome(input.name, bots[0]?.agent ?? 'claude')
     const group: BotGroup = {
       id,
       name: input.name,
@@ -54,7 +56,8 @@ export async function createBotGroup(
       ...home,
       members,
       ...(remoteMembers.length > 0 ? { remoteMembers } : {}),
-      replyMode: { kind: 'bot', botId: bots[0].id },
+      ...(externalMembers.length > 0 ? { externalMembers } : {}),
+      replyMode: bots[0] ? { kind: 'bot', botId: bots[0].id } : { kind: 'mentions' },
       createdAt: Date.now()
     }
     groups.store.put(group)
@@ -82,6 +85,7 @@ export async function updateBotGroup(
     }
     const botIds = input.botIds ?? previous.members.map(({ botId }) => botId)
     const bots = requireGroupBots(groups, botIds)
+    const externalMembers = extHooks.resolveUpdateExternal(groups, bots.length, input, previous)
     const remoteMembers = remote.resolveRemoteMembers(groups, bots, input, previous, computers)
     const joiningBots = bots.filter(
       (bot) => !previous.members.some((member) => member.botId === bot.id)
@@ -105,7 +109,7 @@ export async function updateBotGroup(
       if (
         replyMode.kind === 'bot' &&
         input.replyMode &&
-        !bots.some((bot) => bot.id === replyMode.botId)
+        !extHooks.hasReplyMember(bots, externalMembers, replyMode.botId)
       ) {
         // A remote member answers when mentioned or in "all"; the default stays on this computer.
         throw new BotFailureError('groupReplierGone')
@@ -115,6 +119,7 @@ export async function updateBotGroup(
         name: input.name ?? previous.name,
         members: roster(previous.members, joining[0] ?? []),
         remoteMembers: remoteMembers.length > 0 ? remoteMembers : undefined,
+        externalMembers: externalMembers.length > 0 ? externalMembers : undefined,
         ...(previous.threads && {
           threads: previous.threads.map((thread, index) => ({
             ...thread,
@@ -159,7 +164,7 @@ export function createBotGroupThread(
 ): Promise<{ group: BotGroup; threadId: string }> {
   return runKeyedSerializedOperation(groups.queues, groupId, async () => {
     const previous = groups.store.get(groupId)
-    if (previous.members.length === 0) {
+    if (!extHooks.groupHasAnyMember(previous)) {
       throw new BotFailureError('groupEmptyBeforeThread')
     }
     const members = await startMembers(
@@ -202,14 +207,10 @@ export function deleteBotGroup(groups: BotGroupRuntime, groupId: string): Promis
  *  they stood, and their sessions close. A default that left falls back to mentions only. */
 async function retireMembers(groups: BotGroupRuntime, next: BotGroup): Promise<BotGroup> {
   const previous = groups.store.get(next.id)
-  const { replyMode } = next
   const group: BotGroup = {
     ...withFormerSessions(previous, next),
     revision: previous.revision + 1,
-    replyMode:
-      replyMode.kind === 'bot' && !next.members.some((member) => member.botId === replyMode.botId)
-        ? { kind: 'mentions' }
-        : replyMode
+    replyMode: extHooks.resolveRetainedReplyMode(next)
   }
   const kept = new Set(
     botGroupRoomMembers(group)
@@ -314,10 +315,7 @@ async function startMembers(
   return members
 }
 
-async function closeSessions(
-  groups: BotGroupRuntime,
-  sessions: readonly BotGroupMember[]
-): Promise<void> {
+async function closeSessions(groups: BotGroupRuntime, sessions: readonly BotGroupMember[]) {
   // Settled, so one session that will not close never leaves the others open.
   await Promise.allSettled(sessions.map((member) => closeMemberChat(groups.runtime, member)))
 }

@@ -1,16 +1,17 @@
 name: Other
-description: Report another Orca issue type
-title: '[Other]: '
+description: Questions, feedback, or anything else
+title: '[Feedback]: '
+labels:
+  - feedback
 body:
   - type: markdown
     attributes:
       value: |
-        Please write your issue in English.
+        Share general feedback, questions, or ideas for Coseat (中文 / English are both welcome).
 
   - type: textarea
     id: details
     attributes:
       label: Details
-      description: Share the context, request, or issue. Include a short summary here too.
     validations:
       required: true

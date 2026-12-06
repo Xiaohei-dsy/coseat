@@ -2914,7 +2914,7 @@
           "5dff448636": "OpenClaw",
           "8a9ba743cc": "Hermes",
           "4e63c7b956": "Rovo Dev",
-          "bee242fe3d": "Qwen Code",
+          "bee242fe3d": "Qoder CLI",
           "ca73055bd0": "Mistral Vibe",
           "28810273af": "Kimi",
           "739a930554": "Droid",
@@ -6655,7 +6655,7 @@
             "title": "Использование",
             "openDetails": "Открыть сведения об использовании",
             "notSignedIn": "вход не выполнен",
-            "allAgents": "все агенты",
+            "allAgents": "все локальные агенты",
             "usageDetails": "Сведения и история использования",
             "loadingUsage": "Загрузка данных об использовании…",
             "usageUnavailable": "Данные об использовании недоступны",
@@ -6668,7 +6668,8 @@
             "notChecked": "Не проверено",
             "modelWeeklyLimit": "Недельный лимит {{model}}: {{usage}}",
             "resetsIn": "Сброс через {{duration}}",
-            "resetsNow": "Сброс сейчас"
+            "resetsNow": "Сброс сейчас",
+            "localOnlyNote": "Примечание: облачные и удалённые агенты здесь не учитываются."
           },
           "RemoteServerUpdateStatusSegment": {
             "updating": "Обновление {{value0}}/{{value1}}",
@@ -26641,10 +26642,7 @@
       "chatFailed": "Не удалось войти. Повторите попытку.",
       "chatReadFailed": "Не удалось проверить вход на {{host}}.",
       "retry": "Повторить",
-      "changed": "Учётная запись agy изменилась. Снова выберите сохранённую учётную запись перед запуском agy.",
       "refresh": "Обновить учётные записи",
-      "saved": "Сохранённая учётная запись Google",
-      "remove": "Удалить",
       "searchDescription": "Сохраняйте и выбирайте учётные записи Google для agy на сервере выполнения.",
       "title": "Antigravity",
       "keyword": {
@@ -26693,8 +26691,6 @@
       "runAgy": "Запустите agy на этом сервере, чтобы войти",
       "signInHelp": "Помощь со входом",
       "currentLogin": "Текущая учётная запись agy",
-      "currentNotSaved": "Текущая учётная запись agy · не сохранена",
-      "noEmailNotSaved": "agy не сообщил адрес электронной почты · не сохранено",
       "adcAuth": "Задан AGY_ADC_AUTH, поэтому agy и чаты используют gcloud · удалите его, чтобы использовать аккаунт Google",
       "adcAuthTerminal": "Задан AGY_ADC_AUTH, поэтому agy в терминале использует gcloud · удалите его, чтобы использовать аккаунт Google",
       "adcTitle": "Учётные данные gcloud",
@@ -26704,7 +26700,6 @@
       "expiredUnused": "Истёк {{date}} · не сохранён",
       "expiredOn": "Истёк {{date}}",
       "signInAgain": "Войти снова",
-      "saveShort": "Сохранить",
       "chatTitle": "Чат Antigravity",
       "terminalTitle": "agy в терминале",
       "terminalDescription": "Использует собственные сохранённые учётные записи agy. Переключение применяется к новым сессиям agy.",
@@ -32339,5 +32334,66 @@
     "rowCount_other": "{{count}} элемента",
     "rowCount_few": "{{count}} элемента",
     "rowCount_many": "{{count}} элемента"
+  },
+  "imShell": {
+    "rail": {
+      "projects": "Projects",
+      "projectsWithShortcut": "Projects workbench ({{shortcut}})"
+    },
+    "stage": {
+      "openSplit": "Split with Projects",
+      "collapseSplit": "Collapse split workbench"
+    },
+    "inspector": {
+      "botTabsAria": "Assistant inspector sections",
+      "tabThreads": "Темы"
+    },
+    "botSessions": {
+      "originHome": "Home",
+      "originSide": "Side",
+      "originSlack": "Slack",
+      "originLinear": "Linear",
+      "originGithub": "GitHub",
+      "originAutomation": "Automation",
+      "homeChat": "Home Chat",
+      "newSideSession": "Side chat",
+      "switchSessionAria": "Switch assistant session",
+      "sessionsHeading": "Sessions",
+      "retryLoad": "Retry loading sessions",
+      "newSession": "New session",
+      "newSessionShort": "New",
+      "newSideChat": "New side chat",
+      "otherEngines": "With another engine",
+      "newSideWithAgent": "New {{agent}} side chat",
+      "resetHomeChat": "New Home Chat",
+      "resetHomeChatHint": "Keeps memory, starts fresh",
+      "workerNeedsYou": "Needs you",
+      "workerRunning": "Running",
+      "workerFailed": "Failed",
+      "workerOffline": "Offline",
+      "workerDone": "Done",
+      "workerUnavailable": "This worker workspace is no longer active.",
+      "stateReplying": "Replying",
+      "loadFailedHint": "Could not refresh sessions",
+      "activeSessionsHeading": "Active sessions ({{count}})",
+      "workersHeading": "Spawned tasks ({{count}})",
+      "openWorkerInSplit": "Inspect in split workbench",
+      "closedSessionsHeading": "Closed sessions ({{count}})"
+    },
+    "groupThreads": {
+      "mainThread": "Основная тема",
+      "newThreadFallback": "Новая тема",
+      "switchAria": "Переключить тему группы",
+      "heading": "Темы",
+      "panelHeading": "Темы ({{count}})",
+      "mainRoomSubtitle": "Основная комната",
+      "childThreadSubtitle": "Тема",
+      "newThread": "Новая тема",
+      "newShort": "Новая",
+      "newThreadTooltip": "Новая тема (с чистого листа)",
+      "stateWorking": "В работе",
+      "stateNeedsYou": "Ждёт вас",
+      "emptyHint": "Создайте новую тему для чистого контекста с общими участниками, режимом ответов и рабочей областью."
+    }
   }
 }

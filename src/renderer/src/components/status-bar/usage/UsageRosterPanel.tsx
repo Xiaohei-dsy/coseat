@@ -191,7 +191,7 @@ export function UsageRosterPanel({
             {t('auto.components.status.bar.UsageRosterPanel.title', 'Usage')}
           </span>
           <span className="truncate text-[11px]">
-            · {t('auto.components.status.bar.UsageRosterPanel.allAgents', 'all agents')}
+            · {t('auto.components.status.bar.UsageRosterPanel.allAgents', 'all local agents')}
           </span>
           <DropdownMenuItem
             onSelect={(event) => {
@@ -209,6 +209,12 @@ export function UsageRosterPanel({
       </div>
       {/* Keep the density picker in the popover so both usage modes are discoverable. */}
       <div className="px-3.5 pb-2.5">
+        <p className="mb-2 text-[11px] leading-snug text-muted-foreground">
+          {t(
+            'auto.components.status.bar.UsageRosterPanel.localOnlyNote',
+            'Cloud and remote agents cannot be tracked here.'
+          )}
+        </p>
         <SettingsSegmentedControl<StatusBarUsageMode>
           value={statusBarUsageMode}
           onChange={onStatusBarUsageModeChange}
