@@ -172,10 +172,6 @@ export function CloudGroupAssistantsSection({
             (asst.hasRemoteWakeUrl || (localExternal?.wake.enabled && localExternal.wake.url))
           )
           const localPolicy = policyByAssistantId.get(asst.id)?.policy ?? asst.accessLabel
-          const localDelegationPolicy: CoseatSocialDelegationPolicy =
-            asst.delegationPolicy ??
-            policyByAssistantId.get(asst.id)?.delegationPolicy ??
-            'same_owner'
           const askSupported =
             asst.sourceKind === 'external' ||
             !asst.agentType ||
@@ -247,7 +243,6 @@ export function CloudGroupAssistantsSection({
                 assistant={asst}
                 isMine={isMine}
                 localPolicy={localPolicy}
-                localDelegationPolicy={localDelegationPolicy}
                 askSupported={askSupported}
                 canEnableRemoteDirect={canEnableRemoteDirect}
                 onUpdateAssistantPolicy={onUpdateAssistantPolicy}

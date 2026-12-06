@@ -47,7 +47,7 @@ export function CloudGroupLocalProjectCard({
       await onSetLocalProject({
         conversationId,
         folderPath: picked,
-        allowOwnerAssistants: localProjectLink?.allowOwnerAssistants ?? false
+        allowOwnerAssistants: localProjectLink?.allowOwnerAssistants ?? true
       })
       toast.success(t('imShell.groupWorkspace.projectLinked', 'Project folder linked'))
     } catch (error) {
@@ -163,7 +163,7 @@ export function CloudGroupLocalProjectCard({
             <span>
               {t(
                 'imShell.social.localProjectSafetyNote',
-                'Stored only on this device. Unattended friend mentions remain strictly sandboxed.'
+                'Stored only on this device. Your @ replies are visible to the group; friend and cross-owner triggers stay strictly sandboxed.'
               )}
             </span>
           </div>

@@ -67,7 +67,7 @@ export class CoseatSocialCollabStore {
     const allow =
       input.allowOwnerAssistants !== undefined
         ? input.allowOwnerAssistants
-        : (existing?.allowOwnerAssistants ?? false)
+        : (existing?.allowOwnerAssistants ?? true)
     const now = Date.now()
     this.db
       .prepare(

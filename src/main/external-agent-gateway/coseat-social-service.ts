@@ -98,6 +98,9 @@ export class CoseatSocialService {
       (conv, msg) => {
         const me = this.store.getMe()
         if (me) {
+          if (conv.kind === 'collab_group') {
+            this.collab.syncOwnAssistantRoleSummaries(me.id, [conv])
+          }
           void this.dispatcher.handleIncomingMessage(conv, msg, me.id)
         }
       }
@@ -105,6 +108,7 @@ export class CoseatSocialService {
     this.collab = new CoseatSocialCollabActions(runtime, this.store, this.http, () =>
       this.bumpAndNotify()
     )
+    this.collab.bindRoleSummarySyncListener(() => this.signedIn)
   }
 
   ensureStarted(): void {
@@ -177,7 +181,7 @@ export class CoseatSocialService {
         this.store.setFriendRequests(data.friendRequests)
         this.store.setBlockedUsers(data.blockedUsers)
         this.store.replaceConversations(data.conversations)
-        this.collab.backfillOwnLocalAssistantAvatars(data.me.id, data.conversations)
+        this.collab.syncOwnAssistantMetadata(data.me.id, data.conversations)
         this.bumpAndNotify()
 
         if (options?.catchUpMessages) {

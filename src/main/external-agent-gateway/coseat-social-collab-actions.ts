@@ -6,11 +6,17 @@ import type {
   CoseatSocialTopic
 } from '../../shared/external-agents/coseat-social-types'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import {
+  deriveDelegationPolicyFromAccessPolicy,
+  resolveCollabAssistantRoleSummary
+} from './coseat-social-assistant-metadata'
 import type { CoseatSocialHttpClient } from './coseat-social-http-client'
 import type { CoseatSocialStore } from './coseat-social-store'
 
 export class CoseatSocialCollabActions {
   private readonly backfilledAssistants = new Set<string>()
+  private readonly reconciledDelegationPolicies = new Set<string>()
+  private readonly syncedRoleSummaries = new Map<string, string>()
 
   constructor(
     private readonly runtime: OrcaRuntimeService,
@@ -150,6 +156,24 @@ export class CoseatSocialCollabActions {
     }
   }
 
+  syncOwnAssistantMetadata(meId: string, conversations: readonly CoseatSocialConversation[]): void {
+    this.backfillOwnLocalAssistantAvatars(meId, conversations)
+    this.reconcileOwnAssistantDelegationPolicies(meId, conversations)
+    this.syncOwnAssistantRoleSummaries(meId, conversations)
+  }
+
+  bindRoleSummarySyncListener(isSignedIn: () => boolean): void {
+    this.runtime.onClientEvent?.((event) => {
+      if (event.type !== 'botsChanged' || (event.kinds && !event.kinds.includes('bot'))) {
+        return
+      }
+      const me = this.store.getMe()
+      if (isSignedIn() && me) {
+        this.syncOwnAssistantRoleSummaries(me.id, this.store.listConversationsWithSummary())
+      }
+    })
+  }
+
   backfillOwnLocalAssistantAvatars(
     meId: string,
     conversations: readonly CoseatSocialConversation[]
@@ -174,6 +198,105 @@ export class CoseatSocialCollabActions {
         void this.updateAssistantAvatar(conv.id, asst.id, bot.avatar).catch(() => {
           this.backfilledAssistants.delete(asst.id)
         })
+      }
+    }
+  }
+
+  reconcileOwnAssistantDelegationPolicies(
+    meId: string,
+    conversations: readonly CoseatSocialConversation[]
+  ): void {
+    for (const conv of conversations) {
+      if (conv.kind !== 'collab_group' || conv.status !== 'active') {
+        continue
+      }
+      for (const asst of conv.assistants) {
+        if (asst.ownerUserId !== meId || asst.accessLabel === 'owner_only') {
+          continue
+        }
+        const currentDelegation = asst.delegationPolicy ?? 'same_owner'
+        if (currentDelegation !== 'same_owner') {
+          continue
+        }
+        const expected = deriveDelegationPolicyFromAccessPolicy(asst.accessLabel)
+        const key = `${conv.id}:${asst.id}:${asst.accessLabel}`
+        if (this.reconciledDelegationPolicies.has(key)) {
+          continue
+        }
+        this.reconciledDelegationPolicies.add(key)
+        void this.http
+          .json(`/v1/social/conversations/${conv.id}/assistants/${asst.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ delegationPolicy: expected })
+          })
+          .then(() => {
+            this.store.upsertAssistantPolicy({
+              conversationId: conv.id,
+              assistantId: asst.id,
+              policy: asst.accessLabel,
+              delegationPolicy: expected
+            })
+            const latest = this.store.getConversation(conv.id)
+            if (latest) {
+              latest.assistants = latest.assistants.map((a) =>
+                a.id === asst.id ? { ...a, delegationPolicy: expected } : a
+              )
+              this.store.upsertConversation(latest)
+              this.bumpAndNotify()
+            }
+          })
+          .catch(() => {
+            this.reconciledDelegationPolicies.delete(key)
+          })
+      }
+    }
+  }
+
+  syncOwnAssistantRoleSummaries(
+    meId: string,
+    conversations: readonly CoseatSocialConversation[]
+  ): void {
+    const localBotIds = new Set(this.runtime.bots.list().map((b) => b.id))
+    for (const conv of conversations) {
+      if (conv.kind !== 'collab_group' || conv.status !== 'active') {
+        continue
+      }
+      for (const asst of conv.assistants) {
+        if (asst.ownerUserId !== meId) {
+          continue
+        }
+        if (asst.sourceKind === 'local' && !localBotIds.has(asst.localSourceId)) {
+          continue
+        }
+        const key = `${conv.id}:${asst.id}`
+        const currentSummary = (asst.roleSummary ?? '').trim()
+        void resolveCollabAssistantRoleSummary(this.runtime, asst.sourceKind, asst.localSourceId)
+          .then(async (nextSummary) => {
+            const normalized = nextSummary.trim()
+            if (normalized === currentSummary) {
+              this.syncedRoleSummaries.set(key, normalized)
+              return
+            }
+            if (this.syncedRoleSummaries.get(key) === normalized) {
+              return
+            }
+            this.syncedRoleSummaries.set(key, normalized)
+            await this.http.json(`/v1/social/conversations/${conv.id}/assistants/${asst.id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ roleSummary: normalized })
+            })
+            const latest = this.store.getConversation(conv.id)
+            if (latest) {
+              latest.assistants = latest.assistants.map((a) =>
+                a.id === asst.id ? { ...a, roleSummary: normalized } : a
+              )
+              this.store.upsertConversation(latest)
+              this.bumpAndNotify()
+            }
+          })
+          .catch(() => {
+            this.syncedRoleSummaries.delete(key)
+          })
       }
     }
   }

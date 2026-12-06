@@ -11,6 +11,7 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { ensureCollabAssistantSandboxDir } from './coseat-collab-sandbox'
 import {
   buildCollabAssistantAttachPayload,
+  deriveDelegationPolicyFromAccessPolicy,
   resolveCollabExternalWake
 } from './coseat-social-assistant-metadata'
 import type { CoseatSocialHttpClient } from './coseat-social-http-client'
@@ -67,11 +68,12 @@ export class CoseatSocialGroupActions {
       const req = (input.assistants ?? []).find(
         (i) => i.sourceKind === asst.sourceKind && i.localSourceId === asst.localSourceId
       )
+      const policy = req?.policy ?? 'owner_only'
       this.store.upsertAssistantPolicy({
         conversationId: conv.id,
         assistantId: asst.id,
-        policy: req?.policy ?? 'owner_only',
-        delegationPolicy: req?.delegationPolicy ?? 'same_owner',
+        policy,
+        delegationPolicy: req?.delegationPolicy ?? deriveDelegationPolicyFromAccessPolicy(policy),
         sandboxDir:
           asst.sourceKind === 'local'
             ? ensureCollabAssistantSandboxDir(this.userDataRoot, conv.id, asst.id)
@@ -147,7 +149,8 @@ export class CoseatSocialGroupActions {
     remoteDirectEnabled?: boolean
   }): Promise<CoseatSocialGroupAssistant> {
     const policy = input.policy ?? 'owner_only'
-    const delegationPolicy = input.delegationPolicy ?? 'same_owner'
+    const delegationPolicy =
+      input.delegationPolicy ?? deriveDelegationPolicyFromAccessPolicy(policy)
     const payload = await buildCollabAssistantAttachPayload(this.runtime, {
       ...input,
       policy,
@@ -186,11 +189,13 @@ export class CoseatSocialGroupActions {
       input.conversationId,
       input.assistantId
     )
+    const effectiveDelegationPolicy =
+      input.delegationPolicy ?? deriveDelegationPolicyFromAccessPolicy(input.policy)
     this.store.upsertAssistantPolicy({
       conversationId: input.conversationId,
       assistantId: input.assistantId,
       policy: input.policy,
-      ...(input.delegationPolicy !== undefined ? { delegationPolicy: input.delegationPolicy } : {}),
+      delegationPolicy: effectiveDelegationPolicy,
       sandboxDir,
       ...(input.customWorkspacePath !== undefined
         ? { customWorkspacePath: input.customWorkspacePath }
@@ -206,9 +211,7 @@ export class CoseatSocialGroupActions {
         method: 'PATCH',
         body: JSON.stringify({
           accessLabel: input.policy,
-          ...(input.delegationPolicy !== undefined
-            ? { delegationPolicy: input.delegationPolicy }
-            : {}),
+          delegationPolicy: effectiveDelegationPolicy,
           ...(input.roleSummary !== undefined
             ? { roleSummary: input.roleSummary.trim().slice(0, 500) }
             : {}),

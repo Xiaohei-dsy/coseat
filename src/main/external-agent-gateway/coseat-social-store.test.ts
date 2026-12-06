@@ -179,11 +179,25 @@ describe('CoseatSocialStore', () => {
 
       const linked = store.setLocalProjectLink({
         conversationId: 'conv-t',
-        folderPath: '/tmp/my-local-repo',
-        allowOwnerAssistants: true
+        folderPath: '/tmp/my-local-repo'
       })
       expect(linked?.folderPath).toBe('/tmp/my-local-repo')
       expect(linked?.allowOwnerAssistants).toBe(true)
+
+      const disabled = store.setLocalProjectLink({
+        conversationId: 'conv-t',
+        folderPath: '/tmp/my-local-repo',
+        allowOwnerAssistants: false
+      })
+      expect(disabled?.allowOwnerAssistants).toBe(false)
+
+      const repointed = store.setLocalProjectLink({
+        conversationId: 'conv-t',
+        folderPath: '/tmp/my-local-repo-v2'
+      })
+      expect(repointed?.folderPath).toBe('/tmp/my-local-repo-v2')
+      expect(repointed?.allowOwnerAssistants).toBe(false)
+
       expect(store.setLocalProjectLink({ conversationId: 'conv-t', folderPath: null })).toBeNull()
       expect(store.getLocalProjectLink('conv-t')).toBeNull()
     } finally {

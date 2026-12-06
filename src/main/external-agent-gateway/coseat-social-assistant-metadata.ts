@@ -46,6 +46,12 @@ import type {
   CoseatSocialDelegationPolicy
 } from '../../shared/external-agents/coseat-social-types'
 
+export function deriveDelegationPolicyFromAccessPolicy(
+  policy: CoseatSocialAccessPolicy
+): CoseatSocialDelegationPolicy {
+  return policy === 'owner_only' ? 'same_owner' : 'allow_with_guardrail'
+}
+
 export async function buildCollabAssistantAttachPayload(
   runtime: OrcaRuntimeService,
   input: {
@@ -67,6 +73,9 @@ export async function buildCollabAssistantAttachPayload(
     input.localSourceId,
     input.roleSummary
   )
+  const accessLabel = input.policy ?? 'owner_only'
+  const delegationPolicy =
+    input.delegationPolicy ?? deriveDelegationPolicyFromAccessPolicy(accessLabel)
   return {
     sourceKind: input.sourceKind,
     localSourceId: input.localSourceId,
@@ -79,8 +88,8 @@ export async function buildCollabAssistantAttachPayload(
     ),
     agentType: input.agentType ?? '',
     roleSummary,
-    accessLabel: input.policy ?? 'owner_only',
-    delegationPolicy: input.delegationPolicy ?? 'same_owner',
+    accessLabel,
+    delegationPolicy,
     remoteWakeUrl: wake.remoteWakeUrl,
     remoteWakeToken: wake.remoteWakeToken,
     remoteDirectEnabled: Boolean(input.remoteDirectEnabled && wake.remoteWakeUrl)

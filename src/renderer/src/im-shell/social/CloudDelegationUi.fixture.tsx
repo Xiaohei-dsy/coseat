@@ -193,7 +193,7 @@ const sampleApprovals: CoseatPendingAssistantApproval[] = [
 const noopAsync = async () => undefined
 
 export const assistantPolicies = defineFixture({
-  width: 340,
+  width: 320,
   render: () => (
     <div className="space-y-4 bg-background p-4">
       <div className="space-y-2 rounded-xl border border-border bg-card p-3">
@@ -203,7 +203,6 @@ export const assistantPolicies = defineFixture({
           assistant={ownerAssistant}
           isMine
           localPolicy="confirm_each_ask"
-          localDelegationPolicy="allow_with_guardrail"
           askSupported
           canEnableRemoteDirect={false}
           onUpdateAssistantPolicy={noopAsync}
@@ -216,7 +215,6 @@ export const assistantPolicies = defineFixture({
           assistant={peerAssistant}
           isMine={false}
           localPolicy="confirm_each_ask"
-          localDelegationPolicy="allow_with_guardrail"
           askSupported
           canEnableRemoteDirect={false}
           onUpdateAssistantPolicy={noopAsync}
