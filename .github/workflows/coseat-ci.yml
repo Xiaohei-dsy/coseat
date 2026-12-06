@@ -43,7 +43,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Typecheck
-        run: pnpm run tc
+        run: pnpm run typecheck:ci --bun-concurrency=1 --bun-threads=2
 
       - name: Run Coseat tests
         run: >-
