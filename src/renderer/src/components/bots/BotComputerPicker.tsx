@@ -24,6 +24,8 @@ const PENGUIN = <LinuxPenguinIcon className="size-3.5 shrink-0 text-muted-foregr
 const OFFLINE = <ServerOff className="size-3.5 shrink-0 text-destructive" />
 /** The row a distro shows as while it is set up, before it is a host. */
 const SETTING_UP_ID = 'wsl-setup'
+// Downstream Coseat omits packaged orcad-template & Settings → servers, so hide dead host actions.
+const REMOTE_SERVERS_MANAGEMENT_ENABLED = false
 
 function actionLabel(action: BotCreateHostAction, t: Translate): string {
   switch (action) {
@@ -161,10 +163,14 @@ export function BotComputerPicker({
         )
       }
       hostOptions={options}
-      onAddSshHost={onAddHost ? () => onAddHost('ssh') : undefined}
-      onAddRemoteServer={onAddHost ? () => onAddHost('server') : undefined}
-      onAddWslDistro={onAddHost ? wslSetup.start : undefined}
-      onManageHosts={onManageHosts}
+      onAddSshHost={
+        REMOTE_SERVERS_MANAGEMENT_ENABLED && onAddHost ? () => onAddHost('ssh') : undefined
+      }
+      onAddRemoteServer={
+        REMOTE_SERVERS_MANAGEMENT_ENABLED && onAddHost ? () => onAddHost('server') : undefined
+      }
+      onAddWslDistro={REMOTE_SERVERS_MANAGEMENT_ENABLED && onAddHost ? wslSetup.start : undefined}
+      onManageHosts={REMOTE_SERVERS_MANAGEMENT_ENABLED ? onManageHosts : undefined}
       truncateMiddle
     />
   )

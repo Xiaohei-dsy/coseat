@@ -8,6 +8,7 @@ import { useBotGroups } from '@/lib/bot-group-list'
 import { useAppStore } from '@/store'
 import { cn } from '@/lib/class-names'
 import type { BotAgent } from '../../../shared/bot-types'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { AssistantHubDialog } from './AssistantHubDialog'
 import { ImBotModalMounts } from './ImBotModalMounts'
 import { ImNavRail, type ImRailActiveDestination } from './ImNavRail'
@@ -23,6 +24,8 @@ import {
   useImShellStore
 } from './store/use-im-shell-store'
 import './im-shell-overrides.css'
+
+const LOCAL_ONLY_BOT_HOSTS = [LOCAL_EXECUTION_HOST_ID] as const
 
 export function ImShellHost({ devShell }: { devShell: React.ReactNode }): React.JSX.Element {
   const t = useTranslate()
@@ -398,6 +401,7 @@ export function ImShellHost({ devShell }: { devShell: React.ReactNode }): React.
 
       <LazyNewBotDialog
         open={railNewBotOpen}
+        hosts={LOCAL_ONLY_BOT_HOSTS}
         initialAgent={railInitialAgent}
         onOpenChange={(open) => {
           setRailNewBotOpen(open)
