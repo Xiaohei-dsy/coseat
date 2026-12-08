@@ -1,4 +1,4 @@
-name: Coseat macOS Release
+name: Coseat Desktop Release
 
 on:
   push:
@@ -11,6 +11,15 @@ on:
         required: false
         default: ''
         type: string
+      platform:
+        description: Target desktop platforms
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - mac
+          - win
       arch:
         description: Target macOS architecture
         required: true
@@ -20,8 +29,13 @@ on:
           - dual
           - arm64
           - x64
+      ref:
+        description: Optional Git ref to checkout (defaults to release tag or current branch)
+        required: false
+        default: ''
+        type: string
       draft:
-        description: Create or update the GitHub Release as draft
+        description: Create new GitHub Release as draft (existing releases keep their status)
         required: false
         default: true
         type: boolean
@@ -30,7 +44,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: coseat-mac-release-${{ github.ref }}
+  group: coseat-desktop-release-${{ github.ref }}-${{ inputs.platform || 'all' }}
   cancel-in-progress: false
 
 jobs:
@@ -43,6 +57,9 @@ jobs:
       repo_owner: ${{ steps.release.outputs.repo_owner }}
       repo_name: ${{ steps.release.outputs.repo_name }}
       matrix: ${{ steps.release.outputs.matrix }}
+      run_mac: ${{ steps.release.outputs.run_mac }}
+      run_win: ${{ steps.release.outputs.run_win }}
+      checkout_ref: ${{ steps.release.outputs.checkout_ref }}
     steps:
       - name: Resolve release parameters
         id: release
@@ -51,11 +68,14 @@ jobs:
           set -euo pipefail
           if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then
             tag="${GITHUB_REF_NAME}"
+            platform="all"
             arch="dual"
             draft="true"
             publish="always"
+            checkout_ref="${GITHUB_REF}"
           else
             tag="${{ inputs.tag }}"
+            platform="${{ inputs.platform }}"
             arch="${{ inputs.arch }}"
             draft="${{ inputs.draft }}"
             if [[ -n "$tag" ]]; then
@@ -63,7 +83,32 @@ jobs:
             else
               publish="never"
             fi
+            if [[ -n "${{ inputs.ref }}" ]]; then
+              checkout_ref="${{ inputs.ref }}"
+            elif [[ -n "$tag" ]]; then
+              checkout_ref="refs/tags/${tag}"
+            else
+              checkout_ref="${GITHUB_SHA}"
+            fi
           fi
+          case "$platform" in
+            all)
+              run_mac="true"
+              run_win="true"
+              ;;
+            mac)
+              run_mac="true"
+              run_win="false"
+              ;;
+            win)
+              run_mac="false"
+              run_win="true"
+              ;;
+            *)
+              echo "Unsupported platform: $platform" >&2
+              exit 1
+              ;;
+          esac
           case "$arch" in
             arm64)
               matrix='{"include":[{"arch":"arm64","runner":"macos-15"}]}'
@@ -87,9 +132,13 @@ jobs:
           echo "repo_owner=$repo_owner" >>"$GITHUB_OUTPUT"
           echo "repo_name=$repo_name" >>"$GITHUB_OUTPUT"
           echo "matrix=$matrix" >>"$GITHUB_OUTPUT"
+          echo "run_mac=$run_mac" >>"$GITHUB_OUTPUT"
+          echo "run_win=$run_win" >>"$GITHUB_OUTPUT"
+          echo "checkout_ref=$checkout_ref" >>"$GITHUB_OUTPUT"
 
   build-mac:
     needs: plan
+    if: needs.plan.outputs.run_mac == 'true'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
@@ -102,7 +151,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event_name == 'push' && github.ref || (inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || github.sha) }}
+          ref: ${{ needs.plan.outputs.checkout_ref }}
 
       - name: Setup pnpm
         uses: pnpm/setup@v2
@@ -193,15 +242,107 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  build-win:
+    needs: plan
+    if: needs.plan.outputs.run_win == 'true'
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+      TrackFileAccess: 'false'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.plan.outputs.checkout_ref }}
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          check-latest: true
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+
+      - name: Cache electron-builder downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~\AppData\Local\electron\Cache
+            ~\AppData\Local\electron-builder\Cache
+          key: coseat-electron-builder-win-x64-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            coseat-electron-builder-win-x64-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install mobile web dependencies
+        uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Build desktop assets & native Windows helpers
+        shell: bash
+        run: pnpm run build:release
+        env:
+          COSEAT_PUBLISH_OWNER: ${{ needs.plan.outputs.repo_owner }}
+          COSEAT_PUBLISH_REPO: ${{ needs.plan.outputs.repo_name }}
+          COSEAT_MANAGED_RELAY_URL: ${{ vars.COSEAT_MANAGED_RELAY_URL }}
+
+      - name: Ensure Electron native runtime
+        shell: bash
+        run: pnpm run ensure:electron-runtime
+
+      - name: Package Windows x64 installer
+        shell: bash
+        env:
+          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+          COSEAT_PUBLISH_OWNER: ${{ needs.plan.outputs.repo_owner }}
+          COSEAT_PUBLISH_REPO: ${{ needs.plan.outputs.repo_name }}
+          COSEAT_MANAGED_RELAY_URL: ${{ vars.COSEAT_MANAGED_RELAY_URL }}
+          COSEAT_WIN_PUBLISHER_NAME: ${{ vars.COSEAT_WIN_PUBLISHER_NAME }}
+        run: |
+          set -euo pipefail
+          pnpm exec electron-builder \
+            --config config/electron-builder.config.cjs \
+            --win --x64 \
+            --publish never
+          ls -lh dist/
+
+      - name: Upload built Windows artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: coseat-windows-x64-artifacts
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+          if-no-files-found: error
+          retention-days: 7
+
   publish-release:
-    needs: [plan, build-mac]
-    if: needs.plan.outputs.publish == 'always' && needs.plan.outputs.tag != ''
+    needs: [plan, build-mac, build-win]
+    if: |
+      always() &&
+      needs.plan.result == 'success' &&
+      (needs.build-mac.result == 'success' || needs.build-mac.result == 'skipped') &&
+      (needs.build-win.result == 'success' || needs.build-win.result == 'skipped') &&
+      (needs.build-mac.result == 'success' || needs.build-win.result == 'success') &&
+      needs.plan.outputs.publish == 'always' &&
+      needs.plan.outputs.tag != ''
     runs-on: ubuntu-latest
     steps:
-      - name: Download built macOS artifacts
+      - name: Download built desktop artifacts
         uses: actions/download-artifact@v8
         with:
-          pattern: coseat-macos-*-artifacts
+          pattern: coseat-*-artifacts
           path: release-artifacts
 
       - name: Merge update manifests and collect release assets
@@ -283,7 +424,12 @@ jobs:
             }
           '
           ls -lh merged-assets/
-          cat merged-assets/*-mac.yml
+          for yml in merged-assets/*.yml; do
+            if [[ -f "$yml" ]]; then
+              echo "=== $yml ==="
+              cat "$yml"
+            fi
+          done
 
       - name: Publish assets to GitHub Release
         shell: bash
@@ -307,7 +453,7 @@ jobs:
               "${draft_flag[@]}"
           fi
 
-      - name: Mirror latest macOS installers to Cloudflare R2 (optional)
+      - name: Mirror latest desktop installers to Cloudflare R2 (optional)
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -320,7 +466,7 @@ jobs:
             exit 0
           fi
           bucket="${R2_BUCKET:-coseat-releases}"
-          for file in coseat-macos-arm64.dmg coseat-macos-x64.dmg; do
+          for file in coseat-macos-arm64.dmg coseat-macos-x64.dmg coseat-windows-setup.exe; do
             if [[ -f "merged-assets/$file" ]]; then
               npx --yes wrangler@4 r2 object put "${bucket}/latest/${file}" \
                 --file "merged-assets/${file}" \
@@ -329,9 +475,11 @@ jobs:
                 --remote
             fi
           done
-          if [[ -f "merged-assets/latest-mac.yml" ]]; then
-            npx --yes wrangler@4 r2 object put "${bucket}/latest/latest-mac.yml" \
-              --file "merged-assets/latest-mac.yml" \
-              --content-type text/yaml \
-              --remote
-          fi
+          for manifest in latest-mac.yml latest.yml; do
+            if [[ -f "merged-assets/$manifest" ]]; then
+              npx --yes wrangler@4 r2 object put "${bucket}/latest/${manifest}" \
+                --file "merged-assets/${manifest}" \
+                --content-type text/yaml \
+                --remote
+            fi
+          done
