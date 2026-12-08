@@ -147,7 +147,10 @@ Click **Projects** in the rail or press <kbd>Cmd/Ctrl</kbd> + <kbd>Shift</kbd> +
 
 ### Download
 
-Grab the installer for your platform from [coseat.chat](https://coseat.chat) or [GitHub Releases](https://github.com/Xiaohei-dsy/coseat/releases).
+Grab the installer for your platform from [coseat.chat](https://coseat.chat) or [GitHub Releases](https://github.com/Xiaohei-dsy/coseat/releases), or download the latest signed & notarized macOS build directly:
+
+- **macOS (Apple Silicon)**: [coseat-macos-arm64.dmg](https://dl.coseat.chat/latest/coseat-macos-arm64.dmg)
+- **macOS (Intel)**: [coseat-macos-x64.dmg](https://dl.coseat.chat/latest/coseat-macos-x64.dmg)
 
 ### Run from source
 

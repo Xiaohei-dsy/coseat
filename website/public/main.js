@@ -1,8 +1,7 @@
 ;(() => {
   const REPO = 'Xiaohei-dsy/coseat'
-  const DL = `https://github.com/${REPO}/releases/latest/download/`
+  const DL = 'https://dl.coseat.chat/latest/'
   const RELEASES = `https://github.com/${REPO}/releases`
-  const DOWNLOAD_PENDING_APPLE_REVIEW = true
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const MARK = {
@@ -190,9 +189,9 @@
     'close.title': 'Save your assistants a seat.',
     'foot.credit': 'MIT License',
     'modal.close': 'Close dialog',
-    'modal.title': 'Installer is pending Apple review',
+    'modal.title': 'Windows & Linux support is in progress',
     'modal.body':
-      'The official installer is currently awaiting Apple review and will be available for download as soon as approval clears. In the meantime, you can explore the source code on GitHub or build it locally.',
+      'Signed macOS installers (Apple Silicon & Intel) are ready to download now. Prebuilt Windows and Linux packages are in progress and coming soon. In the meantime, you can explore the source code on GitHub or build it locally.',
     'modal.github': 'View source on GitHub',
     'modal.ok': 'Got it'
   }
@@ -803,6 +802,7 @@ $ coseat browser shot --out verify.png</pre>
       $$('[data-dl="primary"]').forEach((a) => {
         const label = $('[data-dl-label]', a)
         a.href = RELEASES
+        a.dataset.dlComingSoon = 'true'
         label.textContent =
           lang === 'en'
             ? `Download for ${os === 'win' ? 'Windows' : 'Linux'}`
@@ -812,9 +812,6 @@ $ coseat browser shot --out verify.png</pre>
   }
 
   const loadVersion = () => {
-    if (DOWNLOAD_PENDING_APPLE_REVIEW) {
-      return
-    }
     fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
       headers: { Accept: 'application/vnd.github+json' }
     })
@@ -1086,9 +1083,12 @@ $ coseat browser shot --out verify.png</pre>
   })
 
   const reviewDialog = $('#review-dialog')
-  if (DOWNLOAD_PENDING_APPLE_REVIEW && reviewDialog) {
+  if (reviewDialog) {
     $$('[data-dl]').forEach((el) => {
       el.addEventListener('click', (e) => {
+        if (el.dataset.dl !== 'coming-soon' && el.dataset.dlComingSoon !== 'true') {
+          return
+        }
         e.preventDefault()
         if (!reviewDialog.open) {
           reviewDialog.showModal()

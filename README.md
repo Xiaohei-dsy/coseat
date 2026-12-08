@@ -147,7 +147,10 @@
 
 ### 下载安装
 
-前往官网 [coseat.chat](https://coseat.chat) 或 [GitHub Releases](https://github.com/Xiaohei-dsy/coseat/releases) 下载对应平台的安装包。
+前往官网 [coseat.chat](https://coseat.chat) 或 [GitHub Releases](https://github.com/Xiaohei-dsy/coseat/releases) 下载对应平台的安装包，或直接下载最新 macOS 签名公证版：
+
+- **macOS (Apple Silicon)**：[coseat-macos-arm64.dmg](https://dl.coseat.chat/latest/coseat-macos-arm64.dmg)
+- **macOS (Intel)**：[coseat-macos-x64.dmg](https://dl.coseat.chat/latest/coseat-macos-x64.dmg)
 
 ### 从源码运行
 

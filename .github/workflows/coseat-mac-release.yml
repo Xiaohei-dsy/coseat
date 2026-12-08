@@ -306,3 +306,32 @@ jobs:
               --generate-notes \
               "${draft_flag[@]}"
           fi
+
+      - name: Mirror latest macOS installers to Cloudflare R2 (optional)
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.COSEAT_R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+            echo "Skipping Cloudflare R2 mirror: CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not configured."
+            exit 0
+          fi
+          bucket="${R2_BUCKET:-coseat-releases}"
+          for file in coseat-macos-arm64.dmg coseat-macos-x64.dmg; do
+            if [[ -f "merged-assets/$file" ]]; then
+              npx --yes wrangler@4 r2 object put "${bucket}/latest/${file}" \
+                --file "merged-assets/${file}" \
+                --content-type application/octet-stream \
+                --content-disposition "attachment; filename=\"${file}\"" \
+                --remote
+            fi
+          done
+          if [[ -f "merged-assets/latest-mac.yml" ]]; then
+            npx --yes wrangler@4 r2 object put "${bucket}/latest/latest-mac.yml" \
+              --file "merged-assets/latest-mac.yml" \
+              --content-type text/yaml \
+              --remote
+          fi
