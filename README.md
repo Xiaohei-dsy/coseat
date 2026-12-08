@@ -160,30 +160,6 @@ pnpm install
 pnpm dev
 ```
 
-<details>
-<summary><b>打包桌面安装包</b></summary>
-
-```bash
-pnpm run build:mac     # macOS .dmg
-pnpm run build:win     # Windows .exe
-pnpm run build:linux   # Linux AppImage / deb / rpm
-pnpm run build:cli     # 单独构建 coseat 命令行
-```
-
-</details>
-
-<details>
-<summary><b>本地配置文件位置</b></summary>
-
-| 用途                 | 路径                                                                                                                    |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 智能路由配置         | `~/.coseat/smart-router.json`（也可在「设置 → 智能路由」中配置；登录后可直接使用内置托管路由；兼容只读回退 `~/.orca/`） |
-| 远程桥接状态         | `~/.coseat-bridge/`                                                                                                     |
-| 远程桥接默认沙箱目录 | `~/.coseat-bridge/workspace`                                                                                            |
-| 命令行               | `coseat`（开发模式 `coseat-dev`），`orca` / `orca-dev` 作为兼容别名保留                                                 |
-
-</details>
-
 ---
 
 ## Community & Acknowledgements

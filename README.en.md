@@ -160,30 +160,6 @@ pnpm install
 pnpm dev
 ```
 
-<details>
-<summary><b>Build desktop installers</b></summary>
-
-```bash
-pnpm run build:mac     # macOS .dmg
-pnpm run build:win     # Windows .exe
-pnpm run build:linux   # Linux AppImage / deb / rpm
-pnpm run build:cli     # build the coseat CLI on its own
-```
-
-</details>
-
-<details>
-<summary><b>Local config locations</b></summary>
-
-| Purpose                       | Path                                                                                                                                                                     |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Smart routing config          | `~/.coseat/smart-router.json` (also editable in **Settings → Smart Routing**; signed-in accounts can use the built-in hosted router; falls back to `~/.orca/` read-only) |
-| Remote bridge state           | `~/.coseat-bridge/`                                                                                                                                                      |
-| Remote bridge default sandbox | `~/.coseat-bridge/workspace`                                                                                                                                             |
-| CLI                           | `coseat` (`coseat-dev` in dev mode); `orca` / `orca-dev` remain as compatibility aliases                                                                                 |
-
-</details>
-
 ---
 
 ## Community & Acknowledgements
