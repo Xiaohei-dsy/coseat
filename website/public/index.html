@@ -3,24 +3,117 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Coseat：把 AI 助手们拉进同一个群聊</title>
+    <title>Coseat：AI 群聊协作与多 Agent 项目工作台</title>
     <meta
       name="description"
-      content="Coseat 是一个聊天优先的桌面应用。把 Claude Code、Codex、Gemini、Grok 等助手加为联系人，拉一个群，说一句话，系统会判断该谁回答、按什么顺序接力。"
+      content="Coseat 把多 AI 助手群聊与完整项目开发工作台装进同一个桌面窗口：在群里一句话派活、顺序接力、人机同群协作；随时切进项目工作台，并行 Worktree、分屏终端、Diff 逐行批注与内嵌浏览器一站搞定。"
     />
+    <meta name="robots" content="index,follow" />
     <meta name="theme-color" content="#F4EFE4" />
     <link rel="icon" type="image/png" href="/assets/favicon.png" />
     <link rel="apple-touch-icon" href="/assets/icon-256.png" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Coseat：把 AI 助手们拉进同一个群聊" />
+    <meta property="og:site_name" content="Coseat" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:title" content="Coseat：AI 群聊协作与多 Agent 项目工作台" />
     <meta
       property="og:description"
-      content="本机 CLI、远程机器、云端机器人，像同事一样 @ 来 @ 去、接力干活。"
+      content="把本机 CLI、远程机器、云端机器人与同事拉进同一个群聊；随时切进完整的并行 Worktree 项目开发工作台。"
     />
     <meta property="og:image" content="https://coseat.chat/assets/shots/eng-drawer-zh.webp" />
     <meta property="og:url" content="https://coseat.chat/" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Coseat：AI 群聊协作与多 Agent 项目工作台" />
+    <meta
+      name="twitter:description"
+      content="把本机 CLI、远程机器、云端机器人与同事拉进同一个群聊；随时切进完整的并行 Worktree 项目开发工作台。"
+    />
+    <meta name="twitter:image" content="https://coseat.chat/assets/shots/eng-drawer-zh.webp" />
     <link rel="canonical" href="https://coseat.chat/" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://coseat.chat/#website",
+            "name": "Coseat",
+            "alternateName": ["Coseat AI", "coseat.chat"],
+            "url": "https://coseat.chat/",
+            "inLanguage": ["zh-CN", "en"],
+            "description": "Coseat 把多 AI 助手群聊与完整项目开发工作台装进同一个桌面窗口：在群里一句话派活、顺序接力、人机同群协作；随时切进项目工作台，并行 Worktree、分屏终端、Diff 逐行批注与内嵌浏览器一站搞定。"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://coseat.chat/#app",
+            "name": "Coseat",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "macOS, Windows, Linux",
+            "url": "https://coseat.chat/",
+            "downloadUrl": "https://github.com/Xiaohei-dsy/coseat/releases/latest",
+            "softwareHelp": "https://github.com/Xiaohei-dsy/coseat",
+            "sameAs": ["https://github.com/Xiaohei-dsy/coseat"],
+            "image": "https://coseat.chat/assets/shots/eng-drawer-zh.webp",
+            "screenshot": "https://coseat.chat/assets/shots/eng-drawer-zh.webp",
+            "license": "https://opensource.org/licenses/MIT",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "description": "聊天优先的多 AI 助手群聊与项目开发工作台桌面应用，支持 Claude Code、Codex、Gemini、Grok 等本地 CLI、远程机器与云端机器人协同。"
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://coseat.chat/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "要钱吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Coseat 以 MIT 协议开源，桌面端免费下载使用。各家助手（Claude Code、Codex 等）沿用你原本的账号或订阅计费。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "一定要登录吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "不用。纯本地群聊、本机助手和「项目」开发工作台（Worktree、终端、Diff 审阅）都无需登录即可使用。登录账号后可解锁好友私聊、人机云端协作群与内置托管智能路由。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "我的代码会被上传吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "本机助手与项目工作台完全在你的电脑上运行，代码留在本地；本地单人群升级为云端协作群时，历史消息也不会上传，且宿主机本地目录绝不向他人暴露。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Windows 和 Linux 呢？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "安装包在 GitHub Releases。目前 macOS 版体验最完整。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Apple Silicon 还是 Intel？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "点左上角苹果菜单 →「关于本机」，芯片一栏写着 Apple M 系列就选 Apple Silicon，写着 Intel 就选 Intel 版。"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
     <link
       rel="preload"
       href="/assets/fonts/literata-700-latin.woff2"
@@ -40,7 +133,9 @@
           <span>Coseat</span>
         </a>
         <nav class="nav__links" aria-label="主导航" data-i18n-aria="navLabel">
-          <a href="#modes" data-i18n="nav.modes">怎么派活</a>
+          <a href="#modes" data-i18n="nav.modes">群聊派活</a>
+          <a href="#collab" data-i18n="nav.collab">人机同群</a>
+          <a href="#workbench" data-i18n="nav.workbench">项目工作台</a>
           <a href="#seats" data-i18n="nav.seats">接入助手</a>
           <a href="#safety" data-i18n="nav.safety">权限</a>
           <a href="#faq" data-i18n="nav.faq">常见问题</a>
@@ -61,7 +156,7 @@
               />
             </svg>
           </a>
-          <a class="btn btn--small" href="#download" data-i18n="nav.download">下载</a>
+          <a class="btn btn--small" href="#download" data-dl="nav" data-i18n="nav.download">下载</a>
         </div>
       </div>
     </header>
@@ -74,8 +169,9 @@
             把 AI 助手们<br />拉进同一个<span class="nw">群聊。</span>
           </h1>
           <p class="hero__lede" data-i18n-html="hero.lede">
-            Claude Code、Codex、Gemini、Grok……统统加为联系人。拉个群，说一句话，Coseat
-            判断该谁回答、按什么顺序接力，产物落进群共享文件夹。
+            Claude Code、Codex、Gemini、Grok
+            与同事同坐一桌。在群聊里一句话派活、顺序接力；需要亲自写代码时，随时切进完整的项目工作台——并行
+            Worktree、终端、Diff 审阅与内嵌浏览器全在同一个窗口。
           </p>
           <div class="dl" id="download">
             <a
@@ -101,19 +197,14 @@
                 >Intel 版</a
               >
               <span aria-hidden="true">·</span>
-              <a href="https://github.com/Xiaohei-dsy/coseat/releases" data-i18n="dl.others"
+              <a
+                data-dl="releases"
+                href="https://github.com/Xiaohei-dsy/coseat/releases"
+                data-i18n="dl.others"
                 >Windows / Linux</a
               >
-            </div>
-            <p class="dl__trust">
-              <svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 2.5 4.5 5.4v6.1c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10V5.4L12 2.5Zm-1.2 13.4-3.3-3.3 1.4-1.4 1.9 1.9 4.6-4.6 1.4 1.4-6 6Z"
-                />
-              </svg>
-              <span data-i18n="dl.trust">Developer ID 签名并经 Apple 公证 · macOS 13.4+</span>
               <span class="dl__ver" data-release-version hidden></span>
-            </p>
+            </div>
           </div>
         </div>
 
@@ -166,7 +257,7 @@
         </figure>
       </section>
 
-      <!-- CONTRAST -->
+      <!-- CONTRAST / TWO SPACES -->
       <section class="shift" aria-labelledby="shift-title">
         <h2 id="shift-title" class="display display--md" data-i18n-html="shift.title">
           大多数 AI 工具是<span class="strike">一个人对一个助手</span
@@ -174,8 +265,30 @@
         </h2>
         <p class="shift__body" data-i18n="shift.body">
           有人查资料，有人写代码，有人审代码，有人盯指标。Coseat
-          把这件事做成了一个你早就会用的东西：聊天软件。会话列表、通讯录、未读角标、引用回复、逐条已读、表情回应、群内话题，一样不少。
+          把聊天协作与深度开发装进同一个左侧导航栏——外层是你早就会用的群聊，里层是完整的工程工作台。
         </p>
+        <div class="pillars">
+          <div class="pillar">
+            <div class="pillar__head">
+              <h3 data-i18n="shift.p1Title">聊天与人机群聊</h3>
+              <span class="pillar__tag" data-i18n="shift.p1Meta">聊天 · 通讯录</span>
+            </div>
+            <p data-i18n="shift.p1Body">
+              飞书 /
+              微信式的会话列表、未读角标、引用回复、表情回应与多话题并行。拉本机、远程、云端助手和真实同事进同一个群，一句话派活、顺序接力。
+            </p>
+          </div>
+          <div class="pillar">
+            <div class="pillar__head">
+              <h3 data-i18n="shift.p2Title">项目开发工作台</h3>
+              <span class="pillar__tag" data-i18n="shift.p2Meta">项目 · 任务 · 自动化</span>
+            </div>
+            <p data-i18n="shift.p2Body">
+              多 Git Worktree 与普通文件夹并行开发、分屏终端与对话、Diff
+              逐行批注审阅、内嵌浏览器、SSH 远程主机、任务看板与定时自动化。
+            </p>
+          </div>
+        </div>
       </section>
 
       <!-- MODES -->
@@ -236,7 +349,7 @@
           </h2>
           <p data-i18n-html="relay.body">
             一条消息里同时 <code>@Codex</code> 和 <code>@Claude Code</code>，Coseat
-            会识别出依赖：先写补丁，再审代码。每一步的状态都写在消息下面，任何一位可以单独停下，不影响其他人。
+            会识别出依赖：先写补丁，再审代码。每一步的思考过程与工具调用都可折叠查看，任何一位可以单独停下，不影响其他人。
           </p>
           <ol class="relay__flow" aria-label="顺序接力示例" data-i18n-aria="relay.aria">
             <li>
@@ -321,13 +434,257 @@
         </figure>
       </section>
 
+      <!-- HUMAN + AI COLLAB & TOPICS -->
+      <section class="collab" id="collab" aria-labelledby="collab-title">
+        <div class="section-head">
+          <h2 id="collab-title" class="display display--md" data-i18n-html="collab.title">
+            不止和 AI 聊，<br />拉上同事一起<span class="nw">协作。</span>
+          </h2>
+          <p data-i18n="collab.body">
+            用邮箱、Coseat ID
+            或二维码加真实同事为好友。每个人都可以把自己的本地或云端助手带进同一个协作群，多话题并行不串台。
+          </p>
+        </div>
+        <div class="collab__grid">
+          <ul class="collab__list">
+            <li>
+              <h3 data-i18n="collab.f1Title">好友私聊与人机混合群</h3>
+              <p data-i18n="collab.f1Body">
+                1v1 实时私聊、群内引用回复、表情回应与云端文件库。同事在群里可直接 @
+                你授权共享的助手，助手也能在服务端权限边界内彼此转交与会诊（A2A）。
+              </p>
+            </li>
+            <li>
+              <h3 data-i18n="collab.f2Title">本地群原地升级，旧记录绝不上传</h3>
+              <p data-i18n="collab.f2Body">
+                单人群聊默认纯本地存储；中途邀请同事加入时原地软桥接升级为云端协作群，旧本地聊天自动留在只读分界线之上，新消息才开始云端同步。
+              </p>
+            </li>
+            <li>
+              <h3 data-i18n="collab.f3Title">群内多话题并行（Topics）</h3>
+              <p data-i18n="collab.f3Body">
+                同一个群拆出多个并行子话题，顶部横向话题条按话题独立计未读数与运行态，排查线上问题与规划下个迭代互不干扰。
+              </p>
+            </li>
+          </ul>
+
+          <figure
+            class="collab-card"
+            aria-label="人机混合协作群与多话题示意"
+            data-i18n-aria="collab.aria"
+          >
+            <div class="collab-card__top">
+              <span class="collab-card__name" data-i18n="collab.mockGroup">结算重构协作群</span>
+              <span class="collab-card__badge" data-i18n="collab.mockCloud"
+                >云端协作群 · 2 人 + 2 助手</span
+              >
+            </div>
+            <div class="topic-strip" aria-hidden="true">
+              <span class="topic-pill" data-i18n="collab.t1">主话题</span>
+              <span class="topic-pill topic-pill--on">
+                <span data-i18n="collab.t2">超时回滚排查</span>
+                <i>2</i>
+              </span>
+              <span class="topic-pill" data-i18n="collab.t3">灰度发布清单</span>
+            </div>
+            <div class="collab-card__body">
+              <div class="boundary">
+                <span data-i18n="collab.boundary"
+                  >以上为仅自己可见的本地记录，以下开始同步至协作群</span
+                >
+              </div>
+              <div class="cmsg">
+                <span
+                  class="avatar avatar--sm"
+                  style="--c: #6b4e9b"
+                  aria-hidden="true"
+                  data-i18n="collab.peerMono"
+                  >岚</span
+                >
+                <div class="cmsg__main">
+                  <div class="cmsg__who">
+                    <span data-i18n="collab.peerName">林岚</span>
+                    <small data-i18n="collab.peerRole">同事</small>
+                  </div>
+                  <div class="bubble" data-i18n-html="collab.m1">
+                    我把回滚脚本传进群文件库了，<span class="mention">@Codex</span>
+                    帮我按这个脚本跑一遍压测，结果同步给
+                    <span class="mention">@Claude Code</span> 看下边界。
+                  </div>
+                </div>
+              </div>
+              <div class="cmsg">
+                <span class="avatar avatar--sm" style="--c: var(--a-codex)" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="7.2"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    />
+                    <path
+                      d="M9.5 9.5 7 12l2.5 2.5m5-5L17 12l-2.5 2.5m-1.8-5.3-1.4 5.6"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <div class="cmsg__main">
+                  <div class="cmsg__who">
+                    Codex
+                    <small data-i18n="collab.owner1">你的本机助手 · 沙箱只读</small>
+                  </div>
+                  <div class="bubble" data-i18n="collab.m2">
+                    已在隔离沙箱同步群文件并完成 200 RPS 压测，报告已写入群文件库并转交 Claude Code
+                    复核。
+                  </div>
+                  <div class="file">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M6 2.5h8l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4a1.5 1.5 0 0 1 1-1.5Zm7.5 1.5v4.5H18"
+                      />
+                    </svg>
+                    <span>outbox/loadtest-200rps.md</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- PROJECTS WORKBENCH -->
+      <section class="wb" id="workbench" aria-labelledby="wb-title">
+        <div class="section-head">
+          <h2 id="wb-title" class="display display--md" data-i18n-html="wb.title">
+            聊完方案，<br />直接切进<span class="nw">项目工作台。</span>
+          </h2>
+          <p data-i18n="wb.body">
+            聊定方案后不必切去别的软件。完整的项目开发工作台就在左侧「项目」栏——并行 Git
+            Worktree、分屏终端、Diff 逐行批注、内嵌浏览器、任务与自动化全都在手边。
+          </p>
+        </div>
+
+        <div
+          class="wb__tabs"
+          role="tablist"
+          aria-label="项目工作台能力"
+          data-i18n-aria="wb.tablist"
+        >
+          <button
+            role="tab"
+            id="wb-tab-worktrees"
+            aria-selected="true"
+            aria-controls="wb-stage"
+            data-wb-tab="worktrees"
+            data-i18n="wb.t1"
+          >
+            并行 Worktree
+          </button>
+          <button
+            role="tab"
+            id="wb-tab-diff"
+            aria-selected="false"
+            aria-controls="wb-stage"
+            data-wb-tab="diff"
+            data-i18n="wb.t2"
+          >
+            Diff 逐行批注
+          </button>
+          <button
+            role="tab"
+            id="wb-tab-split"
+            aria-selected="false"
+            aria-controls="wb-stage"
+            data-wb-tab="split"
+            data-i18n="wb.t3"
+          >
+            分屏与内嵌浏览器
+          </button>
+          <button
+            role="tab"
+            id="wb-tab-ops"
+            aria-selected="false"
+            aria-controls="wb-stage"
+            data-wb-tab="ops"
+            data-i18n="wb.t4"
+          >
+            任务、自动化与 CLI
+          </button>
+        </div>
+
+        <div class="wb__wrap">
+          <div class="wb-frame">
+            <div class="wb-frame__bar">
+              <div class="wb-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span class="wb-frame__title" data-wb-title>Coseat — 项目工作台</span>
+            </div>
+            <div class="wb-frame__body">
+              <aside class="wb-rail" aria-hidden="true">
+                <span class="wb-rail__item" data-i18n="wb.railChat">聊天</span>
+                <span class="wb-rail__item" data-i18n="wb.railContacts">通讯录</span>
+                <span
+                  class="wb-rail__item wb-rail__item--on"
+                  data-wb-rail="projects"
+                  data-i18n="wb.railProjects"
+                  >项目</span
+                >
+                <span class="wb-rail__item" data-wb-rail="tasks" data-i18n="wb.railTasks"
+                  >任务</span
+                >
+                <span class="wb-rail__item" data-wb-rail="automations" data-i18n="wb.railAuto"
+                  >自动化</span
+                >
+              </aside>
+              <div class="wb-stage" id="wb-stage" role="tabpanel" data-wb-stage></div>
+            </div>
+            <div class="wb-frame__foot" data-wb-caption></div>
+          </div>
+        </div>
+
+        <ul class="wb-extras">
+          <li>
+            <h3 data-i18n="wb.e1Title">普通文件夹也一视同仁</h3>
+            <p data-i18n="wb.e1Body">
+              不强制要求 Git 仓库。任何本地目录都可以直接作为项目工作区打开并分配给助手。
+            </p>
+          </li>
+          <li>
+            <h3 data-i18n="wb.e2Title">SSH 远程主机原生接入</h3>
+            <p data-i18n="wb.e2Body">
+              在本地工作台直接连上远端 Linux / Mac 开发机跑终端与 Agent，代码和算力留在服务器。
+            </p>
+          </li>
+          <li>
+            <h3 data-i18n="wb.e3Title">原生终端与对话双视图</h3>
+            <p data-i18n="wb.e3Body">
+              既可以开完整 PTY 终端直接交互，也可以用结构化对话流查看工具调用、思考与产物。
+            </p>
+          </li>
+          <li>
+            <h3 data-i18n="wb.e4Title">内置 coseat 命令行</h3>
+            <p data-i18n-html="wb.e4Body">
+              安装 <code>coseat</code> CLI 后，可从脚本或助手内部直接建
+              Worktree、发终端命令、控内置浏览器。
+            </p>
+          </li>
+        </ul>
+      </section>
+
       <!-- SEATS -->
       <section class="seatmap" id="seats" aria-labelledby="seats-title">
         <div class="section-head">
           <h2 id="seats-title" class="display display--md" data-i18n-html="seats.title">
             本机、远程、<span class="nw">云端，</span><br />同坐一桌。
           </h2>
-          <p data-i18n="seats.body">助手在哪儿跑都行。接进来之后，它们在群里就是同事。</p>
+          <p data-i18n="seats.body">
+            助手在哪儿跑都行。接进来之后，在群聊和项目工作台里都能直接调用。
+          </p>
         </div>
         <div class="seatmap__rows">
           <div class="seatrow">
@@ -393,6 +750,23 @@
             </ul>
           </div>
         </div>
+
+        <figure class="window seatmap__shot">
+          <div class="window__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img
+            data-shot="hub"
+            src="/assets/shots/hub-zh.webp"
+            width="1600"
+            height="1000"
+            loading="lazy"
+            alt="接入助手面板：显示 22 种本地 CLI 助手的就绪与安装状态"
+            data-i18n-alt="shot.hub"
+          />
+          <figcaption data-i18n="seats.hubCap">
+            统一接入中心：自动探测本机 CLI
+            就绪状态，未安装的助手一键安装，远程与云端助手凭配对码接入。
+          </figcaption>
+        </figure>
       </section>
 
       <!-- SAFETY -->
@@ -435,76 +809,6 @@
         </div>
       </section>
 
-      <!-- GALLERY -->
-      <section class="gallery" aria-labelledby="gallery-title">
-        <div class="section-head">
-          <h2 id="gallery-title" class="display display--md" data-i18n="gallery.title">
-            打开就有三个示例群。
-          </h2>
-          <p data-i18n="gallery.body">
-            首次启动无需登录、无需绑定 Git 仓库。先看看一群助手怎么干活，再拉你自己的群。
-          </p>
-        </div>
-        <div
-          class="gallery__tabs"
-          role="tablist"
-          aria-label="界面截图"
-          data-i18n-aria="gallery.tablist"
-        >
-          <button
-            role="tab"
-            aria-selected="true"
-            aria-controls="gallery-view"
-            data-shot-tab="ecommerce"
-            data-i18n="gallery.t1"
-          >
-            网店选品
-          </button>
-          <button
-            role="tab"
-            aria-selected="false"
-            aria-controls="gallery-view"
-            data-shot-tab="stock"
-            data-i18n="gallery.t2"
-          >
-            股票分析
-          </button>
-          <button
-            role="tab"
-            aria-selected="false"
-            aria-controls="gallery-view"
-            data-shot-tab="eng-drawer"
-            data-i18n="gallery.t3"
-          >
-            线上故障
-          </button>
-          <button
-            role="tab"
-            aria-selected="false"
-            aria-controls="gallery-view"
-            data-shot-tab="hub"
-            data-i18n="gallery.t4"
-          >
-            接入中心
-          </button>
-        </div>
-        <figure class="window gallery__view" id="gallery-view" role="tabpanel">
-          <div class="window__bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img
-            data-gallery-img
-            src="/assets/shots/ecommerce-zh.webp"
-            width="1600"
-            height="1000"
-            loading="lazy"
-            alt=""
-          />
-          <figcaption data-gallery-cap></figcaption>
-        </figure>
-        <p class="workbench" data-i18n-html="gallery.workbench">
-          需要亲自上手？一键切到完整的开发者工作台：终端、Worktree、编辑器、Diff 审阅都还在。
-        </p>
-      </section>
-
       <!-- FAQ -->
       <section class="faq" id="faq" aria-labelledby="faq-title">
         <h2 id="faq-title" class="display display--md" data-i18n="faq.title">常见问题</h2>
@@ -513,29 +817,20 @@
             <summary data-i18n="faq.q1">要钱吗？</summary>
             <p data-i18n-html="faq.a1">
               Coseat 以 MIT 协议开源，桌面端免费下载使用。各家助手（Claude Code、Codex
-              等）按它们自己的方式计费。
+              等）沿用你原本的账号或订阅计费。
             </p>
           </details>
           <details>
             <summary data-i18n="faq.q2">一定要登录吗？</summary>
             <p data-i18n="faq.a2">
-              不用。首次启动无需登录，本机助手直接可用。登录后可以使用内置的托管智能路由和云端协作功能。
+              不用。纯本地群聊、本机助手和「项目」开发工作台（Worktree、终端、Diff
+              审阅）都无需登录即可使用。登录账号后可解锁好友私聊、人机云端协作群与内置托管智能路由。
             </p>
           </details>
           <details>
             <summary data-i18n="faq.q3">我的代码会被上传吗？</summary>
             <p data-i18n="faq.a3">
-              本机 CLI
-              助手在你的电脑上运行，文件留在本地。只有你主动接入的远程或云端助手，才会在你授予的权限范围内访问群共享文件夹。
-            </p>
-          </details>
-          <details>
-            <summary data-i18n="faq.q4">和 Orca 是什么关系？</summary>
-            <p data-i18n-html="faq.a4">
-              Coseat 基于
-              <a href="https://github.com/stablyai/orca" rel="noopener">Orca</a>
-              二次开发，保留了它的多 Agent 运行时、终端与 Worktree
-              能力，在上面做了聊天优先的协作层。两者使用不同的应用标识，可以同时安装。
+              本机助手与项目工作台完全在你的电脑上运行，代码留在本地；本地单人群升级为云端协作群时，历史消息也不会上传，且宿主机本地目录绝不向他人暴露。
             </p>
           </details>
           <details>
@@ -583,7 +878,12 @@
             >Intel 芯片版</a
           >
           <span aria-hidden="true">·</span>
-          <a href="https://github.com/Xiaohei-dsy/coseat/releases" data-i18n="dl.all">所有版本</a>
+          <a
+            data-dl="releases"
+            href="https://github.com/Xiaohei-dsy/coseat/releases"
+            data-i18n="dl.all"
+            >所有版本</a
+          >
         </p>
       </section>
     </main>
@@ -591,13 +891,55 @@
     <footer class="foot">
       <div class="foot__inner">
         <span>© 2026 Coseat</span>
-        <span data-i18n-html="foot.credit"
-          >基于 <a href="https://github.com/stablyai/orca" rel="noopener">Orca</a> · MIT
-          License</span
-        >
+        <span data-i18n="foot.credit">MIT License</span>
         <a href="https://github.com/Xiaohei-dsy/coseat" rel="noopener">GitHub</a>
       </div>
     </footer>
+
+    <dialog class="modal" id="review-dialog" aria-labelledby="review-dialog-title">
+      <div class="modal__box">
+        <div class="modal__head">
+          <img src="/assets/icon-256.png" alt="" width="36" height="36" />
+          <button
+            class="modal__close"
+            type="button"
+            data-modal-close
+            aria-label="关闭弹窗"
+            data-i18n-aria="modal.close"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M6 6l12 12M18 6 6 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <h2 id="review-dialog-title" class="modal__title" data-i18n="modal.title">
+          安装包正在 Apple 审核中
+        </h2>
+        <p class="modal__body" data-i18n="modal.body">
+          正式安装包正在等待 Apple 审核，通过后会第一时间开放下载。现在可以先去 GitHub
+          查看源码，或按仓库说明从源码本地运行体验。
+        </p>
+        <div class="modal__actions">
+          <a
+            class="btn btn--primary"
+            href="https://github.com/Xiaohei-dsy/coseat"
+            target="_blank"
+            rel="noopener"
+            data-i18n="modal.github"
+            >查看 GitHub 源码</a
+          >
+          <button class="btn btn--ghost" type="button" data-modal-close data-i18n="modal.ok">
+            知道了
+          </button>
+        </div>
+      </div>
+    </dialog>
 
     <script src="/main.js" defer></script>
   </body>

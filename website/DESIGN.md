@@ -37,6 +37,6 @@ Warm, chat-first paper-and-ink editorial system built to contrast with dark term
 ## Components & Rhythm
 
 - **First viewport**: Split grid (`5fr / 6fr`) with serif display headline + macOS Developer ID download CTA on the left, live seeded multi-assistant group chat demonstration on the right.
-- **Band cadence**: Paper (`hero`, `shift`) → Warm tan (`modes`) → Paper (`relay`, `seats`) → Deep night (`safety` 4-step ascending permission ladder) → Paper (`gallery`, `faq`) → Deep night (`close`, `footer`).
+- **Band cadence**: Paper (`hero`, `shift` with two-space pillar split) → Warm tan (`modes`) → Paper (`relay`) → Warm tan (`collab` human+AI groups & topics) → Deep night (`workbench` interactive Projects / Orca developer mode) → Paper (`seats` + unified Assistant Hub screenshot) → Deep night (`safety` 4-step ascending permission ladder) → Paper (`faq`) → Deep night (`close`, `footer`).
 - **Elevation**: Soft directional neutral shadows (`--shadow`, `--shadow-lg`) without simultaneous outer borders on elevated cards.
 - **Accessibility**: WCAG AA contrast across all states, skip link, keyboard arrow navigation on tablists (`modes`, `gallery`), and `prefers-reduced-motion: reduce` static fallback for the chat animation.

@@ -51,4 +51,4 @@ www.coseat.chat {
 - Intel：`https://github.com/Xiaohei-dsy/coseat/releases/latest/download/coseat-macos-x64.dmg`
 - 其他平台：`https://github.com/Xiaohei-dsy/coseat/releases`
 
-同时会在客户端异步请求 GitHub Releases API，在「Developer ID 签名并经 Apple 公证」一行后自动展示最新版本号标签。
+同时会在客户端异步请求 GitHub Releases API，在下载区域自动展示最新版本号标签。

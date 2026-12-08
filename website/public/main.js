@@ -2,6 +2,7 @@
   const REPO = 'Xiaohei-dsy/coseat'
   const DL = `https://github.com/${REPO}/releases/latest/download/`
   const RELEASES = `https://github.com/${REPO}/releases`
+  const DOWNLOAD_PENDING_APPLE_REVIEW = true
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const MARK = {
@@ -35,18 +36,19 @@
     skip: 'Skip to content',
     navLabel: 'Main',
     'nav.modes': 'Routing',
+    'nav.collab': 'Team chat',
+    'nav.workbench': 'Projects',
     'nav.seats': 'Assistants',
     'nav.safety': 'Permissions',
     'nav.faq': 'FAQ',
     'nav.download': 'Download',
     'hero.title': 'All your AI assistants,<br />one group chat.',
     'hero.lede':
-      'Add Claude Code, Codex, Gemini, Grok and more as contacts. Start a group, say one sentence, and Coseat decides who answers and in what order, then drops the results into the group’s shared folder.',
+      'Put Claude Code, Codex, Gemini, Grok and teammates at one table. Delegate and relay work in chat, and switch to the full Projects workbench anytime — parallel worktrees, terminals, diff review and an embedded browser in the same window.',
     'dl.primary': 'Download for macOS',
     'dl.arch': 'Apple Silicon',
     'dl.intel': 'Intel',
     'dl.others': 'Windows / Linux',
-    'dl.trust': 'Signed with Developer ID and notarized by Apple · macOS 13.4+',
     'dl.intelLong': 'Intel Mac version',
     'dl.all': 'All releases',
     'chat.aria': 'Coseat group chat demo (example conversation)',
@@ -59,7 +61,15 @@
     'shift.title':
       'Most AI tools are <span class="strike">one person, one assistant</span>.<br />Real work needs a crew.',
     'shift.body':
-      'Someone researches, someone writes the code, someone reviews it, someone watches the metrics. Coseat turns that into something you already know how to use: a chat app. Conversation list, contacts, unread badges, quoted replies, read receipts, reactions, threads. All of it.',
+      'Someone researches, someone writes the code, someone reviews it, someone watches the metrics. Coseat puts group collaboration and deep hands-on coding on the same left rail — chat on the outside, a full engineering workbench inside.',
+    'shift.p1Title': 'Chat & human-AI groups',
+    'shift.p1Meta': 'Chats · Contacts',
+    'shift.p1Body':
+      'Conversation list, unread badges, quoted replies, reactions and parallel topics. Pull local, remote and cloud assistants together with human teammates, and hand off work in one sentence.',
+    'shift.p2Title': 'Projects workbench',
+    'shift.p2Meta': 'Projects · Tasks · Automations',
+    'shift.p2Body':
+      'Parallel Git worktrees and plain folder workspaces, split terminals and structured chats, inline diff annotations, embedded browser, SSH remote hosts, tasks and scheduled automations.',
     'modes.title': 'Say it plainly. Coseat hands out the work.',
     'modes.body':
       'Every group has a reply mode. The same message gets a different response in each.',
@@ -69,16 +79,68 @@
     'modes.smart': 'Smart routing',
     'relay.title': '@ two assistants,<br />get the order right.',
     'relay.body':
-      'Mention <code>@Codex</code> and <code>@Claude Code</code> in one message and Coseat spots the dependency: patch first, review second. Each step’s status sits under the message, and you can stop any one assistant without stopping the rest.',
+      'Mention <code>@Codex</code> and <code>@Claude Code</code> in one message and Coseat spots the dependency: patch first, review second. Thinking traces and tool calls fold cleanly under each reply, and you can stop any one assistant without stopping the rest.',
     'relay.aria': 'Sequential relay example',
     'relay.s1': '“Have Claude review it when done”',
     'relay.s2': 'Codex writes the patch and concurrency tests',
     'relay.s3': 'Claude Code picks it up for review',
     'shot.eng':
       'A sequential relay status line reads Codex ✓ → Claude Code ✓, with the group details drawer open',
+    'collab.title': 'Not just solo with AI.<br />Bring your <span class="nw">teammates.</span>',
+    'collab.body':
+      'Add colleagues by email, Coseat ID or QR card. Everyone can bring their own local or cloud assistants into the same collaborative group, with parallel topics that never cross wires.',
+    'collab.f1Title': 'Direct messages & hybrid human-AI groups',
+    'collab.f1Body':
+      'Real-time 1v1 DMs, quoted replies, reactions and shared cloud files. Teammates can @-mention assistants you authorize, and assistants can hand off or consult each other (A2A) within server-enforced guardrails.',
+    'collab.f2Title': 'In-place upgrade with zero history uploaded',
+    'collab.f2Body':
+      'Solo groups stay purely local. Invite a colleague later and Coseat upgrades the room in place: old local messages remain behind a read-only divider and are never uploaded.',
+    'collab.f3Title': 'Parallel group topics',
+    'collab.f3Body':
+      'Split one group into multiple topics with an adaptive top strip tracking independent unread counts and live run states per topic.',
+    'collab.aria': 'Hybrid human and AI collaboration group preview',
+    'collab.mockGroup': 'Checkout refactor crew',
+    'collab.mockCloud': 'Cloud group · 2 humans + 2 bots',
+    'collab.t1': 'Main',
+    'collab.t2': 'Timeout rollback',
+    'collab.t3': 'Canary checklist',
+    'collab.boundary': 'Local-only history above · cloud sync starts below',
+    'collab.peerMono': 'L',
+    'collab.peerName': 'Lin Lan',
+    'collab.peerRole': 'Teammate',
+    'collab.m1':
+      'Uploaded the rollback script to group files. <span class="mention">@Codex</span> run the load test against it and hand results to <span class="mention">@Claude Code</span> for edge-case review.',
+    'collab.owner1': 'Your local bot · read-only sandbox',
+    'collab.m2':
+      'Synced group files into an isolated sandbox and finished the 200 RPS run. Report uploaded to group files and handed to Claude Code.',
+    'wb.title': 'Done discussing?<br />Step straight into <span class="nw">Projects.</span>',
+    'wb.body':
+      'No switching apps when it’s time to ship code. The full developer workspace lives right under Projects on the left rail — parallel Git worktrees, split terminals, inline diff annotations, embedded browser, tasks and automations.',
+    'wb.tablist': 'Projects workbench capabilities',
+    'wb.t1': 'Parallel worktrees',
+    'wb.t2': 'Inline diff review',
+    'wb.t3': 'Split panes & browser',
+    'wb.t4': 'Tasks, automations & CLI',
+    'wb.railChat': 'Chats',
+    'wb.railContacts': 'Contacts',
+    'wb.railProjects': 'Projects',
+    'wb.railTasks': 'Tasks',
+    'wb.railAuto': 'Auto',
+    'wb.e1Title': 'Plain folders welcome',
+    'wb.e1Body':
+      'Git isn’t required. Open any local directory as a project workspace and assign agents directly.',
+    'wb.e2Title': 'Native SSH remote hosts',
+    'wb.e2Body':
+      'Connect your local workbench straight to remote Linux or Mac boxes — compute stays remote, IDE stays local.',
+    'wb.e3Title': 'Terminals & structured chat',
+    'wb.e3Body':
+      'Run full native PTY terminals side by side with structured agent conversations showing tools and outputs.',
+    'wb.e4Title': 'Built-in coseat CLI',
+    'wb.e4Body':
+      'Control worktrees, terminals, chats and the embedded browser from scripts or agents via <code>coseat</code>.',
     'seats.title': 'Local, remote and cloud,<br />at one table.',
     'seats.body':
-      'It doesn’t matter where an assistant runs. Once it’s in, it’s a teammate in the group.',
+      'It doesn’t matter where an assistant runs. Once connected, it works in both group chats and the Projects workbench.',
     'seats.local': 'Local CLIs',
     'seats.localHow':
       'The hub detects 22 CLI assistants on your machine and installs missing ones in one click.',
@@ -93,6 +155,10 @@
     'seats.flowHow':
       'A standard <code>/api/v1/*</code> gateway protocol with a <code>/skill.md</code> guide. Any HTTP service can take a seat.',
     'seats.any': 'Any webhook / SSE',
+    'shot.hub':
+      'Add Assistant panel showing the ready and install state of 22 local CLI assistants',
+    'seats.hubCap':
+      'Unified Assistant Hub: auto-detects 22 local CLIs, installs missing ones in one click, and pairs remote or cloud bots by code.',
     'safety.title': 'One shared folder per group. One key per assistant.',
     'safety.body':
       'Each group’s shared folder is isolated, and you can link any local project, Git or not. Access is granted per group × assistant.',
@@ -105,29 +171,16 @@
     'safety.b2': 'symlink escape',
     'safety.b3': 'secrets',
     'safety.b4': 'private keys',
-    'gallery.title': 'Three example groups, ready on first launch.',
-    'gallery.body':
-      'No sign-in, no Git repo needed. Watch a crew of assistants work first, then start your own group.',
-    'gallery.tablist': 'Screenshots',
-    'gallery.t1': 'E-commerce',
-    'gallery.t2': 'Stock analysis',
-    'gallery.t3': 'Incident',
-    'gallery.t4': 'Assistant hub',
-    'gallery.workbench':
-      'Want to take the wheel? Switch to the full developer workbench in one keystroke. Terminals, worktrees, the editor and diff review are all still there.',
     'faq.title': 'Questions',
     'faq.q1': 'Is it free?',
     'faq.a1':
-      'Coseat is open source under the MIT license and the desktop app is free. Each assistant (Claude Code, Codex and so on) bills the way it normally does.',
+      'Coseat is open source under the MIT license and the desktop app is free. Each assistant (Claude Code, Codex and so on) uses your existing account or billing.',
     'faq.q2': 'Do I have to sign in?',
     'faq.a2':
-      'No. Local assistants work on first launch without an account. Signing in unlocks hosted smart routing and cloud collaboration.',
+      'No. Local group chats, local CLI assistants and the Projects workbench (worktrees, terminals, diff review) all work without an account. Signing in unlocks friends, hybrid human-AI cloud groups and hosted smart routing.',
     'faq.q3': 'Does my code get uploaded?',
     'faq.a3':
-      'Local CLI assistants run on your machine and files stay local. Only remote or cloud assistants you connect can reach the group’s shared folder, and only within the permission you grant.',
-    'faq.q4': 'How does it relate to Orca?',
-    'faq.a4':
-      'Coseat is built on <a href="https://github.com/stablyai/orca" rel="noopener">Orca</a>, keeping its multi-agent runtime, terminals and worktrees, and adds a chat-first collaboration layer on top. The two use different app IDs and can be installed side by side.',
+      'Local assistants and the Projects workbench run entirely on your machine. Even when upgrading a local group to a cloud group, local history is never uploaded and host project directories are never exposed to others.',
     'faq.q5': 'What about Windows and Linux?',
     'faq.a5':
       'Installers are on <a href="https://github.com/Xiaohei-dsy/coseat/releases" rel="noopener">GitHub Releases</a>. The macOS version is the most complete today.',
@@ -135,8 +188,13 @@
     'faq.a6':
       'Open the Apple menu → About This Mac. If the chip says Apple M-series, pick Apple Silicon; if it says Intel, pick the Intel version.',
     'close.title': 'Save your assistants a seat.',
-    'foot.credit':
-      'Built on <a href="https://github.com/stablyai/orca" rel="noopener">Orca</a> · MIT License'
+    'foot.credit': 'MIT License',
+    'modal.close': 'Close dialog',
+    'modal.title': 'Installer is pending Apple review',
+    'modal.body':
+      'The official installer is currently awaiting Apple review and will be available for download as soon as approval clears. In the meantime, you can explore the source code on GitHub or build it locally.',
+    'modal.github': 'View source on GitHub',
+    'modal.ok': 'Got it'
   }
 
   const CHAT = {
@@ -292,42 +350,316 @@
     }
   }
 
-  const SHOTS = {
+  const WB = {
     zh: {
-      ecommerce: [
-        '网店选品团队：智能路由把需求分给 Grok（社媒舆情）、Gemini（搜索趋势）和 Claude Code（竞品定价）',
-        '网店选品团队示例群：智能路由将需求分派给 Grok、Gemini 和 Claude Code'
-      ],
-      stock: [
-        '股票分析小组：Gemini 读财报，Grok 看情绪，Codex 跑数据出图',
-        '股票分析小组示例：Gemini 梳理财报，Grok 汇总社区情绪，Codex 出图'
-      ],
-      'eng-drawer': [
-        '支付网关线上攻坚：Codex 写补丁、Claude Code 接力审代码，右侧是群成员与共享文件',
-        '顺序接力状态行显示 Codex ✓ → Claude Code ✓，右侧为群详情抽屉'
-      ],
-      hub: [
-        '统一接入中心：自动探测本机 CLI，未安装的一键安装',
-        '接入助手面板：显示 22 种本地 CLI 助手的就绪与安装状态'
-      ]
+      worktrees: {
+        rail: 'projects',
+        title: 'Coseat — 项目 · 并行 Git Worktree',
+        caption:
+          '每个任务独立一棵真实 Git Worktree（也支持普通文件夹与 SSH 远程主机），多位助手在不同分支并发改代码，互不冲突、无需反复 git stash。',
+        html: `
+          <div class="wb-split">
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>工作区</span><span class="wb-chip">3 棵并行</span></div>
+              <ul class="wb-tree">
+                <li class="wb-tree__group">Local Mac · acme-checkout</li>
+                <li class="wb-tree__row wb-tree__row--on"><span>feat/checkout-tx</span><span class="wb-tree__meta">Claude Code · 运行中</span></li>
+                <li class="wb-tree__row"><span>fix/idempotency-idx</span><span class="wb-tree__meta">Codex · 18/18 通过</span></li>
+                <li class="wb-tree__row"><span>main</span><span class="wb-tree__meta">干净</span></li>
+                <li class="wb-tree__group">普通文件夹（非 Git）</li>
+                <li class="wb-tree__row"><span>~/ops-runbooks</span><span class="wb-tree__meta">Gemini · 只读</span></li>
+                <li class="wb-tree__group">SSH · sg-build-01.internal</li>
+                <li class="wb-tree__row"><span>payment-worker</span><span class="wb-tree__meta">远程终端已连</span></li>
+              </ul>
+            </div>
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>feat/checkout-tx · Claude Code</span><span class="wb-chip wb-chip--ok">隔离目录</span></div>
+              <div class="wb-log">
+                <div class="wb-log__item">
+                  正在独立 Worktree 拆分事务与外部风控 RPC 调用…
+                  <small>路径：~/.coseat/worktrees/acme-checkout/feat-checkout-tx</small>
+                </div>
+                <div class="wb-log__item">
+                  改动 3 个文件（+64 / -19），未影响同仓库的 fix/idempotency-idx 与 main
+                  <small>可直接 cd 进入该目录执行任何原生 git 命令</small>
+                </div>
+                <div class="wb-log__item">
+                  PR #418 已就绪 · CI 绿色 · 可一键切换 Diff 批注审阅
+                  <small>branch: feat/checkout-tx → main</small>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      diff: {
+        rail: 'projects',
+        title: 'Coseat — 项目 · Diff 逐行批注审阅',
+        caption:
+          '像评审同事的 PR 一样审阅 AI 改动：点击任意代码行留下批注，一键发回给当前助手直接返工，同时内置 Git 提交与 PR 状态。',
+        html: `
+          <div class="wb-split wb-split--even">
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>src/checkout/tx.ts (diff)</span><span class="wb-chip">1 条批注</span></div>
+              <div>
+                <div class="wb-diff-line"><b>24</b>  const risk = await fraudClient.score(payload)</div>
+                <div class="wb-diff-line wb-diff-line--del"><b>25</b>- if (!risk.ok) return rollback()</div>
+                <div class="wb-diff-line wb-diff-line--add"><b>26</b>+ if (risk.decision === 'reject') {</div>
+                <div class="wb-diff-line wb-diff-line--add"><b>27</b>+   throw new RiskRejectedError(risk.reason)</div>
+                <div class="wb-diff-line wb-diff-line--add"><b>28</b>+ }</div>
+              </div>
+              <div class="wb-note">
+                <strong>批注第 27 行 · 已发送给 Codex</strong>
+                补充超时（800ms）兜底分支，并加一条幂等键重复提交的并发回滚单测。
+              </div>
+            </div>
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>Codex · 响应批注</span><span class="wb-chip wb-chip--ok">已更新</span></div>
+              <div class="wb-log">
+                <div class="wb-log__item">
+                  收到第 27 行批注，已为 fraudClient.score 增加 800ms 超时与降级处理。
+                  <small>Edited src/checkout/tx.ts (+14 -3)</small>
+                </div>
+                <div class="wb-log__item">
+                  新增并发重试与超时回滚用例，全部通过。
+                  <small>pnpm test tests/order-idempotency.test.ts · 18/18 passed</small>
+                </div>
+                <div class="wb-log__item">
+                  已准备好暂存并提交至当前 Worktree 分支。
+                  <small>git diff --stat · 2 files changed</small>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      split: {
+        rail: 'projects',
+        title: 'Coseat — 项目 · 任意分屏与内嵌浏览器',
+        caption:
+          '终端、代码编辑器、Agent 对话与内嵌浏览器在同一窗口自由分屏；在内置浏览器里直接点选 DOM 元素发给助手改页面。',
+        html: `
+          <div class="wb-split wb-split--even">
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>分屏终端 · PTY</span><span class="wb-chip wb-chip--ok">vite :5173</span></div>
+              <pre class="wb-code">$ pnpm dev
+  ➜  Local:   http://localhost:5173/
+
+$ pnpm test checkout.spec.ts
+  ✓ idempotent retry keeps single charge (42ms)
+  ✓ timeout releases db connection (19ms)</pre>
+              <div class="wb-pane__head"><span>编辑器 · CheckoutButton.tsx</span><span class="wb-chip">TSX</span></div>
+              <pre class="wb-code">&lt;button className="pay-cta" disabled={pending}&gt;
+  {pending ? '处理中…' : '确认支付'}
+&lt;/button&gt;</pre>
+            </div>
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>内嵌浏览器 · 设计点选</span><span class="wb-chip">已选中元素</span></div>
+              <div class="wb-browser">
+                <div class="wb-browser__url">http://localhost:5173/checkout</div>
+                <div class="wb-browser__canvas">
+                  <span class="wb-browser__sel">&lt;button.pay-cta&gt; · 148 × 44px</span>
+                  <span class="wb-browser__btn">确认支付</span>
+                </div>
+              </div>
+              <div class="wb-note">
+                <strong>直接发给 Claude Code</strong>
+                选中按钮处于 pending 状态时显示加载微动效并锁定防连点。
+              </div>
+            </div>
+          </div>`
+      },
+      ops: {
+        rail: 'tasks',
+        title: 'Coseat — 任务、自动化与 coseat CLI',
+        caption:
+          '同步 GitHub / Linear 任务一键开 Worktree 派发给助手；配置定时自动化巡检，并用 coseat CLI 从终端操控工作区与内置浏览器。',
+        html: `
+          <div class="wb-split wb-split--even">
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>任务与定时自动化</span><span class="wb-chip">GitHub · Cron</span></div>
+              <div class="wb-log">
+                <div class="wb-log__item">
+                  #412 结账重试偶发 504 · 已派发至 feat/checkout-tx
+                  <small>来源：GitHub Issues · 负责人：Codex</small>
+                </div>
+                <div class="wb-log__item">
+                  每日 09:00 · 汇总未合并 PR 与高危依赖提醒
+                  <small>自动化定时任务 · 结果推送至群聊</small>
+                </div>
+                <div class="wb-log__item">
+                  每周一 10:00 · 清理已合并的旧 Git Worktree
+                  <small>自动化定时任务 · 上次执行正常</small>
+                </div>
+              </div>
+            </div>
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>coseat 命令行</span><span class="wb-chip wb-chip--ok">CLI</span></div>
+              <pre class="wb-code"># 新建隔离 Worktree 并拉起助手
+$ coseat worktree create fix/retry-timeout
+
+# 向指定终端发命令并等待结果
+$ coseat terminal send --id t2 "pnpm test"
+
+# 打开内嵌浏览器并截屏校验
+$ coseat browser open http://localhost:5173
+$ coseat browser shot --out verify.png</pre>
+            </div>
+          </div>`
+      }
     },
     en: {
-      ecommerce: [
-        'E-commerce team: smart routing splits the ask between Grok (social), Gemini (search trends) and Claude Code (pricing)',
-        'E-commerce Team example: smart routing dispatches a request to Grok, Gemini, and Claude Code'
-      ],
-      stock: [
-        'Stock analysis team: Gemini reads earnings, Grok tracks sentiment, Codex runs the numbers',
-        'Stock Analysis Team example: Gemini reviews earnings, Grok sums up sentiment, Codex charts the data'
-      ],
-      'eng-drawer': [
-        'Payment incident: Codex patches, Claude Code reviews; members and shared files on the right',
-        'A sequential relay status line reads Codex ✓ → Claude Code ✓, with the group details drawer open'
-      ],
-      hub: [
-        'Assistant hub: detects local CLIs and installs missing ones in one click',
-        'Add Assistant panel showing the ready and install state of 22 local CLI assistants'
-      ]
+      worktrees: {
+        rail: 'projects',
+        title: 'Coseat — Projects · Parallel Git Worktrees',
+        caption:
+          'Every task gets its own real Git worktree (plus plain folders and SSH remote hosts). Run multiple agents across branches simultaneously without stashing or clobbering files.',
+        html: `
+          <div class="wb-split">
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>Workspaces</span><span class="wb-chip">3 parallel</span></div>
+              <ul class="wb-tree">
+                <li class="wb-tree__group">Local Mac · acme-checkout</li>
+                <li class="wb-tree__row wb-tree__row--on"><span>feat/checkout-tx</span><span class="wb-tree__meta">Claude Code · running</span></li>
+                <li class="wb-tree__row"><span>fix/idempotency-idx</span><span class="wb-tree__meta">Codex · 18/18 pass</span></li>
+                <li class="wb-tree__row"><span>main</span><span class="wb-tree__meta">clean</span></li>
+                <li class="wb-tree__group">Plain folder (non-Git)</li>
+                <li class="wb-tree__row"><span>~/ops-runbooks</span><span class="wb-tree__meta">Gemini · readonly</span></li>
+                <li class="wb-tree__group">SSH · sg-build-01.internal</li>
+                <li class="wb-tree__row"><span>payment-worker</span><span class="wb-tree__meta">remote ready</span></li>
+              </ul>
+            </div>
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>feat/checkout-tx · Claude Code</span><span class="wb-chip wb-chip--ok">Isolated</span></div>
+              <div class="wb-log">
+                <div class="wb-log__item">
+                  Splitting external fraud RPC out of the DB transaction in its own worktree…
+                  <small>Path: ~/.coseat/worktrees/acme-checkout/feat-checkout-tx</small>
+                </div>
+                <div class="wb-log__item">
+                  3 files changed (+64 / -19) — fix/idempotency-idx and main stay untouched
+                  <small>Standard Git worktree: cd in and run plain git anytime</small>
+                </div>
+                <div class="wb-log__item">
+                  PR #418 ready · CI green · one click to inline diff review
+                  <small>branch: feat/checkout-tx → main</small>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      diff: {
+        rail: 'projects',
+        title: 'Coseat — Projects · Inline Diff Annotations',
+        caption:
+          'Review AI changes like a real code review: pin comments to any diff line and send them straight back to the agent, with Git commits and PR status built in.',
+        html: `
+          <div class="wb-split wb-split--even">
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>src/checkout/tx.ts (diff)</span><span class="wb-chip">1 note</span></div>
+              <div>
+                <div class="wb-diff-line"><b>24</b>  const risk = await fraudClient.score(payload)</div>
+                <div class="wb-diff-line wb-diff-line--del"><b>25</b>- if (!risk.ok) return rollback()</div>
+                <div class="wb-diff-line wb-diff-line--add"><b>26</b>+ if (risk.decision === 'reject') {</div>
+                <div class="wb-diff-line wb-diff-line--add"><b>27</b>+   throw new RiskRejectedError(risk.reason)</div>
+                <div class="wb-diff-line wb-diff-line--add"><b>28</b>+ }</div>
+              </div>
+              <div class="wb-note">
+                <strong>Note on line 27 · sent to Codex</strong>
+                Add an 800ms timeout fallback and a concurrency test for duplicate idempotency keys.
+              </div>
+            </div>
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>Codex · Addressing note</span><span class="wb-chip wb-chip--ok">Updated</span></div>
+              <div class="wb-log">
+                <div class="wb-log__item">
+                  Picked up line 27 note: added 800ms timeout guard and clean fallback path.
+                  <small>Edited src/checkout/tx.ts (+14 -3)</small>
+                </div>
+                <div class="wb-log__item">
+                  Added retry & timeout rollback concurrency tests; all green.
+                  <small>pnpm test tests/order-idempotency.test.ts · 18/18 passed</small>
+                </div>
+                <div class="wb-log__item">
+                  Ready to stage and commit directly in this worktree branch.
+                  <small>git diff --stat · 2 files changed</small>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      split: {
+        rail: 'projects',
+        title: 'Coseat — Projects · Split Panes & Embedded Browser',
+        caption:
+          'Tile terminals, code editor, agent sessions and an embedded browser in one window — pick DOM elements right in the preview and send them straight to an agent.',
+        html: `
+          <div class="wb-split wb-split--even">
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>Split terminal · PTY</span><span class="wb-chip wb-chip--ok">vite :5173</span></div>
+              <pre class="wb-code">$ pnpm dev
+  ➜  Local:   http://localhost:5173/
+
+$ pnpm test checkout.spec.ts
+  ✓ idempotent retry keeps single charge (42ms)
+  ✓ timeout releases db connection (19ms)</pre>
+              <div class="wb-pane__head"><span>Editor · CheckoutButton.tsx</span><span class="wb-chip">TSX</span></div>
+              <pre class="wb-code">&lt;button className="pay-cta" disabled={pending}&gt;
+  {pending ? 'Processing…' : 'Confirm payment'}
+&lt;/button&gt;</pre>
+            </div>
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>Embedded browser · Element pick</span><span class="wb-chip">Selected</span></div>
+              <div class="wb-browser">
+                <div class="wb-browser__url">http://localhost:5173/checkout</div>
+                <div class="wb-browser__canvas">
+                  <span class="wb-browser__sel">&lt;button.pay-cta&gt; · 148 × 44px</span>
+                  <span class="wb-browser__btn">Confirm payment</span>
+                </div>
+              </div>
+              <div class="wb-note">
+                <strong>Sent to Claude Code</strong>
+                Lock double-clicks and show subtle loading state while pending.
+              </div>
+            </div>
+          </div>`
+      },
+      ops: {
+        rail: 'tasks',
+        title: 'Coseat — Tasks, Automations & CLI',
+        caption:
+          'Pull GitHub or Linear tasks straight into a new worktree, schedule recurring automations, and script worktrees, terminals and the browser via the coseat CLI.',
+        html: `
+          <div class="wb-split wb-split--even">
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>Tasks & scheduled automations</span><span class="wb-chip">GitHub · Cron</span></div>
+              <div class="wb-log">
+                <div class="wb-log__item">
+                  #412 Intermittent 504 on checkout retry · dispatched to feat/checkout-tx
+                  <small>Source: GitHub Issues · Agent: Codex</small>
+                </div>
+                <div class="wb-log__item">
+                  Daily 09:00 · Summarize open PRs and high-severity dependency alerts
+                  <small>Scheduled automation · posts summary to group chat</small>
+                </div>
+                <div class="wb-log__item">
+                  Mon 10:00 · Prune merged Git worktrees automatically
+                  <small>Scheduled automation · last run succeeded</small>
+                </div>
+              </div>
+            </div>
+            <div class="wb-pane">
+              <div class="wb-pane__head"><span>coseat CLI</span><span class="wb-chip wb-chip--ok">CLI</span></div>
+              <pre class="wb-code"># Spin up an isolated worktree
+$ coseat worktree create fix/retry-timeout
+
+# Drive a managed terminal from scripts
+$ coseat terminal send --id t2 "pnpm test"
+
+# Open and inspect in the embedded browser
+$ coseat browser open http://localhost:5173
+$ coseat browser shot --out verify.png</pre>
+            </div>
+          </div>`
+      }
     }
   }
 
@@ -342,12 +674,12 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)]
   const esc = (s) =>
     s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-  const name = (id, lang) => AGENTS[id][lang]
-  const mono = (id, lang) =>
-    typeof AGENTS[id].mono === 'string' ? AGENTS[id].mono : AGENTS[id].mono[lang]
-  const avatar = (id, lang, sm) =>
+  const name = (id, l) => AGENTS[id][l]
+  const mono = (id, l) =>
+    typeof AGENTS[id].mono === 'string' ? AGENTS[id].mono : AGENTS[id].mono[l]
+  const avatar = (id, l, sm) =>
     `<span class="avatar${sm ? ' avatar--sm' : ''}" style="--c:${AGENTS[id].color}" aria-hidden="true">${
-      MARK[id] || mono(id, lang)
+      MARK[id] || mono(id, l)
     }</span>`
   const withMentions = (text) =>
     esc(text).replace(/@(Codex|Claude Code|Gemini|Grok)/g, '<span class="mention">@$1</span>')
@@ -384,7 +716,8 @@
     lang = next
     const d = next === 'en' ? EN : ZH
     document.documentElement.lang = next === 'en' ? 'en' : 'zh-CN'
-    document.title = next === 'en' ? 'Coseat: all your AI assistants in one group chat' : ZH.__title
+    document.title =
+      next === 'en' ? 'Coseat: AI Group Chat & Multi-Agent Projects Workbench' : ZH.__title
     $$('[data-i18n]').forEach(
       (el) => d[el.dataset.i18n] != null && (el.textContent = d[el.dataset.i18n])
     )
@@ -409,7 +742,7 @@
     t.setAttribute('aria-label', next === 'en' ? '切换到中文' : 'Switch to English')
     setupDownloads()
     renderMode(currentMode)
-    showShot(currentShot)
+    renderWb(currentWb)
     chat.restart()
   }
 
@@ -439,9 +772,7 @@
             ? isLong
               ? 'Apple Silicon version'
               : 'Apple Silicon'
-            : isLong
-              ? 'Apple Silicon 版'
-              : 'Apple Silicon 版'
+            : 'Apple Silicon 版'
           : lang === 'en'
             ? isLong
               ? 'Intel Mac version'
@@ -481,6 +812,9 @@
   }
 
   const loadVersion = () => {
+    if (DOWNLOAD_PENDING_APPLE_REVIEW) {
+      return
+    }
     fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
       headers: { Accept: 'application/vnd.github+json' }
     })
@@ -688,43 +1022,39 @@
     })
   })
 
-  // ---------- gallery ----------
-  let currentShot = 'ecommerce'
-  const gImg = $('[data-gallery-img]')
-  const gCap = $('[data-gallery-cap]')
-  const showShot = (id) => {
-    currentShot = id
-    const [cap, alt] = SHOTS[lang][id]
-    $$('[data-shot-tab]').forEach((b) => {
-      const on = b.dataset.shotTab === id
+  // ---------- projects workbench ----------
+  let currentWb = 'worktrees'
+  const wbStage = $('[data-wb-stage]')
+  const wbTitle = $('[data-wb-title]')
+  const wbCaption = $('[data-wb-caption]')
+  const renderWb = (id) => {
+    currentWb = id
+    const view = WB[lang][id]
+    $$('[data-wb-tab]').forEach((b) => {
+      const on = b.dataset.wbTab === id
       b.setAttribute('aria-selected', String(on))
       b.tabIndex = on ? 0 : -1
     })
-    const src = `/assets/shots/${id}-${lang}.webp`
-    if (!gImg.src.endsWith(src)) {
-      gImg.dataset.loading = ''
-      const pre = new Image()
-      pre.onload = pre.onerror = () => {
-        gImg.src = src
-        delete gImg.dataset.loading
-      }
-      pre.src = src
-    }
-    gImg.alt = alt
-    gCap.textContent = cap
+    $$('[data-wb-rail]').forEach((el) => {
+      el.classList.toggle('wb-rail__item--on', el.dataset.wbRail === view.rail)
+    })
+    wbStage.setAttribute('aria-labelledby', `wb-tab-${id}`)
+    wbTitle.textContent = view.title
+    wbStage.innerHTML = view.html
+    wbCaption.textContent = view.caption
   }
-  const shotTabs = $$('[data-shot-tab]')
-  shotTabs.forEach((b, i) => {
-    b.addEventListener('click', () => showShot(b.dataset.shotTab))
+  const wbTabs = $$('[data-wb-tab]')
+  wbTabs.forEach((b, i) => {
+    b.addEventListener('click', () => renderWb(b.dataset.wbTab))
     b.addEventListener('keydown', (e) => {
       const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
       if (!d) {
         return
       }
       e.preventDefault()
-      const n = shotTabs[(i + d + shotTabs.length) % shotTabs.length]
+      const n = wbTabs[(i + d + wbTabs.length) % wbTabs.length]
       n.focus()
-      showShot(n.dataset.shotTab)
+      renderWb(n.dataset.wbTab)
     })
   })
 
@@ -754,6 +1084,26 @@
     history.replaceState(null, '', url)
     applyLang(next)
   })
+
+  const reviewDialog = $('#review-dialog')
+  if (DOWNLOAD_PENDING_APPLE_REVIEW && reviewDialog) {
+    $$('[data-dl]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault()
+        if (!reviewDialog.open) {
+          reviewDialog.showModal()
+        }
+      })
+    })
+    $$('[data-modal-close]', reviewDialog).forEach((btn) => {
+      btn.addEventListener('click', () => reviewDialog.close())
+    })
+    reviewDialog.addEventListener('click', (e) => {
+      if (e.target === reviewDialog) {
+        reviewDialog.close()
+      }
+    })
+  }
 
   capture()
   loadVersion()
