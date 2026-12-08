@@ -147,7 +147,7 @@ Click **Projects** in the rail or press <kbd>Cmd/Ctrl</kbd> + <kbd>Shift</kbd> +
 
 ### Download
 
-Grab the installer for your platform from [coseat.chat](https://coseat.chat) or [GitHub Releases](https://github.com/Xiaohei-dsy/coseat/releases). Coseat uses its own app ID (`app.coseat.desktop`), so it installs side by side with the original Orca.
+Grab the installer for your platform from [coseat.chat](https://coseat.chat) or [GitHub Releases](https://github.com/Xiaohei-dsy/coseat/releases).
 
 ### Run from source
 
@@ -169,8 +169,6 @@ pnpm run build:win     # Windows .exe
 pnpm run build:linux   # Linux AppImage / deb / rpm
 pnpm run build:cli     # build the coseat CLI on its own
 ```
-
-For signed releases, see [`.github/workflows/coseat-mac-release.yml`](.github/workflows/coseat-mac-release.yml). Signing and notarization credentials come from environment variables.
 
 </details>
 

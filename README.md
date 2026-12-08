@@ -147,7 +147,7 @@
 
 ### 下载安装
 
-前往官网 [coseat.chat](https://coseat.chat) 或 [GitHub Releases](https://github.com/Xiaohei-dsy/coseat/releases) 下载对应平台的安装包。Coseat 使用独立的应用标识（`app.coseat.desktop`），可以和原版 Orca 同时安装。
+前往官网 [coseat.chat](https://coseat.chat) 或 [GitHub Releases](https://github.com/Xiaohei-dsy/coseat/releases) 下载对应平台的安装包。
 
 ### 从源码运行
 
@@ -169,8 +169,6 @@ pnpm run build:win     # Windows .exe
 pnpm run build:linux   # Linux AppImage / deb / rpm
 pnpm run build:cli     # 单独构建 coseat 命令行
 ```
-
-正式签名发版请参考 [`.github/workflows/coseat-mac-release.yml`](.github/workflows/coseat-mac-release.yml)，签名与公证凭据通过环境变量注入。
 
 </details>
 
