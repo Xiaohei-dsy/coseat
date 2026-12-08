@@ -336,8 +336,12 @@ module.exports = {
     '!out/runtimes{,/**/*}',
     '!out/node-runtime-cache{,/**/*}',
     '!config{,/**/*}',
-    // Cloud services deploy separately; their sources are not desktop runtime resources.
+    // Cloud services, edge relay, website, and local planning artifacts deploy/live separately from desktop runtime.
     '!cloud{,/**/*}',
+    '!edge-gateway{,/**/*}',
+    '!website{,/**/*}',
+    '!openspec{,/**/*}',
+    '!{GEMINI.md,README.en.md}',
     // Release archives and other build staging are not runtime resources.
     '!.build{,/**/*}',
     // Worktree-local build, typecheck, test, and lint caches are development inputs.
