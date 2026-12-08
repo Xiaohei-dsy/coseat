@@ -198,10 +198,17 @@
               >
               <span aria-hidden="true">·</span>
               <a
+                data-dl="win"
+                href="https://dl.coseat.chat/latest/coseat-windows-setup.exe"
+                data-i18n="dl.win"
+                >Windows 版</a
+              >
+              <span aria-hidden="true">·</span>
+              <a
                 data-dl="coming-soon"
                 href="https://github.com/Xiaohei-dsy/coseat/releases"
-                data-i18n="dl.others"
-                >Windows / Linux</a
+                data-i18n="dl.linux"
+                >Linux</a
               >
               <span class="dl__ver" data-release-version hidden></span>
             </div>
@@ -836,10 +843,11 @@
           <details>
             <summary data-i18n="faq.q5">Windows 和 Linux 呢？</summary>
             <p data-i18n-html="faq.a5">
-              安装包在
-              <a href="https://github.com/Xiaohei-dsy/coseat/releases" rel="noopener"
-                >GitHub Releases</a
-              >。目前 macOS 版体验最完整。
+              Windows (x64) 安装包已开放直接下载（免费开源代码签名正在通过 SignPath Foundation
+              申请中，首次安装若弹出 SmartScreen 提示，点「更多信息 → 仍要运行」即可）；Linux
+              预编译安装包正在支持中，目前可从
+              <a href="https://github.com/Xiaohei-dsy/coseat" rel="noopener">GitHub</a>
+              源码本地运行。
             </p>
           </details>
           <details>
@@ -876,6 +884,13 @@
             href="https://dl.coseat.chat/latest/coseat-macos-x64.dmg"
             data-i18n="dl.intelLong"
             >Intel 芯片版</a
+          >
+          <span aria-hidden="true">·</span>
+          <a
+            data-dl="win"
+            href="https://dl.coseat.chat/latest/coseat-windows-setup.exe"
+            data-i18n="dl.win"
+            >Windows 版</a
           >
           <span aria-hidden="true">·</span>
           <a
@@ -919,11 +934,11 @@
           </button>
         </div>
         <h2 id="review-dialog-title" class="modal__title" data-i18n="modal.title">
-          Windows / Linux 版正在支持中
+          Linux 版正在支持中
         </h2>
         <p class="modal__body" data-i18n="modal.body">
-          当前已开放 macOS（Apple Silicon &amp; Intel）正式签名版直接下载；Windows 与 Linux
-          安装包正在适配打包中，很快上线。现在可以先去 GitHub
+          当前已开放 macOS（Apple Silicon &amp; Intel）与 Windows（x64）安装包直接下载；Linux
+          预编译安装包正在适配打包中，很快上线。现在可以先去 GitHub
           查看源码，或按仓库说明从源码本地运行体验。
         </p>
         <div class="modal__actions">

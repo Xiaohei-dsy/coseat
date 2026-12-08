@@ -356,20 +356,21 @@ jobs:
             const root = "release-artifacts";
             const outDir = "merged-assets";
             const manifestMap = new Map();
-            for (const dir of fs.readdirSync(root).sort()) {
-              const fullDir = path.join(root, dir);
-              if (!fs.statSync(fullDir).isDirectory()) continue;
-              for (const file of fs.readdirSync(fullDir)) {
-                const src = path.join(fullDir, file);
-                if (file.endsWith("-mac.yml")) {
-                  const list = manifestMap.get(file) ?? [];
+            const walk = (dir) => {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+                const src = path.join(dir, entry.name);
+                if (entry.isDirectory()) {
+                  walk(src);
+                } else if (entry.name.endsWith("-mac.yml")) {
+                  const list = manifestMap.get(entry.name) ?? [];
                   list.push(fs.readFileSync(src, "utf8"));
-                  manifestMap.set(file, list);
+                  manifestMap.set(entry.name, list);
                 } else {
-                  fs.copyFileSync(src, path.join(outDir, file));
+                  fs.copyFileSync(src, path.join(outDir, entry.name));
                 }
               }
-            }
+            };
+            walk(root);
             for (const [name, contents] of manifestMap) {
               if (contents.length === 1) {
                 fs.writeFileSync(path.join(outDir, name), contents[0]);

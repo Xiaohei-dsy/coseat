@@ -45,3 +45,10 @@ Real trust-boundary crossings on a properly configured installation:
 - **Supported versions**: Security fixes land on `main` and ship in the next release.
 - **No bug bounty**: Coseat does not currently run a paid bug bounty program.
 - **Disclosure**: Please allow a reasonable window to ship a fix before publishing exploit details. Once fixed, we are happy to credit reporters in the release notes or advisory if requested.
+
+## Code Signing Policy
+
+- **Build provenance**: Official release binaries are built exclusively by public GitHub Actions workflows (`.github/workflows/coseat-mac-release.yml`) from tagged commits on GitHub-hosted runners, never from developer laptops.
+- **macOS**: Official macOS installers (`coseat-macos-arm64.dmg`, `coseat-macos-x64.dmg`) are signed with an Apple Developer ID Application certificate and notarized by Apple.
+- **Windows**: Official Windows installers (`coseat-windows-setup.exe`) are built on GitHub-hosted `windows-2022` runners. Free open-source Windows code signing is being onboarded with [SignPath.io](https://signpath.io/) / [SignPath Foundation](https://signpath.org/); once enabled, signed Windows releases will be signed exclusively through SignPath from verified GitHub Actions artifacts with mandatory MFA for all committers, reviewers, and approvers.
+- **Team roles**: Repository maintainers (`@Xiaohei-dsy`) act as committers/reviewers and release approvers, with multi-factor authentication (MFA) enforced on GitHub and signing accounts.

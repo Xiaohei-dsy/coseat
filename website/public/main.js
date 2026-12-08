@@ -47,7 +47,8 @@
     'dl.primary': 'Download for macOS',
     'dl.arch': 'Apple Silicon',
     'dl.intel': 'Intel',
-    'dl.others': 'Windows / Linux',
+    'dl.win': 'Windows',
+    'dl.linux': 'Linux',
     'dl.intelLong': 'Intel Mac version',
     'dl.all': 'All releases',
     'chat.aria': 'Coseat group chat demo (example conversation)',
@@ -182,16 +183,16 @@
       'Local assistants and the Projects workbench run entirely on your machine. Even when upgrading a local group to a cloud group, local history is never uploaded and host project directories are never exposed to others.',
     'faq.q5': 'What about Windows and Linux?',
     'faq.a5':
-      'Installers are on <a href="https://github.com/Xiaohei-dsy/coseat/releases" rel="noopener">GitHub Releases</a>. The macOS version is the most complete today.',
+      'Windows (x64) installers are available for direct download (free open-source code signing via SignPath Foundation is in progress; if Windows SmartScreen prompts on first install, click “More info → Run anyway”). Prebuilt Linux packages are in progress — you can build from source on <a href="https://github.com/Xiaohei-dsy/coseat" rel="noopener">GitHub</a> in the meantime.',
     'faq.q6': 'Apple Silicon or Intel?',
     'faq.a6':
       'Open the Apple menu → About This Mac. If the chip says Apple M-series, pick Apple Silicon; if it says Intel, pick the Intel version.',
     'close.title': 'Save your assistants a seat.',
     'foot.credit': 'MIT License',
     'modal.close': 'Close dialog',
-    'modal.title': 'Windows & Linux support is in progress',
+    'modal.title': 'Linux support is in progress',
     'modal.body':
-      'Signed macOS installers (Apple Silicon & Intel) are ready to download now. Prebuilt Windows and Linux packages are in progress and coming soon. In the meantime, you can explore the source code on GitHub or build it locally.',
+      'macOS (Apple Silicon & Intel) and Windows (x64) installers are ready to download now. Prebuilt Linux packages are in progress and coming soon. In the meantime, you can explore the source code on GitHub or build it locally.',
     'modal.github': 'View source on GitHub',
     'modal.ok': 'Got it'
   }
@@ -786,7 +787,11 @@ $ coseat browser shot --out verify.png</pre>
       }
     }
 
+    const WIN_ICON =
+      '<path d="M3 5.5 10.8 4.4v7.1H3V5.5Zm8.9-1.2L21 3v8.5h-9.1V4.3ZM3 12.6h7.8v7L3 18.5v-5.9Zm8.9 0H21V21l-9.1-1.3v-7.1Z"/>'
+
     if (os === 'mac') {
+      $$('[data-dl="primary"]').forEach((a) => delete a.dataset.dlComingSoon)
       setMacArch(false)
       if (navigator.userAgentData?.getHighEntropyValues) {
         navigator.userAgentData
@@ -798,15 +803,31 @@ $ coseat browser shot --out verify.png</pre>
           })
           .catch(() => {})
       }
+    } else if (os === 'win') {
+      $$('[data-dl="primary"]').forEach((a) => {
+        const label = $('[data-dl-label]', a)
+        const svg = $('svg', a)
+        a.href = `${DL}coseat-windows-setup.exe`
+        delete a.dataset.dlComingSoon
+        if (svg) {
+          svg.innerHTML = WIN_ICON
+        }
+        label.textContent = lang === 'en' ? 'Download for Windows' : '下载 Windows 版'
+      })
+      const archEl = $('[data-dl-primary-arch]')
+      if (archEl) {
+        archEl.textContent = 'Windows x64'
+      }
+      $$('[data-dl="win"]').forEach((a) => {
+        a.href = `${DL}coseat-macos-arm64.dmg`
+        a.textContent = lang === 'en' ? 'macOS (Apple Silicon)' : 'macOS 版'
+      })
     } else {
       $$('[data-dl="primary"]').forEach((a) => {
         const label = $('[data-dl-label]', a)
         a.href = RELEASES
         a.dataset.dlComingSoon = 'true'
-        label.textContent =
-          lang === 'en'
-            ? `Download for ${os === 'win' ? 'Windows' : 'Linux'}`
-            : `下载 ${os === 'win' ? 'Windows' : 'Linux'} 版`
+        label.textContent = lang === 'en' ? 'Download for Linux' : '下载 Linux 版'
       })
     }
   }

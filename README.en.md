@@ -147,10 +147,12 @@ Click **Projects** in the rail or press <kbd>Cmd/Ctrl</kbd> + <kbd>Shift</kbd> +
 
 ### Download
 
-Grab the installer for your platform from [coseat.chat](https://coseat.chat) or [GitHub Releases](https://github.com/Xiaohei-dsy/coseat/releases), or download the latest signed & notarized macOS build directly:
+Grab the installer for your platform from [coseat.chat](https://coseat.chat) or [GitHub Releases](https://github.com/Xiaohei-dsy/coseat/releases), or download the latest release directly:
 
-- **macOS (Apple Silicon)**: [coseat-macos-arm64.dmg](https://dl.coseat.chat/latest/coseat-macos-arm64.dmg)
-- **macOS (Intel)**: [coseat-macos-x64.dmg](https://dl.coseat.chat/latest/coseat-macos-x64.dmg)
+- **macOS (Apple Silicon)**: [coseat-macos-arm64.dmg](https://dl.coseat.chat/latest/coseat-macos-arm64.dmg) (Apple Developer signed & notarized)
+- **macOS (Intel)**: [coseat-macos-x64.dmg](https://dl.coseat.chat/latest/coseat-macos-x64.dmg) (Apple Developer signed & notarized)
+- **Windows (x64)**: [coseat-windows-setup.exe](https://dl.coseat.chat/latest/coseat-windows-setup.exe) (free open-source code signing via SignPath Foundation is in progress; if Windows SmartScreen prompts on first install, click **More info → Run anyway**)
+- **Linux**: prebuilt packages are in progress — build from source below in the meantime.
 
 ### Run from source
 

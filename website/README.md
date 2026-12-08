@@ -45,10 +45,11 @@ www.coseat.chat {
 
 ## 下载链接说明
 
-页面默认指向 Cloudflare R2 自定义域名（`dl.coseat.chat`）托管的最新正式签名包：
+页面默认指向 Cloudflare R2 自定义域名（`dl.coseat.chat`）托管的最新安装包：
 
-- Apple Silicon：`https://dl.coseat.chat/latest/coseat-macos-arm64.dmg`
-- Intel：`https://dl.coseat.chat/latest/coseat-macos-x64.dmg`
-- 其他平台：`https://github.com/Xiaohei-dsy/coseat/releases`（Windows / Linux 点击提示正在支持中并引导至 GitHub）
+- macOS Apple Silicon：`https://dl.coseat.chat/latest/coseat-macos-arm64.dmg`
+- macOS Intel：`https://dl.coseat.chat/latest/coseat-macos-x64.dmg`
+- Windows x64：`https://dl.coseat.chat/latest/coseat-windows-setup.exe`
+- Linux：`https://github.com/Xiaohei-dsy/coseat/releases`（点击提示正在支持中并引导至 GitHub）
 
 同时会在客户端异步请求 GitHub Releases API，在下载区域自动展示最新版本号标签。

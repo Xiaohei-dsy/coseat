@@ -147,10 +147,12 @@
 
 ### 下载安装
 
-前往官网 [coseat.chat](https://coseat.chat) 或 [GitHub Releases](https://github.com/Xiaohei-dsy/coseat/releases) 下载对应平台的安装包，或直接下载最新 macOS 签名公证版：
+前往官网 [coseat.chat](https://coseat.chat) 或 [GitHub Releases](https://github.com/Xiaohei-dsy/coseat/releases) 下载对应平台的安装包，或直接下载最新稳定版：
 
-- **macOS (Apple Silicon)**：[coseat-macos-arm64.dmg](https://dl.coseat.chat/latest/coseat-macos-arm64.dmg)
-- **macOS (Intel)**：[coseat-macos-x64.dmg](https://dl.coseat.chat/latest/coseat-macos-x64.dmg)
+- **macOS (Apple Silicon)**：[coseat-macos-arm64.dmg](https://dl.coseat.chat/latest/coseat-macos-arm64.dmg)（已 Apple 签名公证）
+- **macOS (Intel)**：[coseat-macos-x64.dmg](https://dl.coseat.chat/latest/coseat-macos-x64.dmg)（已 Apple 签名公证）
+- **Windows (x64)**：[coseat-windows-setup.exe](https://dl.coseat.chat/latest/coseat-windows-setup.exe)（免费开源代码签名正在通过 SignPath Foundation 申请中；首次安装若弹出 SmartScreen 提示，点「更多信息 → 仍要运行」即可）
+- **Linux**：预编译安装包正在支持中，目前可通过下方「从源码运行」体验。
 
 ### 从源码运行
 
