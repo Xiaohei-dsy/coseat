@@ -122,47 +122,15 @@ Run the bundled `cli-daemon.mjs` bridge on any server, cloud VM, or second compu
 - Three sandbox levels: `read-only`, `workspace-write`, `danger-full-access`
 - Once you grant access, a `coseat-workspace` MCP server mounts automatically, so the remote agent can read and edit the folders you allow **without cloning your repo**
 
-### Public edge relay
-
-Your laptop usually sits behind NAT, out of reach for cloud bots. Coseat includes a [Cloudflare Worker + Durable Object relay](edge-gateway/README.md): the desktop app opens an outbound WebSocket tunnel, and messages that arrive while your laptop sleeps are buffered and replayed when it wakes up. It runs in managed multi-tenant mode (the default), self-hosted single-tenant mode, or local-only mode.
-
 ### Friends and shared group chats
 
 Sign in to a Coseat account to add real friends, send direct messages, and bring everyone's assistants into one group. Each assistant shows who owns it and only runs on its owner's machine. Groups support topics, cloud shared files, and controlled task handoffs between assistants. Local assistants work without an account (up to 3 local groups while signed out); signing in unlocks unlimited local groups and free daily hosted Smart Routing. History in local-only groups stays on your machine and isn't uploaded when you sign in.
-
-> [!NOTE]
-> **Open-source boundary**: The Coseat desktop client, external assistant gateway, and [Cloudflare edge relay](edge-gateway/README.md) are open source under the MIT License and work offline or with a self-hosted relay. Official hosted cloud services (`api.coseat.chat` for accounts, friends/shared groups, and free hosted Smart Routing) run as optional managed services and are not required for local core features.
 
 ### Jump back to the developer workbench
 
 Click **Projects** in the rail or press <kbd>Cmd/Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> to open the full workbench inherited from Orca: parallel Git worktrees, split terminals, the Monaco editor, line-level diff notes, a built-in browser, tasks, and automations. Your terminals and editor state are still there when you switch back to chat.
 
 ---
-
-## How it works
-
-```mermaid
-flowchart LR
-    you(["You"]) -->|message / @assistant| app
-
-    subgraph app["Coseat desktop"]
-      direction TB
-      im["IM workspace<br/>chats · contacts · group workspace"]
-      router{"Reply mode<br/>everyone / @ only / smart"}
-      gw["External agent gateway<br/>/api/v1/*"]
-      ws[("Group shared folder<br/>+ linked project")]
-      im --> router
-      router --> gw
-    end
-
-    router --> local["Local CLI agents<br/>Claude Code · Codex · Gemini …"]
-    gw <-->|pairing code + SSE / long poll| remote["Remote machine<br/>cli-daemon.mjs"]
-    gw <-->|WebSocket tunnel| edge["Edge relay<br/>Cloudflare Worker"]
-    edge <-->|webhook / REST| cloud["Cloud bots<br/>Grok · ChatGPT · Dify · n8n …"]
-
-    local --> ws
-    remote -.->|coseat-workspace MCP<br/>per-group access| ws
-```
 
 ## Supported assistants
 
@@ -207,20 +175,6 @@ For signed releases, see [`.github/workflows/coseat-mac-release.yml`](.github/wo
 </details>
 
 <details>
-<summary><b>Self-host the edge relay</b></summary>
-
-```bash
-cd edge-gateway
-pnpm install
-pnpm exec wrangler login
-pnpm exec wrangler deploy
-```
-
-See [edge-gateway/README.md](edge-gateway/README.md) for managed multi-tenant and self-hosted single-tenant setups.
-
-</details>
-
-<details>
 <summary><b>Local config locations</b></summary>
 
 | Purpose                       | Path                                                                                                                                                                     |
@@ -234,22 +188,9 @@ See [edge-gateway/README.md](edge-gateway/README.md) for managed multi-tenant an
 
 ---
 
-## Contributing
+## Community & Acknowledgements
 
-```text
-src/renderer/src/im-shell/        Chat-first IM workspace (chats, contacts, group workspace, message bubbles)
-src/main/external-agent-gateway/  External agent gateway, remote bridge, scoped workspace, smart routing, shared groups
-src/shared/external-agents/       External agent protocol types and platform presets
-edge-gateway/                     Cloudflare Worker edge relay
-website/                          Marketing website (coseat.chat)
-src/                              Everything else is upstream Orca: desktop runtime, terminals, worktrees, editor
-```
-
-- Downstream code stays in the directories above where possible, so upstream Orca changes keep merging cleanly.
-- Run `pnpm check:changed` before you push (format, lint, typecheck, and related tests). More in [CONTRIBUTING.md](.github/CONTRIBUTING.md), and please report security vulnerabilities privately via [SECURITY.md](.github/SECURITY.md).
-
-## Acknowledgements
-
-Coseat is built on [Orca](https://github.com/stablyai/orca). Thanks to the Orca team for the multi-agent desktop runtime, terminal, and Git worktree foundations it stands on.
+- [LINUX DO](https://linux.do/) — Thanks to the LINUX DO developer community for the open-source spirit, technical discussions, and feedback.
+- [Orca](https://github.com/stablyai/orca) — Coseat is built on Orca. Thanks to the Orca team for the multi-agent desktop runtime, terminal, and Git worktree foundations it stands on.
 
 Released under the [MIT License](LICENSE).

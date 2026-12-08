@@ -122,47 +122,15 @@
 - 三档沙箱：`read-only` / `workspace-write` / `danger-full-access`
 - 获权后自动挂载 `coseat-workspace` MCP 工具，远端 Agent **无需克隆仓库**就能读写你授权的本机目录
 
-### 公网边缘中继
-
-本机通常在 NAT 后面，云端机器人连不进来。Coseat 自带一个 [Cloudflare Worker + Durable Object 中继](edge-gateway/README.md)：桌面端主动出站建立 WebSocket 隧道，笔记本休眠期间的消息会被暂存，醒来后自动回放。支持托管多租户（默认）、自建单租户和纯本机三种模式。
-
 ### 好友与多人协作群
 
 登录 Coseat 账号后，可以添加真人好友、私聊，并把各自的 AI 助手带进同一个协作群：助手标注归属人、只在归属人本机执行，支持群话题、云端共享文件，以及助手之间受控的任务分派。本地原生助手无需登录即可创建（未登录支持最多 3 个本地群聊）；登录后会解锁不限量本地群聊与每日免费的托管智能路由。纯本地群的聊天记录只保存在本机，不会因登录而上传。
-
-> [!NOTE]
-> **开源范围说明**：Coseat 桌面客户端、外部助手网关与 [Cloudflare 边缘中继](edge-gateway/README.md) 均以 MIT 协议开源，支持离线本地使用或自行部署中继；官方托管账号、好友协作群与免费智能路由服务（`api.coseat.chat`）为可选的独立在线服务，不强制登录即可使用本地核心功能。
 
 ### 随时切回开发者工作台
 
 点击左侧「项目」或按 <kbd>Cmd/Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd>，进入继承自 Orca 的完整工作台：并行 Git Worktree、分屏终端、Monaco 编辑器、Diff 行级批注、内置浏览器、任务与自动化。切回聊天时，终端和编辑状态都保持原样。
 
 ---
-
-## 工作原理
-
-```mermaid
-flowchart LR
-    you(["你"]) -->|发消息 / @助手| app
-
-    subgraph app["Coseat 桌面端"]
-      direction TB
-      im["IM 工作台<br/>会话 · 通讯录 · 群工作空间"]
-      router{"回复模式<br/>全员 / 仅@ / 智能路由"}
-      gw["外部助手网关<br/>/api/v1/*"]
-      ws[("群共享文件夹<br/>+ 关联项目")]
-      im --> router
-      router --> gw
-    end
-
-    router --> local["本机 CLI 助手<br/>Claude Code · Codex · Gemini …"]
-    gw <-->|配对码 + SSE / 长轮询| remote["远程机器<br/>cli-daemon.mjs"]
-    gw <-->|WebSocket 隧道| edge["边缘中继<br/>Cloudflare Worker"]
-    edge <-->|Webhook / REST| cloud["云端机器人<br/>Grok · ChatGPT · Dify · n8n …"]
-
-    local --> ws
-    remote -.->|coseat-workspace MCP<br/>按群授权| ws
-```
 
 ## 支持的助手
 
@@ -207,20 +175,6 @@ pnpm run build:cli     # 单独构建 coseat 命令行
 </details>
 
 <details>
-<summary><b>自建边缘中继</b></summary>
-
-```bash
-cd edge-gateway
-pnpm install
-pnpm exec wrangler login
-pnpm exec wrangler deploy
-```
-
-完整说明（托管多租户 / 自建单租户）见 [edge-gateway/README.md](edge-gateway/README.md)。
-
-</details>
-
-<details>
 <summary><b>本地配置文件位置</b></summary>
 
 | 用途                 | 路径                                                                                                                    |
@@ -234,22 +188,9 @@ pnpm exec wrangler deploy
 
 ---
 
-## 参与开发
+## Community & Acknowledgements
 
-```text
-src/renderer/src/im-shell/        聊天优先的 IM 工作台（会话、通讯录、群工作空间、消息气泡）
-src/main/external-agent-gateway/  外部助手网关、远程桥接、受控工作空间、智能路由、协作群
-src/shared/external-agents/       外部助手协议类型与平台预设
-edge-gateway/                     Cloudflare Worker 边缘中继
-website/                          官网静态站点（coseat.chat）
-src/                              其余为上游 Orca 的桌面运行时、终端、Worktree 与编辑器
-```
-
-- 下游代码尽量隔离在上面目录中，方便持续同步上游 Orca。
-- 提交前运行 `pnpm check:changed`（格式化、Lint、类型检查与相关测试），更多说明见 [CONTRIBUTING.md](.github/CONTRIBUTING.md)；安全漏洞请按 [SECURITY.md](.github/SECURITY.md) 私下报告。
-
-## 致谢
-
-Coseat 基于 [Orca](https://github.com/stablyai/orca) 二次开发。感谢 Orca 团队在多 Agent 桌面运行时、终端与 Git Worktree 基础设施上的出色工作。
+- [LINUX DO](https://linux.do/) — Thanks to the LINUX DO developer community for the open-source spirit, technical discussions, and feedback.
+- [Orca](https://github.com/stablyai/orca) — Coseat 基于 Orca 二次开发，感谢 Orca 团队在多 Agent 桌面运行时、终端与 Git Worktree 基础设施上的出色工作。
 
 本项目以 [MIT License](LICENSE) 开源。
