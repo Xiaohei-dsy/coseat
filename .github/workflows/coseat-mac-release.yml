@@ -14,11 +14,12 @@ on:
       arch:
         description: Target macOS architecture
         required: true
-        default: arm64
+        default: dual
         type: choice
         options:
-          - arm64
           - dual
+          - arm64
+          - x64
       draft:
         description: Create or update the GitHub Release as draft
         required: false
@@ -33,12 +34,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-and-publish-mac:
-    runs-on: macos-15
-    timeout-minutes: 90
-    env:
-      ORCA_BACKGROUND_LAUNCH: '1'
-      NODE_OPTIONS: --max-old-space-size=4096
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      draft: ${{ steps.release.outputs.draft }}
+      publish: ${{ steps.release.outputs.publish }}
+      repo_owner: ${{ steps.release.outputs.repo_owner }}
+      repo_name: ${{ steps.release.outputs.repo_name }}
+      matrix: ${{ steps.release.outputs.matrix }}
     steps:
       - name: Resolve release parameters
         id: release
@@ -60,15 +64,41 @@ jobs:
               publish="never"
             fi
           fi
+          case "$arch" in
+            arm64)
+              matrix='{"include":[{"arch":"arm64","runner":"macos-15"}]}'
+              ;;
+            x64)
+              matrix='{"include":[{"arch":"x64","runner":"macos-15-intel"}]}'
+              ;;
+            dual)
+              matrix='{"include":[{"arch":"arm64","runner":"macos-15"},{"arch":"x64","runner":"macos-15-intel"}]}'
+              ;;
+            *)
+              echo "Unsupported arch: $arch" >&2
+              exit 1
+              ;;
+          esac
           repo_owner="${GITHUB_REPOSITORY%%/*}"
           repo_name="${GITHUB_REPOSITORY#*/}"
           echo "tag=$tag" >>"$GITHUB_OUTPUT"
-          echo "arch=$arch" >>"$GITHUB_OUTPUT"
           echo "draft=$draft" >>"$GITHUB_OUTPUT"
           echo "publish=$publish" >>"$GITHUB_OUTPUT"
           echo "repo_owner=$repo_owner" >>"$GITHUB_OUTPUT"
           echo "repo_name=$repo_name" >>"$GITHUB_OUTPUT"
+          echo "matrix=$matrix" >>"$GITHUB_OUTPUT"
 
+  build-mac:
+    needs: plan
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
       - name: Checkout
         uses: actions/checkout@v6
         with:
@@ -95,19 +125,12 @@ jobs:
           path: |
             ~/Library/Caches/electron
             ~/Library/Caches/electron-builder
-          key: coseat-electron-builder-mac-${{ hashFiles('pnpm-lock.yaml') }}
+          key: coseat-electron-builder-mac-${{ matrix.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
-            coseat-electron-builder-mac-
+            coseat-electron-builder-mac-${{ matrix.arch }}-
 
       - name: Install dependencies
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ "${{ steps.release.outputs.arch }}" == "dual" ]]; then
-            pnpm install --frozen-lockfile --cpu=current,x64,arm64
-          else
-            pnpm install --frozen-lockfile --cpu=current,arm64
-          fi
+        run: pnpm install --frozen-lockfile --cpu=current,${{ matrix.arch }}
 
       - name: Install mobile web dependencies
         uses: ./.github/actions/install-mobile-dependencies
@@ -127,20 +150,20 @@ jobs:
       - name: Build desktop assets & native macOS helpers
         run: pnpm run build:release
         env:
-          COSEAT_PUBLISH_OWNER: ${{ steps.release.outputs.repo_owner }}
-          COSEAT_PUBLISH_REPO: ${{ steps.release.outputs.repo_name }}
+          COSEAT_PUBLISH_OWNER: ${{ needs.plan.outputs.repo_owner }}
+          COSEAT_PUBLISH_REPO: ${{ needs.plan.outputs.repo_name }}
           COSEAT_MANAGED_RELAY_URL: ${{ vars.COSEAT_MANAGED_RELAY_URL }}
 
       - name: Ensure Electron native runtime
         run: pnpm run ensure:electron-runtime
 
-      - name: Package, sign, and notarize macOS app
+      - name: Package, sign, and notarize macOS app (${{ matrix.arch }})
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ORCA_MAC_RELEASE: '1'
-          COSEAT_PUBLISH_OWNER: ${{ steps.release.outputs.repo_owner }}
-          COSEAT_PUBLISH_REPO: ${{ steps.release.outputs.repo_name }}
+          COSEAT_MAC_ARCH: ${{ matrix.arch }}
+          COSEAT_PUBLISH_OWNER: ${{ needs.plan.outputs.repo_owner }}
+          COSEAT_PUBLISH_REPO: ${{ needs.plan.outputs.repo_name }}
           COSEAT_MANAGED_RELAY_URL: ${{ vars.COSEAT_MANAGED_RELAY_URL }}
           CSC_LINK: ${{ secrets.MAC_CERTS }}
           CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
@@ -149,43 +172,137 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -euo pipefail
-          arch_args=(--arm64)
-          if [[ "${{ steps.release.outputs.arch }}" == "dual" ]]; then
-            arch_args=(--arm64 --x64)
-          fi
-          release_type="draft"
-          if [[ "${{ steps.release.outputs.draft }}" != "true" ]]; then
-            release_type="release"
-          fi
           pnpm exec electron-builder \
             --config config/electron-builder.config.cjs \
-            --mac "${arch_args[@]}" \
-            --publish "${{ steps.release.outputs.publish }}" \
-            -c.publish.releaseType="$release_type"
+            --mac "--${{ matrix.arch }}" \
+            --publish never
 
       - name: Gate minimum macOS version in update manifests
         if: hashFiles('config/scripts/desktop-distribution/macos/gate-mac-update-manifests.mjs') != ''
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ steps.release.outputs.tag }}
-          PUBLISH: ${{ steps.release.outputs.publish }}
-        run: |
-          set -euo pipefail
-          node config/scripts/desktop-distribution/macos/gate-mac-update-manifests.mjs dist
-          if [[ "$PUBLISH" == "always" && -n "$TAG" ]]; then
-            gh release upload "$TAG" dist/*-mac.yml --repo "$GITHUB_REPOSITORY" --clobber
-          fi
+        run: node config/scripts/desktop-distribution/macos/gate-mac-update-manifests.mjs dist
 
-      - name: Upload build artifacts (dry run)
-        if: steps.release.outputs.publish == 'never'
+      - name: Upload built artifacts (${{ matrix.arch }})
         uses: actions/upload-artifact@v7
         with:
-          name: coseat-macos-artifacts
+          name: coseat-macos-${{ matrix.arch }}-artifacts
           path: |
             dist/*.dmg
             dist/*.zip
             dist/*.blockmap
-            dist/*.yml
+            dist/*-mac.yml
           if-no-files-found: error
           retention-days: 7
+
+  publish-release:
+    needs: [plan, build-mac]
+    if: needs.plan.outputs.publish == 'always' && needs.plan.outputs.tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built macOS artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: coseat-macos-*-artifacts
+          path: release-artifacts
+
+      - name: Merge update manifests and collect release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p merged-assets
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const root = "release-artifacts";
+            const outDir = "merged-assets";
+            const manifestMap = new Map();
+            for (const dir of fs.readdirSync(root).sort()) {
+              const fullDir = path.join(root, dir);
+              if (!fs.statSync(fullDir).isDirectory()) continue;
+              for (const file of fs.readdirSync(fullDir)) {
+                const src = path.join(fullDir, file);
+                if (file.endsWith("-mac.yml")) {
+                  const list = manifestMap.get(file) ?? [];
+                  list.push(fs.readFileSync(src, "utf8"));
+                  manifestMap.set(file, list);
+                } else {
+                  fs.copyFileSync(src, path.join(outDir, file));
+                }
+              }
+            }
+            for (const [name, contents] of manifestMap) {
+              if (contents.length === 1) {
+                fs.writeFileSync(path.join(outDir, name), contents[0]);
+                continue;
+              }
+              const parseEntries = (text) => {
+                const lines = text.split(/\r?\n/);
+                const head = [];
+                const fileBlocks = [];
+                const tail = [];
+                let section = "head";
+                let current = null;
+                for (const line of lines) {
+                  if (section === "head") {
+                    head.push(line);
+                    if (line.trim() === "files:") section = "files";
+                  } else if (section === "files") {
+                    if (/^\s*-\s+url:/.test(line)) {
+                      if (current) fileBlocks.push(current);
+                      current = [line];
+                    } else if (/^\s+/.test(line) && current) {
+                      current.push(line);
+                    } else {
+                      if (current) {
+                        fileBlocks.push(current);
+                        current = null;
+                      }
+                      section = "tail";
+                      if (line.trim().length > 0) tail.push(line);
+                    }
+                  } else if (line.trim().length > 0) {
+                    tail.push(line);
+                  }
+                }
+                if (current) fileBlocks.push(current);
+                return { head, fileBlocks, tail };
+              };
+              const parsed = contents.map(parseEntries);
+              const seen = new Set();
+              const mergedBlocks = [];
+              for (const item of parsed) {
+                for (const block of item.fileBlocks) {
+                  const key = block[0].trim();
+                  if (!seen.has(key)) {
+                    seen.add(key);
+                    mergedBlocks.push(...block);
+                  }
+                }
+              }
+              const merged = [...parsed[0].head, ...mergedBlocks, ...parsed[0].tail].join("\n") + "\n";
+              fs.writeFileSync(path.join(outDir, name), merged);
+            }
+          '
+          ls -lh merged-assets/
+          cat merged-assets/*-mac.yml
+
+      - name: Publish assets to GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          DRAFT: ${{ needs.plan.outputs.draft }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" merged-assets/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            draft_flag=()
+            if [[ "$DRAFT" == "true" ]]; then
+              draft_flag=(--draft)
+            fi
+            gh release create "$TAG" merged-assets/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Coseat $TAG" \
+              --generate-notes \
+              "${draft_flag[@]}"
+          fi

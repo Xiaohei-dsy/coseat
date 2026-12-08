@@ -154,6 +154,11 @@ const devChannelBuildVersion = isHourlyChannel
 // Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
 const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
 const appId = 'app.coseat.desktop'
+const macTargetArches = process.env.COSEAT_MAC_ARCH
+  ? process.env.COSEAT_MAC_ARCH.split(',')
+      .map((entry) => entry.trim())
+      .filter(Boolean)
+  : ['x64', 'arm64']
 const featureWallResources = {
   from: 'resources/onboarding/feature-wall',
   to: 'onboarding/feature-wall'
@@ -947,11 +952,11 @@ module.exports = {
     target: [
       {
         target: 'dmg',
-        arch: ['x64', 'arm64']
+        arch: macTargetArches
       },
       {
         target: 'zip',
-        arch: ['x64', 'arm64']
+        arch: macTargetArches
       }
     ]
   },
