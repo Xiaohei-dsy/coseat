@@ -24,6 +24,7 @@ import { BOT_FIRST_RUN_RULES, botSessionAgent } from './bot-preamble'
 import { botOwnSkillFolders, linkBotOwnSkills } from './bot-own-skills'
 import { botSessionInstructions } from './bot-session-instructions'
 import { createBotSessionMentions } from './bot-session-mentions'
+import { rewriteBotPromptBrand } from '../../shared/branding/coseat-brand'
 import type { BotController } from './bot-controller'
 import type { BotWorkRecord } from './bot-work-record'
 import {
@@ -299,7 +300,10 @@ export function botStructuredSessionWiring(deps: {
     },
     turnContext: {
       ...turnContext,
-      mentions,
+      mentions: async (sessionId, message) => {
+        const text = await mentions(sessionId, message)
+        return text ? rewriteBotPromptBrand(text) : null
+      },
       handedOver: (sessionId, message) => {
         deps.work.handedOver(sessionId, message)
         turnContext.handedOver?.(sessionId, message)

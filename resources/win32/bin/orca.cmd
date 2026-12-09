@@ -1,10 +1,11 @@
 @echo off
 setlocal
 set "SCRIPT_DIR=%~dp0"
-set "LAUNCHER=%SCRIPT_DIR%orca.exe"
+set "LAUNCHER=%SCRIPT_DIR%coseat.exe"
+if not exist "%LAUNCHER%" set "LAUNCHER=%SCRIPT_DIR%orca.exe"
 
 if not exist "%LAUNCHER%" (
-  echo Unable to locate the native Orca CLI launcher at "%LAUNCHER%" 1>&2
+  echo Unable to locate the native Coseat CLI launcher at "%LAUNCHER%" 1>&2
   exit /b 1
 )
 

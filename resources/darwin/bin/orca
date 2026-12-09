@@ -12,7 +12,7 @@ function real_file() {
 	done
 	echo "$(cd -P "$(dirname "$source")" >/dev/null 2>&1 && pwd)/$(basename "$source")"
 }
-SESSION_CLI="${ORCA_CLI_COMMAND:-}"
+SESSION_CLI="${COSEAT_CLI_COMMAND:-${ORCA_CLI_COMMAND:-}}"
 if [[ $SESSION_CLI == /* ]] && [ "${ORCA_CLI_HANDOFF:-}" != "$SESSION_CLI" ] &&
 	[ -f "$SESSION_CLI" ] && [ -x "$SESSION_CLI" ] &&
 	[ "$(real_file "$SESSION_CLI")" != "$(real_file "${BASH_SOURCE[0]}")" ]; then
@@ -39,7 +39,10 @@ if [ -z "$APP_PATH" ]; then
 fi
 
 CONTENTS="$APP_PATH/Contents"
-ELECTRON="$CONTENTS/MacOS/Orca"
+ELECTRON="$CONTENTS/MacOS/Coseat"
+if [ ! -x "$ELECTRON" ]; then
+	ELECTRON="$CONTENTS/MacOS/Orca"
+fi
 CLI="$CONTENTS/Resources/app.asar.unpacked/out/cli/index.js"
 
 export ORCA_NODE_OPTIONS="${NODE_OPTIONS-}"
@@ -92,8 +95,12 @@ function supports_packaged_node() {
 	return 0
 }
 
-NODE_CONTENTS="$CONTENTS/Helpers/Orca Agents.app/Contents"
-NODE="$NODE_CONTENTS/MacOS/Orca Agents"
+NODE_CONTENTS="$CONTENTS/Helpers/Coseat Agents.app/Contents"
+NODE="$NODE_CONTENTS/MacOS/Coseat Agents"
+if [ ! -x "$NODE" ]; then
+	NODE_CONTENTS="$CONTENTS/Helpers/Orca Agents.app/Contents"
+	NODE="$NODE_CONTENTS/MacOS/Orca Agents"
+fi
 if [ -x "$NODE" ] && supports_packaged_node; then
 	export ORCA_CLI_ELECTRON_EXECUTABLE="$ELECTRON"
 	unset ELECTRON_RUN_AS_NODE

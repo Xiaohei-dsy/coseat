@@ -823,6 +823,14 @@ module.exports = {
       ...windowsRuntimeResources,
       {
         from: 'resources/win32/bin/orca.cmd',
+        to: 'bin/coseat.cmd'
+      },
+      {
+        from: 'native/windows-cli-launcher/.build/orca.exe',
+        to: 'bin/coseat.exe'
+      },
+      {
+        from: 'resources/win32/bin/orca.cmd',
         to: 'bin/orca.cmd'
       },
       {
@@ -907,6 +915,10 @@ module.exports = {
       ...commonExtraResources,
       ...createPlatformRustHelperResources('darwin'),
       ...createPackagedRuntimeNodeModuleResources('darwin'),
+      {
+        from: 'resources/darwin/bin/orca',
+        to: 'bin/coseat'
+      },
       {
         from: 'resources/darwin/bin/orca',
         to: 'bin/orca'
@@ -995,6 +1007,10 @@ module.exports = {
       {
         from: 'native/provider-exec/.build/linux-${arch}/orca-provider-exec',
         to: 'bin/orca-provider-exec'
+      },
+      {
+        from: 'resources/linux/bin/orca-ide',
+        to: 'bin/coseat'
       },
       {
         from: 'resources/linux/bin/orca-ide',
@@ -1090,7 +1106,7 @@ function chmodUnixCliLaunchers(resourcesDir, electronPlatformName) {
   if (electronPlatformName === 'win32') {
     return
   }
-  for (const launcherName of ['orca', 'orca-ide']) {
+  for (const launcherName of ['coseat', 'orca', 'orca-ide']) {
     const launcherPath = join(resourcesDir, 'bin', launcherName)
     if (!existsSync(launcherPath)) {
       continue

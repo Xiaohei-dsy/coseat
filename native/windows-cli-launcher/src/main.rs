@@ -51,10 +51,15 @@ fn main() {
         ))
     };
 
-    let electron_path = app_directory.join("Orca.exe");
+    let coseat_electron_path = app_directory.join("Coseat.exe");
+    let electron_path = if coseat_electron_path.is_file() {
+        coseat_electron_path
+    } else {
+        app_directory.join("Orca.exe")
+    };
     if !electron_path.is_file() {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate Coseat.exe or Orca.exe next to \"{}\"",
             resources_directory.display()
         ));
     }
@@ -79,15 +84,25 @@ fn main() {
     );
     env::set_var("ELECTRON_RUN_AS_NODE", "1");
     env::set_var("ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER", "1");
-    let requested_command = env::var("ORCA_CLI_COMMAND").unwrap_or_default();
-    env::set_var(
-        "ORCA_CLI_COMMAND",
-        if requested_command == "orca-ide" {
-            "orca-ide"
-        } else {
-            "orca"
-        },
-    );
+    let requested_command = env::var("COSEAT_CLI_COMMAND")
+        .ok()
+        .filter(|value| !value.trim().is_empty())
+        .or_else(|| env::var("ORCA_CLI_COMMAND").ok())
+        .unwrap_or_default();
+    let launcher_stem = launcher
+        .file_stem()
+        .and_then(|value| value.to_str())
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    let resolved_command = match requested_command.trim() {
+        "orca-ide" => "orca-ide",
+        "orca" => "orca",
+        "coseat" => "coseat",
+        _ if launcher_stem == "coseat" => "coseat",
+        _ => "orca",
+    };
+    env::set_var("ORCA_CLI_COMMAND", resolved_command);
+    env::set_var("COSEAT_CLI_COMMAND", resolved_command);
 
     run_cli(&electron_path, &cli_path)
 }

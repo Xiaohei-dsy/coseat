@@ -2,6 +2,7 @@
 // per call, or Orca's own sign-in to the app. Each entry is sealed whole on the host, bound to its bot
 // folder and id, so the bot's agent only ever gets Orca's relay address and its own token.
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
+import { COSEAT_HOME_DOT_DIR } from '../../shared/branding/coseat-paths'
 import { createHash, randomBytes } from 'node:crypto'
 import { readFileSync, rmSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -50,12 +51,9 @@ export function useBotToolCredentialsRoot(root: string | null): void {
   rootOverride = root
 }
 
-const credentialsRoot = (): string =>
-  rootOverride ?? join(homedir(), '.orca', 'bot-tool-credentials')
-
 export const botToolCredentialsPath = (folder: string): string =>
   join(
-    credentialsRoot(),
+    rootOverride ?? join(homedir(), COSEAT_HOME_DOT_DIR, 'bot-tool-credentials'),
     `${createHash('sha256').update(resolve(folder)).digest('hex').slice(0, 32)}.json`
   )
 

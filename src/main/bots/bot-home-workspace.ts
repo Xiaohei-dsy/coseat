@@ -1,4 +1,7 @@
+import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import type { Bot } from '../../shared/bot-types'
+import { UI_LANGUAGE_SYSTEM, type UiLanguage } from '../../shared/i18n/ui-language'
+import { detectUiLanguage } from '../../shared/i18n/ui-locale'
 import { proposalSoul } from '../../shared/bots/bot-proposal'
 import { botTemplate } from '../../shared/bots/bot-templates'
 import { templateBotFolderName } from '../../shared/bots/bot-template-view'
@@ -8,9 +11,26 @@ import type { BotControllerDependencies } from './bot-controller'
 import type { BotAllocationCheckpoint } from './bot-controller-store'
 import { botHomeFolder, isBotsProjectGroup, writeBotHome } from './bot-home'
 
-export type HomeStore = Required<Pick<RuntimeStore, 'getProjectGroups' | 'createProjectGroup'>>
+export type HomeStore = Required<Pick<RuntimeStore, 'getProjectGroups' | 'createProjectGroup'>> &
+  Partial<Pick<RuntimeStore, 'getSettings'>>
 type HomeRecord = { folder: string; folderWorkspaceId: string }
 type HomeDeps = Pick<BotControllerDependencies, 'botsRoot' | 'filesystem' | 'createFolderWorkspace'>
+
+function resolveBotTemplateLocale(uiLanguage?: UiLanguage): string {
+  if (uiLanguage && uiLanguage !== UI_LANGUAGE_SYSTEM) {
+    return uiLanguage
+  }
+  try {
+    const preferred = hasAppEnvironment() ? getAppEnvironment().getPreferredLocales?.() : undefined
+    if (preferred && preferred.length > 0) {
+      return detectUiLanguage(preferred, 'native').locale
+    }
+    const intlLocale = Intl.DateTimeFormat().resolvedOptions().locale
+    return detectUiLanguage(intlLocale ? [intlLocale] : [], 'native').locale
+  } catch {
+    return 'en'
+  }
+}
 
 export async function allocateBotHome(
   deps: HomeDeps,
@@ -24,8 +44,9 @@ export async function allocateBotHome(
   const folder = checkpoint ? `${slug}-${id}` : slug
   await checkpoint?.({ ...draft, folder, folderWorkspaceId: id })
   const soul = input.seed ? proposalSoul(name, input.seed) : undefined
+  const locale = resolveBotTemplateLocale(store.getSettings?.()?.uiLanguage)
   const fill = (path: string, folder: string) =>
-    writeBotHome(deps.filesystem, path, { ...draft, folder, folderWorkspaceId: '' }, soul)
+    writeBotHome(deps.filesystem, path, { ...draft, folder, folderWorkspaceId: '' }, soul, locale)
   return makeBotsHome(deps, store, folder, name, agent, fill, Boolean(checkpoint))
 }
 

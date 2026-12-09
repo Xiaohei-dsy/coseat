@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { addBotMemoryFact, editBotMemoryFact, parseBotMemoryFacts } from './bot-memory-lines'
+import {
+  addBotMemoryFact,
+  BOT_MEMORY_SEED_INTRO,
+  BOT_MEMORY_SEED_INTRO_ZH,
+  botMemorySeedIntro,
+  editBotMemoryFact,
+  parseBotMemoryFacts
+} from './bot-memory-lines'
 
 describe('bot memory fence parsing', () => {
   it('does not treat an inline multi-backtick code span as an unclosed code fence', () => {
@@ -58,5 +65,12 @@ describe('bot memory separator defusing on owner writes', () => {
         source: 'Slack, Dana'
       }
     ])
+  })
+
+  it('ignores both English and Chinese MEMORY.md seed intro lines', () => {
+    expect(botMemorySeedIntro('zh')).toBe(BOT_MEMORY_SEED_INTRO_ZH)
+    expect(botMemorySeedIntro('en')).toBe(BOT_MEMORY_SEED_INTRO)
+    expect(parseBotMemoryFacts(`# Memory\n\n${BOT_MEMORY_SEED_INTRO}\n`)).toEqual([])
+    expect(parseBotMemoryFacts(`# Memory\n\n${BOT_MEMORY_SEED_INTRO_ZH}\n`)).toEqual([])
   })
 })

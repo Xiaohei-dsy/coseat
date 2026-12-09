@@ -5,6 +5,7 @@
 import type { StructuredAgentSessionTurnContextPlan } from '../native-chat/agent-session-wire/structured-agent-session-turn-context'
 import { botTurnFingerprint as fingerprint } from './bot-turn-memory-update'
 import { botNameLine } from './bot-preamble'
+import { rewriteBotPromptBrand } from '../../shared/branding/coseat-brand'
 
 // Bumped when stored keys stop vouching for contexts; v2: resumed Claude kept its first prompt.
 const KEY_VERSION = 'v2'
@@ -17,8 +18,9 @@ const rulesText = ({ block, name }: { block: string; name: string }): string =>
 export const botRulesKey = (rules: { block: string; name: string }): string =>
   fingerprint(`${KEY_VERSION}\n${rulesText(rules)}`)
 
-const COPY =
+const COPY = rewriteBotPromptBrand(
   '[Orca rules update: your name and the Tools and Rules below replace the earlier ones in your instructions; nothing else changes.]'
+)
 
 /** What a launch knows of the block. */
 export type BotLaunchedRules = {

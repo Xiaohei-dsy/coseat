@@ -1,5 +1,6 @@
 import type { CommandHandler } from '../dispatch/dispatch'
 import { writeStdoutLine } from '../output/stdout-line'
+import { rewriteSkillGuideBrand } from '../../shared/branding/coseat-brand'
 import { loadCanonicalGuides } from './bundled-skill-guide-table'
 import { SKILL_GUIDE_GET_HANDLER } from './skill-guide-get'
 import { createSkillMutationHandler } from './bundled-skill-install-command'
@@ -9,7 +10,7 @@ export const SKILL_HANDLERS: Record<string, CommandHandler> = {
     // Canonical sorting keeps output stable across generated-registry changes.
     const topics = (await loadCanonicalGuides()).map((guide) => ({
       name: guide.name,
-      description: guide.description.replace(/\s+/g, ' ').trim()
+      description: rewriteSkillGuideBrand(guide.description.replace(/\s+/g, ' ').trim())
     }))
     writeStdoutLine(
       json

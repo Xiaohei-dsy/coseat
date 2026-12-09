@@ -1,6 +1,7 @@
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { writeStdoutLine } from '../output/stdout-line'
+import { rewriteSkillGuideBrand } from '../../shared/branding/coseat-brand'
 import {
   loadCanonicalGuides,
   requireTopic,
@@ -107,7 +108,7 @@ async function requireReference(
   if (markdown.trim().length === 0) {
     throw new RuntimeClientError(
       'invalid_argument',
-      `Reference "${requested}" for ${guide.name} is unavailable: the Orca feature it covers is turned off on this host.`
+      `Reference "${requested}" for ${guide.name} is unavailable: the Coseat feature it covers is turned off on this host.`
     )
   }
   return { name: match.name, markdown }
@@ -152,23 +153,21 @@ export const SKILL_GUIDE_GET_HANDLER: Record<string, CommandHandler> = {
 
     if (selection.reference !== null) {
       const reference = await requireReference(guide, selection.reference, gate)
+      const markdown = rewriteSkillGuideBrand(reference.markdown)
       writeStdoutLine(
         json
-          ? JSON.stringify(
-              { name: guide.name, reference: reference.name, markdown: reference.markdown },
-              null,
-              2
-            )
-          : reference.markdown
+          ? JSON.stringify({ name: guide.name, reference: reference.name, markdown }, null, 2)
+          : markdown
       )
       return
     }
 
     const kernel = await gate(guide.markdown)
-    const markdown =
+    const rawMarkdown =
       selection.full && guide.references.length > 0
         ? composeFullGuide(kernel, await servedReferences(guide, gate))
         : kernel
+    const markdown = rewriteSkillGuideBrand(rawMarkdown)
     writeStdoutLine(
       json
         ? JSON.stringify({ name: guide.name, full: selection.full, markdown }, null, 2)

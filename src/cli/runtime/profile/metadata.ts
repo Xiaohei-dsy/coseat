@@ -1,6 +1,6 @@
 import { homedir } from 'node:os'
-import { join } from 'node:path'
 import { readFileSync, statSync } from 'node:fs'
+import { getDefaultCoseatPlatformUserDataPath } from '../../../shared/branding/coseat-paths'
 import {
   findTransport,
   getRuntimeMetadataPath,
@@ -84,19 +84,12 @@ export function getPlatformUserDataPath(
   platform: NodeJS.Platform = process.platform,
   homeDir = homedir()
 ): string {
-  if (platform === 'darwin') {
-    return join(homeDir, 'Library', 'Application Support', 'orca')
+  const resolved = getDefaultCoseatPlatformUserDataPath(platform, homeDir, process.env)
+  if (!resolved) {
+    throw new RuntimeClientError(
+      'runtime_unavailable',
+      'APPDATA is not set, so the Coseat runtime metadata path cannot be resolved.'
+    )
   }
-  if (platform === 'win32') {
-    const appData = process.env.APPDATA
-    if (!appData) {
-      throw new RuntimeClientError(
-        'runtime_unavailable',
-        'APPDATA is not set, so the Orca runtime metadata path cannot be resolved.'
-      )
-    }
-    return join(appData, 'orca')
-  }
-  // Match Electron’s packaged userData path.
-  return join(process.env.XDG_CONFIG_HOME || join(homeDir, '.config'), 'orca')
+  return resolved
 }

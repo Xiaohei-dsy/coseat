@@ -60,7 +60,10 @@ describe('bot home', () => {
       'memory'
     ])
     expect(await readFile(join(folder, 'CLAUDE.md'), 'utf8')).toBe('@AGENTS.md\n')
-    expect(await readFile(join(folder, 'AGENTS.md'), 'utf8')).toContain('You are Reviewer')
+    const agentsMd = await readFile(join(folder, 'AGENTS.md'), 'utf8')
+    expect(agentsMd).toContain('You are Reviewer, a bot that runs in Coseat.')
+    expect(agentsMd).toContain('coseat bot memory forget')
+    expect(agentsMd).not.toContain('Orca')
     expect(JSON.parse(await readFile(join(folder, 'bot.json'), 'utf8'))).toEqual({
       id: 'bot-1',
       name: 'Reviewer',
@@ -104,6 +107,13 @@ describe('bot home', () => {
     expect(await fs.reserveDirectory(folder)).toBe(true)
     expect(await fs.reserveDirectory(folder)).toBe(false)
   })
+
+  it('writes Chinese SOUL.md and MEMORY.md templates when locale is zh', async () => {
+    const folder = join(root, 'reviewer-zh')
+    await writeBotHome(fs, folder, makeBot({ name: '代码助手' }), undefined, 'zh')
+    expect(await readFile(join(folder, 'SOUL.md'), 'utf8')).toContain('在这里描述 代码助手')
+    expect(await readFile(join(folder, 'MEMORY.md'), 'utf8')).toContain('每行一条事实')
+  })
 })
 
 describe('bot folder names', () => {
@@ -134,38 +144,47 @@ describe('bot folder names', () => {
     expect(folder).toBe('a'.repeat(39))
   })
 
-  it.each(['Orca', 'orca-dev'])('keeps the %s profile on ~/.orca/bots', (profile) => {
-    const appData = join('home', 'me', 'Library', 'Application Support')
-    const home = join('home', 'me')
-    expect(botsRootFolder({ userData: join(appData, profile), appData, home })).toBe(
-      join('home', 'me', '.orca', 'bots')
-    )
-  })
+  it.each(['Coseat', 'coseat', 'coseat-dev'])(
+    'keeps the %s profile on ~/.coseat/bots',
+    (profile) => {
+      const appData = join('home', 'me', 'Library', 'Application Support')
+      const home = join('home', 'me')
+      expect(botsRootFolder({ userData: join(appData, profile), appData, home })).toBe(
+        join('home', 'me', '.coseat', 'bots')
+      )
+    }
+  )
 
   it.each([
-    ['orcad under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Orca')],
-    ['a shared-home server', join('home', 'me', '.orca-0a1b2c3d')]
-  ])('keeps %s on ~/.orca/bots', (_label, userData) => {
+    ['server under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Coseat')],
+    ['a shared-home server', join('home', 'me', '.coseat-0a1b2c3d')]
+  ])('keeps %s on ~/.coseat/bots', (_label, userData) => {
     const paths = {
       userData,
       appData: join('home', 'me', '.config'),
       home: join('home', 'me'),
       xdgDataHome: join('home', 'me', '.local', 'share')
     }
-    expect(botsRootFolder(paths)).toBe(join('home', 'me', '.orca', 'bots'))
+    expect(botsRootFolder(paths)).toBe(join('home', 'me', '.coseat', 'bots'))
   })
 
-  it('keeps an isolated data folder out of ~/.orca', () => {
-    const paths = {
-      userData: join('tmp', 'review617', 'profile'),
-      appData: join('home', 'me', 'Library', 'Application Support'),
-      home: join('home', 'me')
-    }
-    expect(botsRootFolder(paths)).toBe(join('tmp', 'review617', 'profile', 'bots'))
+  it('keeps upstream Orca and isolated data folders out of ~/.coseat', () => {
+    const appData = join('home', 'me', 'Library', 'Application Support')
+    const home = join('home', 'me')
+    expect(botsRootFolder({ userData: join(appData, 'Orca'), appData, home })).toBe(
+      join(appData, 'Orca', 'bots')
+    )
+    expect(
+      botsRootFolder({
+        userData: join('tmp', 'review617', 'profile'),
+        appData,
+        home
+      })
+    ).toBe(join('tmp', 'review617', 'profile', 'bots'))
   })
 
   it('names only the local bots root group as the Bots group', () => {
-    const root = join('home', 'me', '.orca', 'bots')
+    const root = join('home', 'me', '.coseat', 'bots')
     expect(isBotsProjectGroup({ parentPath: root, connectionId: null }, root)).toBe(true)
     expect(isBotsProjectGroup({ parentPath: root, connectionId: 'ssh-1' }, root)).toBe(false)
     expect(isBotsProjectGroup({ parentPath: join('home', 'me'), connectionId: null }, root)).toBe(

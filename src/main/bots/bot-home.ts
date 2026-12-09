@@ -2,8 +2,12 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
+import {
+  COSEAT_DEV_USER_DATA_DIR_NAME,
+  COSEAT_HOME_DOT_DIR
+} from '../../shared/branding/coseat-paths'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { BOT_MEMORY_SEED_INTRO } from '../../shared/bot-memory-lines'
+import { BOT_MEMORY_SEED_INTRO, botMemorySeedIntro } from '../../shared/bot-memory-lines'
 import type { Bot } from '../../shared/bot-types'
 import { starterSoul } from '../../shared/bot-soul'
 import { normalizeRuntimePathForComparison } from '../../shared/file-access/cross-platform-path'
@@ -90,27 +94,27 @@ export type BotsRootPaths = {
   xdgDataHome?: string
 }
 
-// A shared-home SSH server's per-machine data root, `~/.orca-<machine key prefix>`.
-const MACHINE_DATA_ROOT = /^\.orca-[a-f0-9]{8}$/u
+// A shared-home SSH server's per-machine data root, `~/.coseat-<machine key prefix>`.
+const MACHINE_DATA_ROOT = /^\.(?:coseat|orca)-[a-f0-9]{8}$/u
 
-/** The hidden Bots project group's folder: `~/.orca/bots` for every profile a real setup runs on
- *  (desktop, shared dev, orcad's defaults, shared-home servers), `<userData>/bots` for any other
- *  data folder, so isolated runs never write into the real setup. */
+/** The hidden Bots project group's folder: `~/.coseat/bots` for every Coseat profile a real setup runs on
+ *  (desktop, shared dev, server defaults, shared-home servers), `<userData>/bots` for any other
+ *  data folder, so isolated runs and upstream Orca profiles never share bots with this setup. */
 export function botsRootFolder(paths: BotsRootPaths = currentBotsRootPaths()): string {
   // Case-folded: app.setName can recase a default profile's path on case-insensitive disks.
   const comparable = (path: string) => normalizeRuntimePathForComparison(path).toLowerCase()
   const userData = comparable(paths.userData)
   const standardProfiles = [
-    join(paths.appData, 'orca'),
-    join(paths.appData, 'orca-dev'),
-    join(paths.home, '.orca'),
-    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'Orca')] : [])
+    join(paths.appData, 'coseat'),
+    join(paths.appData, COSEAT_DEV_USER_DATA_DIR_NAME),
+    join(paths.home, COSEAT_HOME_DOT_DIR),
+    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'Coseat')] : [])
   ].map(comparable)
   const machineDataRoot =
     comparable(dirname(paths.userData)) === comparable(paths.home) &&
     MACHINE_DATA_ROOT.test(basename(userData))
   return standardProfiles.includes(userData) || machineDataRoot
-    ? join(paths.home, '.orca', 'bots')
+    ? join(paths.home, COSEAT_HOME_DOT_DIR, 'bots')
     : join(paths.userData, 'bots')
 }
 
@@ -161,13 +165,13 @@ export function generatedBotHomeFiles(bot: Bot): BotHomeFile[] {
       text: [
         `# ${bot.name}`,
         '',
-        `You are ${bot.name}, a bot that runs in Orca. This folder is your home.`,
+        `You are ${bot.name}, a bot that runs in Coseat. This folder is your home.`,
         '',
         '- SOUL.md says who you are and how you work. Change it only when your owner asks.',
         '- MEMORY.md is your memory: one line per fact, details in memory/<topic>.md.',
-        `- Keep it current: date new lines, never store secrets. Remove or replace a line with \`orca bot memory forget --fact '<its words>'\` (single quotes, so the shell runs nothing in them; ${BOT_SHELL_QUOTING}); a line taken out any other way is put back.`,
+        `- Keep it current: date new lines, never store secrets. Remove or replace a line with \`coseat bot memory forget --fact '<its words>'\` (single quotes, so the shell runs nothing in them; ${BOT_SHELL_QUOTING}); a line taken out any other way is put back.`,
         '',
-        'Orca writes this file, CLAUDE.md and bot.json; edits to them are replaced.',
+        'Coseat writes this file, CLAUDE.md and bot.json; edits to them are replaced.',
         ''
       ].join('\n')
     },
@@ -199,28 +203,33 @@ export function generatedBotHomeFiles(bot: Bot): BotHomeFile[] {
 
 /** The user's own; written only when missing, so a re-created bot keeps its soul and memory. A bot
  *  made from a template or proposal starts with that soul instead of the starter. */
-export function seededBotHomeFiles(bot: Bot, soul?: string): BotHomeFile[] {
+export function seededBotHomeFiles(bot: Bot, soul?: string, locale?: string | null): BotHomeFile[] {
   return [
     {
       path: 'SOUL.md',
-      text: soul ?? starterSoul(bot.name)
+      text: soul ?? starterSoul(bot.name, locale)
     },
-    { path: 'MEMORY.md', text: BOT_MEMORY_SEED }
+    { path: 'MEMORY.md', text: botMemorySeed(locale) }
   ]
 }
 
 export const BOT_MEMORY_SEED = `# Memory\n\n${BOT_MEMORY_SEED_INTRO}\n`
+
+export function botMemorySeed(locale?: string | null): string {
+  return `# Memory\n\n${botMemorySeedIntro(locale)}\n`
+}
 
 /** Safe to repeat: seeded files are never overwritten and generated ones are written only on change. */
 export async function writeBotHome(
   fs: BotHomeFilesystem,
   folder: string,
   bot: Bot,
-  soul?: string
+  soul?: string,
+  locale?: string | null
 ): Promise<void> {
   await assertBotOwnsHome(fs, folder, bot.id)
   await fs.makeDirectory(join(folder, 'memory'))
-  for (const file of seededBotHomeFiles(bot, soul)) {
+  for (const file of seededBotHomeFiles(bot, soul, locale)) {
     await fs.writeText(join(folder, file.path), file.text, { exclusive: true })
   }
   for (const file of generatedBotHomeFiles(bot)) {

@@ -4,9 +4,12 @@ import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecy
 import { readInheritedPath } from '../../ipc/pty/host-env/path'
 import { resolvePathEnvKey } from '../../pty/environment/windows-path-segment-merge'
 import { ensureLinuxTerminalOrcaCliShimDir } from './linux-terminal-orca-cli-shim'
-import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
+import {
+  getBundledLauncherPath,
+  getLegacyBundledLauncherPath
+} from '../packaged-assets/bundled-cli-launcher-path'
 import { DEV_COMMAND_NAME } from '../installation/cli-install-constants'
-import { getProvisionedDevLauncherPath } from './cli-dev-launcher'
+import { getProvisionedDevLauncherPath, getResolvedBundledLauncherPath } from './cli-dev-launcher'
 
 export type OrcaCliChildPathOptions = {
   isPackaged: boolean
@@ -75,13 +78,30 @@ export function prependOrcaCliDirToChildPath(
         .split(pathDelimiter)
         .filter((entry) => entry.length > 0 && entry !== shimDir)
       env.PATH = [shimDir, ...inheritedEntries].join(pathDelimiter)
-      const launcher = join(shimDir, 'orca')
+      const launcher = join(shimDir, 'coseat')
       env.COSEAT_CLI_COMMAND = launcher
       env.ORCA_CLI_COMMAND = launcher
       env.ORCA_USER_DATA_PATH = opts.userDataPath
       return launcher
     }
   } else if (opts.resourcesPath && (platform === 'darwin' || platform === 'win32')) {
+    const primaryLauncher = getBundledLauncherPath(platform, opts.resourcesPath)
+    const legacyLauncher = getLegacyBundledLauncherPath(platform, opts.resourcesPath)
+    let resolvedLauncher: string | null
+    if (opts.exists) {
+      resolvedLauncher =
+        primaryLauncher && opts.exists(primaryLauncher)
+          ? primaryLauncher
+          : legacyLauncher && opts.exists(legacyLauncher)
+            ? legacyLauncher
+            : null
+    } else {
+      const cached = getResolvedBundledLauncherPath(platform, opts.resourcesPath)
+      resolvedLauncher = cached !== undefined ? cached : primaryLauncher
+    }
+    if (!resolvedLauncher) {
+      return null
+    }
     const bundledCliBin = join(opts.resourcesPath, 'bin')
     if (platform === 'darwin') {
       env.ORCA_CLI_BIN_DIR = bundledCliBin
@@ -91,7 +111,7 @@ export function prependOrcaCliDirToChildPath(
       ? `${bundledCliBin}${pathDelimiter}${inheritedPath}`
       : bundledCliBin
     // Why the native launcher on Windows: `orca.cmd` refuses message bodies cmd.exe would mangle.
-    return getBundledLauncherPath(platform, opts.resourcesPath)
+    return resolvedLauncher
   }
   return null
 }

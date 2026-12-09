@@ -40,12 +40,14 @@ import { type BotMemoryRecord, createBotMemoryRecord, tagBotMemoryFile } from '.
 import { readdGuard } from './bot-memory-readd-guard'
 
 import { writeBotTurnMemoryReceipt } from './bot-turn-memory-receipt'
+import { rewriteBotPromptBrand } from '../../shared/branding/coseat-brand'
 
 export { BOT_MEMORY_UPDATED_NOTE } from '../../shared/bots/bot-memory-updated-note'
 
 export type { BotTurnContext, BotFirstRun } from './bot-turn-context-types'
 
 const NO_FIRST_RUN: BotFirstRun = { rules: () => null, ownerTurnEnded: () => {} }
+const b = (s?: string | null) => (s ? rewriteBotPromptBrand(s) : null)
 
 export function createBotTurnContext(
   fs: Pick<BotHomeFilesystem, 'readText' | 'replaceText' | 'writeText'> &
@@ -148,7 +150,7 @@ export function createBotTurnContext(
       })
       const rules = firstRun.rules(stored.botId, sessionId)
       const skillsNow = skillsUpdate(entry)
-      const text = [rules, skillsNow?.text, unanswered?.text].filter(Boolean)
+      const text = [rules, skillsNow?.text, unanswered?.text].map(b).filter(Boolean)
       const taken = withNoteGiven(unanswered, () =>
         skillsNow ? update(sessionId, { skills: skillsNow.skills }) : undefined
       )
@@ -179,21 +181,21 @@ export function createBotTurnContext(
         ...(entry.topics ? {} : { topics })
       })
       const skillsNow = skillsUpdate(entry)
-      const rules = firstRun.rules(entry.botId, sessionId)
+      const rules = b(firstRun.rules(entry.botId, sessionId))
       const memoryNow =
         memory !== entry.memory ? botMemoryUpdateText(entry.memoryText, files.memory) : null
       const topicsNow = entry.topics ? botMemoryTopicsUpdateText(entry.topics, topics) : null
-      const others = recent && recent.key !== entry.recentChats ? recent.text : null
+      const others = recent && recent.key !== entry.recentChats ? b(recent.text) : null
       const soulNow = soul !== entry.soul ? botSoulUpdateText(files.soul) : null
       // The row names only a file that differs from what the chat last had, not a resume's resend.
-      const hadSoul = entry.soul ?? entry.lastHad.soul
-      const hadMemory = entry.memory ?? entry.lastHad.memory
       const changed: BotContextChange[] = [
-        ...(soul !== hadSoul ? ['soul' as const] : []),
-        ...((memoryNow && memory !== hadMemory) || topicsNow ? ['memory' as const] : [])
+        ...(soul !== (entry.soul ?? entry.lastHad.soul) ? ['soul' as const] : []),
+        ...((memoryNow && memory !== (entry.memory ?? entry.lastHad.memory)) || topicsNow
+          ? ['memory' as const]
+          : [])
       ]
-      const workNotes = [work, unanswered?.text].filter(Boolean)
-      const updates = [soulNow, memoryNow, topicsNow, skillsNow?.text, others].filter(Boolean)
+      const workNotes = [work, unanswered?.text].map(b).filter(Boolean)
+      const updates = [soulNow, memoryNow, topicsNow, b(skillsNow?.text), others].filter(Boolean)
       if (updates.length === 0 && !rules && workNotes.length === 0) {
         return withOrcaRules(sessionId, entry, held, null)
       }

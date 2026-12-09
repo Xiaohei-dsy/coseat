@@ -6,6 +6,9 @@ import { botMessageBody } from './bot-run-message-body'
 import { createBotTurnContext } from './bot-turn-context'
 import { HELD_BOT_RULES, TAKEN } from './bot-turn-rules.test-fixture'
 import { BOT_UNANSWERED_QUESTION_NOTE } from './bot-unanswered-question-note'
+import { rewriteBotPromptBrand } from '../../shared/branding/coseat-brand'
+
+const BRANDED_UNANSWERED_NOTE = rewriteBotPromptBrand(BOT_UNANSWERED_QUESTION_NOTE)
 
 const endedTurnCount = vi.hoisted(() => vi.fn<() => Promise<number>>())
 vi.mock('./bot-chat-session', () => ({
@@ -43,7 +46,7 @@ it.each(['plan', 'launchUpdate'] as const)(
     context.linkedSkillsLaunched('home', 'Updated project skills', false)
     const reply = botMessageBody('ship it')
     const fifth = await context[route]?.('home', reply)
-    expect(fifth?.text).toContain(BOT_UNANSWERED_QUESTION_NOTE)
+    expect(fifth?.text).toContain(BRANDED_UNANSWERED_NOTE)
     expect(fifth?.text).toContain('#7 "Which release?"')
 
     const run = botMessageBody('check', {
@@ -65,14 +68,14 @@ it.each(['plan', 'launchUpdate'] as const)(
     })
     const automated = await context[route]?.('home', run)
     expect(automated?.text).toContain('Updated project skills')
-    expect(automated?.text).not.toContain(BOT_UNANSWERED_QUESTION_NOTE)
+    expect(automated?.text).not.toContain(BRANDED_UNANSWERED_NOTE)
     expect(automated?.text).not.toContain('#7 "Which release?"')
     automated?.given(TAKEN)
 
     endedTurnCount.mockResolvedValue(5)
     const owner = await context.plan('home', reply)
     expect(owner?.text).toContain('#7 "Which release?"')
-    expect(owner?.text).not.toContain(BOT_UNANSWERED_QUESTION_NOTE)
+    expect(owner?.text).not.toContain(BRANDED_UNANSWERED_NOTE)
     expect(owner?.text).not.toContain('Updated project skills')
   }
 )

@@ -13,7 +13,10 @@ import {
   removeAppImageLegacyLiveEndpoint
 } from '../appimage/appimage-stable-launcher'
 import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
-import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
+import {
+  getBundledLauncherPath,
+  getLegacyBundledLauncherPath
+} from '../packaged-assets/bundled-cli-launcher-path'
 import { buildBareOrcaCliScript } from './linux-bare-orca-dispatcher'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 
@@ -29,7 +32,7 @@ export type LinuxTerminalOrcaCliShimOptions = {
   appImageCacheRootPath?: string
 }
 
-// Prepend only in managed PTYs so agents' bare `orca` calls reach the CLI instead of GNOME Orca.
+// Prepend only in managed PTYs so agents' bare `coseat`/`orca` calls reach the CLI instead of GNOME Orca.
 export function ensureLinuxTerminalOrcaCliShimDir(
   options: LinuxTerminalOrcaCliShimOptions
 ): string | null {
@@ -50,10 +53,11 @@ export function ensureLinuxTerminalOrcaCliShimDir(
   if (!resourcesPath) {
     return null
   }
-  const launcherPath = getBundledLauncherPath('linux', resourcesPath)
-  return launcherPath && existsSync(launcherPath)
-    ? ensureShimForLauncher(options.userDataPath, launcherPath)
-    : null
+  const launcherPath = [
+    getBundledLauncherPath('linux', resourcesPath),
+    getLegacyBundledLauncherPath('linux', resourcesPath)
+  ].find((candidate): candidate is string => Boolean(candidate && existsSync(candidate)))
+  return launcherPath ? ensureShimForLauncher(options.userDataPath, launcherPath) : null
 }
 
 function ensureAppImageShim(
@@ -67,8 +71,11 @@ function ensureAppImageShim(
   const cacheRootPath = options.appImageCacheRootPath ?? getAppImageCacheRootPath()
   removeAppImageLegacyLiveEndpoint(cacheRootPath)
 
-  const liveLauncherPath = getBundledLauncherPath('linux', resourcesPath)
-  if (!liveLauncherPath || !existsSync(liveLauncherPath)) {
+  const liveLauncherPath = [
+    getBundledLauncherPath('linux', resourcesPath),
+    getLegacyBundledLauncherPath('linux', resourcesPath)
+  ].find((candidate): candidate is string => Boolean(candidate && existsSync(candidate)))
+  if (!liveLauncherPath) {
     return null
   }
 
@@ -170,14 +177,16 @@ function ensureShimForLauncher(userDataPath: string, launcherPath: string): stri
 
 function ensureShimForScript(userDataPath: string, script: string): string | null {
   const shimDir = join(userDataPath, SHIM_DIR_NAME)
-  const shimPath = join(shimDir, 'orca')
   try {
-    if (readShim(shimPath) !== script) {
-      mkdirSync(shimDir, { recursive: true })
-      // Bash reads scripts incrementally; an in-place rewrite can run a half-old, half-new shim.
-      writeFileAtomically(shimPath, script, { mode: 0o755 })
+    mkdirSync(shimDir, { recursive: true })
+    for (const commandName of ['coseat', 'orca']) {
+      const shimPath = join(shimDir, commandName)
+      if (readShim(shimPath) !== script) {
+        // Bash reads scripts incrementally; an in-place rewrite can run a half-old, half-new shim.
+        writeFileAtomically(shimPath, script, { mode: 0o755 })
+      }
+      chmodSync(shimPath, 0o755)
     }
-    chmodSync(shimPath, 0o755)
   } catch {
     return null
   }

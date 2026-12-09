@@ -1,5 +1,6 @@
 import { mkdirSync } from 'node:fs'
 import { win32 } from 'node:path'
+import { getCoseatUserDataDirName } from '../../../shared/branding/coseat-paths'
 
 export type WindowsAppDataPathHost = {
   getPath(name: 'appData'): string
@@ -49,6 +50,6 @@ export function ensureWindowsAppDataPath(
   if (host.commandLine.hasSwitch('user-data-dir')) {
     return
   }
-  // Use Electron's own value while bypassing its unsafe provider.
-  host.setPath('userData', win32.join(appData, host.getName()))
+  // Pin packaged Windows userData to Coseat regardless of package.json's upstream name before app.setName runs.
+  host.setPath('userData', win32.join(appData, getCoseatUserDataDirName('win32')))
 }

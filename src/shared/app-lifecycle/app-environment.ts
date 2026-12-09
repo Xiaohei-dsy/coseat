@@ -18,6 +18,8 @@ export type AppEnvironment = {
   getAppMetrics(): AppProcessMetric[]
   /** OS PIDs of Chromium renderers hosting embedded browser pages, so memory/collector.ts stays Electron-free. */
   getBrowserRendererPids?(): ReadonlySet<number>
+  /** Preferred OS locales (mirrors electron `app.getPreferredSystemLanguages()`). */
+  getPreferredLocales?(): readonly string[]
 }
 
 /** Loose structural mirror of electron's ProcessMetric, so shared code stays Electron-free. */

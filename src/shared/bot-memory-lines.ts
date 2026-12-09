@@ -3,6 +3,7 @@
 
 import { botMemoryPutBack } from './bot-memory-anchors'
 import { BOT_MEMORY_FENCE, botMemoryFenceOpeners } from './bot-memory-fences'
+import { isChineseBotTemplateLocale } from './bot-soul'
 
 /** Lines of MEMORY.md a session loads at start; the rest stays on disk for the bot to read. */
 export const BOT_MEMORY_INDEX_LINE_CAP = 200
@@ -23,6 +24,16 @@ const FACT_LINE = /^(\s*[-*]\s+)(.*)$/
 /** The how-to line a new bot's MEMORY.md starts with (bot-home.ts), not a fact. */
 export const BOT_MEMORY_SEED_INTRO =
   'One line per fact, newest first. Longer notes go in memory/<topic>.md.'
+export const BOT_MEMORY_SEED_INTRO_ZH =
+  '每行一条事实，最新的写在最前。较长的笔记放在 memory/<topic>.md。'
+
+export function botMemorySeedIntro(locale?: string | null): string {
+  return isChineseBotTemplateLocale(locale) ? BOT_MEMORY_SEED_INTRO_ZH : BOT_MEMORY_SEED_INTRO
+}
+
+export function isBotMemorySeedIntro(plain: string): boolean {
+  return plain === BOT_MEMORY_SEED_INTRO || plain === BOT_MEMORY_SEED_INTRO_ZH
+}
 // Headings ("# x", never "#123"), table rows, HTML comments and rules (---, ***, ===, * * *).
 const NOT_A_FACT = /^(?:#{1,6}(?:\s|$)|\||<!--|[\s*_=:-]+$)/
 const DATED_TEXT = /^(\d{4}-\d{2}-\d{2})(?:\s*[:\u2013\u2014-]\s*|\s+)(.*)$/
@@ -74,7 +85,7 @@ export function parseBotMemoryFacts(text: string): BotMemoryFact[] {
 function factParts(raw: string): FactParts | null {
   // A list line, or any other line with words in it: every line of MEMORY.md is one fact.
   const plain = raw.trim()
-  if (plain === BOT_MEMORY_SEED_INTRO || NOT_A_FACT.test(plain) || BOT_MEMORY_FENCE.test(plain)) {
+  if (isBotMemorySeedIntro(plain) || NOT_A_FACT.test(plain) || BOT_MEMORY_FENCE.test(plain)) {
     return null
   }
   const listed = FACT_LINE.exec(raw)

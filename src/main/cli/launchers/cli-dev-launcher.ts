@@ -6,23 +6,71 @@ import {
   LEGACY_DEV_COMMAND_NAME
 } from '../installation/cli-install-constants'
 import {
+  getBundledLauncherPath,
+  getLegacyBundledLauncherPath
+} from '../packaged-assets/bundled-cli-launcher-path'
+import {
   escapeWindowsBatchValue,
   isAbsoluteForPlatform
 } from '../command-paths/cli-install-path-format'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 
 const provisionedDevLaunchers = new Map<string, string>()
+const resolvedBundledLaunchers = new Map<string, string | null>()
 
 export function getProvisionedDevLauncherPath(userDataPath: string): string | null {
   return provisionedDevLaunchers.get(userDataPath) ?? null
+}
+
+export function getResolvedBundledLauncherPath(
+  platform: NodeJS.Platform,
+  resourcesPath: string
+): string | null | undefined {
+  return resolvedBundledLaunchers.get(`${platform}:${resourcesPath}`)
+}
+
+export async function resolveBundledCliLauncherOnStartup(args: {
+  isPackaged: boolean
+  platform?: NodeJS.Platform
+  resourcesPath?: string | null
+}): Promise<string | null> {
+  const platform = args.platform ?? process.platform
+  if (!args.isPackaged || !args.resourcesPath) {
+    return null
+  }
+  const candidates = [
+    getBundledLauncherPath(platform, args.resourcesPath),
+    getLegacyBundledLauncherPath(platform, args.resourcesPath)
+  ]
+  let found: string | null = null
+  for (const candidate of candidates) {
+    if (!candidate) {
+      continue
+    }
+    const exists = await access(candidate).then(
+      () => true,
+      () => false
+    )
+    if (exists) {
+      found = candidate
+      break
+    }
+  }
+  resolvedBundledLaunchers.set(`${platform}:${args.resourcesPath}`, found)
+  return found
 }
 
 export async function provisionDevCliLauncherOnStartup(args: {
   isPackaged: boolean
   userDataPath: string
   appPath: string
+  resourcesPath?: string | null
 }): Promise<void> {
   if (args.isPackaged) {
+    await resolveBundledCliLauncherOnStartup({
+      isPackaged: true,
+      resourcesPath: args.resourcesPath ?? process.resourcesPath
+    })
     return
   }
   const launcherPath = await ensureDevLauncher({

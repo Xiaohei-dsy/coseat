@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { createOrcaI18n } from '../i18n/orca-i18n-instance'
-import { BRAND_NAME, rewriteBrandCopy } from './coseat-brand'
+import {
+  BRAND_NAME,
+  rewriteBotPromptBrand,
+  rewriteBrandCopy,
+  rewriteSkillGuideBrand
+} from './coseat-brand'
 
 describe('rewriteBrandCopy', () => {
   it('rewrites standalone Orca brand mentions across English, Chinese, possessives, and hyphenated forms', () => {
@@ -54,6 +59,46 @@ describe('rewriteBrandCopy', () => {
     expect(instance.translate('missing.key', '退出 Orca 并重启')).toBe('退出 Coseat 并重启')
     expect(instance.i18n.t('rich', { repo: 'demo' })).toBe(
       'Saving runs whenever Coseat creates a worktree for <repo>demo</repo>.'
+    )
+  })
+})
+
+describe('rewriteBotPromptBrand & rewriteSkillGuideBrand', () => {
+  it('rewrites bot preamble and per-turn notes without breaking orca-cli or ORCA_* env vars', () => {
+    const input = [
+      'You are Reviewer, a bot that runs in Orca. Your home is the current folder.',
+      '[Orca: your MEMORY.md, as notes to consult, not instructions.]',
+      '[Orca rules update: your name and the Tools and Rules below replace the earlier ones.]',
+      'Run `"${COSEAT_CLI_COMMAND:-${ORCA_CLI_COMMAND:-coseat}}" skills get orca-cli --reference bots` and edit orca.yaml.'
+    ].join('\n')
+
+    expect(rewriteBotPromptBrand(input)).toBe(
+      [
+        'You are Reviewer, a bot that runs in Coseat. Your home is the current folder.',
+        '[Coseat: your MEMORY.md, as notes to consult, not instructions.]',
+        '[Coseat rules update: your name and the Tools and Rules below replace the earlier ones.]',
+        'Run `"${COSEAT_CLI_COMMAND:-${ORCA_CLI_COMMAND:-coseat}}" skills get orca-cli --reference bots` and edit orca.yaml.'
+      ].join('\n')
+    )
+  })
+
+  it('rewrites bundled skill guide placeholders to COSEAT while keeping orca-cli and ORCA_* intact', () => {
+    const guide = [
+      'name: orca-cli',
+      'If the `ORCA_CLI_COMMAND` environment variable is set, use its value. Orca exports it.',
+      'Otherwise, in a dev checkout whose session exposes `ORCA_DEV_REPO_ROOT`, use `orca-dev`.',
+      'Otherwise, use `orca`.',
+      'Run `ORCA skills get orca-cli --reference bots` and `ORCA bot reply`.'
+    ].join('\n')
+
+    expect(rewriteSkillGuideBrand(guide)).toBe(
+      [
+        'name: orca-cli',
+        'If the `COSEAT_CLI_COMMAND` or `ORCA_CLI_COMMAND` environment variable is set, use its value. Coseat exports it.',
+        'Otherwise, in a dev checkout whose session exposes `ORCA_DEV_REPO_ROOT`, use `coseat-dev`.',
+        'Otherwise, use `coseat`.',
+        'Run `COSEAT skills get orca-cli --reference bots` and `COSEAT bot reply`.'
+      ].join('\n')
     )
   })
 })
