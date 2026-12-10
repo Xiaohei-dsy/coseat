@@ -3,14 +3,18 @@ import {
   buildCoseatFeedbackIssueUrl,
   COSEAT_GITHUB_SLUG,
   COSEAT_GITHUB_URL,
+  COSEAT_UPDATE_FEED_URL,
   DEFAULT_COSEAT_GITHUB_OWNER,
   DEFAULT_COSEAT_GITHUB_REPO,
-  resolveCoseatReleaseRepo
+  DEFAULT_COSEAT_UPDATE_FEED_URL,
+  resolveCoseatReleaseRepo,
+  resolveCoseatUpdateFeedUrl
 } from './coseat-release-config'
 
 afterEach(() => {
   delete globalThis.COSEAT_BUILD_PUBLISH_OWNER
   delete globalThis.COSEAT_BUILD_PUBLISH_REPO
+  delete globalThis.COSEAT_BUILD_UPDATE_FEED_URL
 })
 
 describe('coseat-release-config', () => {
@@ -67,5 +71,30 @@ describe('coseat-release-config', () => {
     expect(parsed.searchParams.get('body')).toContain('- Platform: darwin')
     expect(parsed.searchParams.get('body')).toContain('- OS Version: 15.2')
     expect(parsed.searchParams.get('body')).toContain('- Architecture: arm64')
+  })
+
+  it('resolves direct R2 update feed URL with build-time, runtime, disable, and protocol validation', () => {
+    expect(COSEAT_UPDATE_FEED_URL).toBe(DEFAULT_COSEAT_UPDATE_FEED_URL)
+    expect(resolveCoseatUpdateFeedUrl({ env: {} })).toBe('https://dl.coseat.chat/latest')
+
+    globalThis.COSEAT_BUILD_UPDATE_FEED_URL = 'https://cdn.example.com/coseat/latest///'
+    expect(resolveCoseatUpdateFeedUrl({ env: {} })).toBe('https://cdn.example.com/coseat/latest')
+
+    expect(
+      resolveCoseatUpdateFeedUrl({
+        env: { COSEAT_UPDATE_FEED_URL: 'https://mirror.example.com/updates/' }
+      })
+    ).toBe('https://mirror.example.com/updates')
+
+    expect(resolveCoseatUpdateFeedUrl({ env: { COSEAT_UPDATE_FEED_URL: '' } })).toBeNull()
+    expect(resolveCoseatUpdateFeedUrl({ env: { COSEAT_UPDATE_FEED_URL: 'OFF' } })).toBeNull()
+    expect(resolveCoseatUpdateFeedUrl({ url: null, env: {} })).toBeNull()
+
+    // Non-HTTP protocols must be rejected and fall back safely.
+    expect(
+      resolveCoseatUpdateFeedUrl({
+        env: { COSEAT_UPDATE_FEED_URL: 'javascript:alert(1)' }
+      })
+    ).toBe('https://cdn.example.com/coseat/latest')
   })
 })

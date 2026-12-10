@@ -1080,16 +1080,50 @@ module.exports = {
   // beforeBuild performs targeted rebuild then returns false to skip optional cpu-features.
   npmRebuild: true,
   // Prevent downstream fork builds from accidentally publishing to upstream stablyai/orca.
-  publish:
-    process.env.COSEAT_PUBLISH_OWNER && process.env.COSEAT_PUBLISH_REPO
-      ? {
-          provider: 'github',
-          owner: process.env.COSEAT_PUBLISH_OWNER,
-          repo: devChannelRepo ?? process.env.COSEAT_PUBLISH_REPO,
-          releaseType: devChannelRepo ? 'prerelease' : 'draft',
-          ...getWindowsUpdateChannelPublishOptions()
-        }
-      : null
+  publish: resolveCoseatPublishConfig()
+}
+
+function resolvePackagedDirectUpdateFeedUrl() {
+  const defaultUrl = 'https://dl.coseat.chat/latest'
+  // GitHub Actions passes empty strings for unset vars.*; treat blank as unset and require explicit "off" to disable.
+  const trimmed = process.env.COSEAT_UPDATE_FEED_URL?.trim()
+  if (!trimmed) {
+    return defaultUrl
+  }
+  if (trimmed.toLowerCase() === 'off' || trimmed.toLowerCase() === 'none') {
+    return null
+  }
+  try {
+    const parsed = new URL(trimmed)
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return `${parsed.origin}${parsed.pathname.replace(/\/+$/, '')}`
+    }
+  } catch {
+    return defaultUrl
+  }
+  return defaultUrl
+}
+
+function resolveCoseatPublishConfig() {
+  if (!process.env.COSEAT_PUBLISH_OWNER || !process.env.COSEAT_PUBLISH_REPO) {
+    return null
+  }
+  const directFeedUrl = !devChannelRepo ? resolvePackagedDirectUpdateFeedUrl() : null
+  if (directFeedUrl) {
+    return {
+      provider: 'generic',
+      url: directFeedUrl,
+      useMultipleRangeRequest: false,
+      ...getWindowsUpdateChannelPublishOptions()
+    }
+  }
+  return {
+    provider: 'github',
+    owner: process.env.COSEAT_PUBLISH_OWNER,
+    repo: devChannelRepo ?? process.env.COSEAT_PUBLISH_REPO,
+    releaseType: devChannelRepo ? 'prerelease' : 'draft',
+    ...getWindowsUpdateChannelPublishOptions()
+  }
 }
 
 // Stamp the effective channel version where node-mode CLI code can read it.

@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { tryDirectCoseatReleaseFeed } from './coseat-direct-release-feed'
 import { fetchNewerReleaseTagsWithReadiness } from './updater-prerelease-feed'
 import { fetchLatestStableReleaseTag } from './updater-latest-stable-release'
 import { holdForDaemonProtocol } from './updater-daemon-protocol-hold'
@@ -25,50 +26,39 @@ export abstract class UpdaterReleaseFeed extends UpdaterInstallExecution {
     }
   }
 
+  private get activePrereleaseFallback() {
+    const ctx = this.pendingPrereleaseFallback
+    return ctx?.retryLaunched && !ctx.fallbackResultHandled ? ctx : null
+  }
+
   protected getMissingManifestPrereleaseFallbackUserInitiated(): boolean | null {
-    if (
-      !this.pendingPrereleaseFallback?.retryLaunched ||
-      this.pendingPrereleaseFallback.fallbackResultHandled
-    ) {
-      return null
-    }
-    return this.pendingPrereleaseFallback.userInitiated
+    return this.activePrereleaseFallback?.userInitiated ?? null
   }
 
   protected markMissingManifestPrereleaseFallbackChecking(): void {
-    if (
-      !this.pendingPrereleaseFallback?.retryLaunched ||
-      this.pendingPrereleaseFallback.fallbackResultHandled
-    ) {
-      return
+    const ctx = this.activePrereleaseFallback
+    if (ctx) {
+      ctx.fallbackCheckingForUpdateSeen = true
     }
-    this.pendingPrereleaseFallback.fallbackCheckingForUpdateSeen = true
   }
 
   protected consumeMissingManifestPrereleaseFallbackResult(): { userInitiated: boolean } | null {
-    if (
-      !this.pendingPrereleaseFallback?.retryLaunched ||
-      this.pendingPrereleaseFallback.fallbackResultHandled
-    ) {
+    const ctx = this.activePrereleaseFallback
+    if (!ctx) {
       return null
     }
-    const result = { userInitiated: this.pendingPrereleaseFallback.userInitiated }
-    this.pendingPrereleaseFallback.fallbackResultHandled = true
+    const result = { userInitiated: ctx.userInitiated }
+    ctx.fallbackResultHandled = true
     this.clearPrereleaseFallbackContextIfSettled()
     return result
   }
 
   protected suppressMissingManifestPrereleaseFallbackPromiseFailure(message: string): void {
-    if (
-      !this.pendingPrereleaseFallback?.retryLaunched ||
-      this.pendingPrereleaseFallback.fallbackResultHandled
-    ) {
+    const ctx = this.activePrereleaseFallback
+    if (!ctx) {
       return
     }
-    this.pendingPrereleaseFallback.suppressedFallbackPromiseFailureKey = this.getCheckFailureKey(
-      message,
-      this.pendingPrereleaseFallback.userInitiated
-    )
+    ctx.suppressedFallbackPromiseFailureKey = this.getCheckFailureKey(message, ctx.userInitiated)
   }
 
   protected shouldSuppressMissingManifestPrereleaseFallbackEvent(
@@ -132,6 +122,24 @@ export abstract class UpdaterReleaseFeed extends UpdaterInstallExecution {
     this.configureTeamReleaseChannel(team, includePrerelease)
     this.ignoreUpdateDelayOnce = false
     const now = Date.now()
+    const direct = await tryDirectCoseatReleaseFeed(
+      variant === 'default' && !includePrerelease && !isPerfCheck && !minimumVersion,
+      currentVersion,
+      delayDays,
+      now
+    )
+    if (direct) {
+      if (attemptId === null || !this.isActiveUpdateCheckAttempt(attemptId)) {
+        return 'not-available'
+      }
+      this.delayedUpdate = direct.delayedUpdate
+      this.clearPrereleaseFallbackContext()
+      this.clearPublishingWindowLastGoodCheck()
+      if (direct.url && direct.tag) {
+        this.pinTeamApprovedReleaseFeed(direct.url, team, [direct.tag])
+      }
+      return direct.outcome
+    }
     const releaseTagsResult = await fetchNewerReleaseTagsWithReadiness(
       currentVersion,
       includePrerelease ? 2 : 1,

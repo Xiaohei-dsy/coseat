@@ -202,6 +202,7 @@ jobs:
           COSEAT_PUBLISH_OWNER: ${{ needs.plan.outputs.repo_owner }}
           COSEAT_PUBLISH_REPO: ${{ needs.plan.outputs.repo_name }}
           COSEAT_MANAGED_RELAY_URL: ${{ vars.COSEAT_MANAGED_RELAY_URL }}
+          COSEAT_UPDATE_FEED_URL: ${{ vars.COSEAT_UPDATE_FEED_URL }}
 
       - name: Ensure Electron native runtime
         run: pnpm run ensure:electron-runtime
@@ -214,6 +215,7 @@ jobs:
           COSEAT_PUBLISH_OWNER: ${{ needs.plan.outputs.repo_owner }}
           COSEAT_PUBLISH_REPO: ${{ needs.plan.outputs.repo_name }}
           COSEAT_MANAGED_RELAY_URL: ${{ vars.COSEAT_MANAGED_RELAY_URL }}
+          COSEAT_UPDATE_FEED_URL: ${{ vars.COSEAT_UPDATE_FEED_URL }}
           CSC_LINK: ${{ secrets.MAC_CERTS }}
           CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
@@ -295,6 +297,7 @@ jobs:
           COSEAT_PUBLISH_OWNER: ${{ needs.plan.outputs.repo_owner }}
           COSEAT_PUBLISH_REPO: ${{ needs.plan.outputs.repo_name }}
           COSEAT_MANAGED_RELAY_URL: ${{ vars.COSEAT_MANAGED_RELAY_URL }}
+          COSEAT_UPDATE_FEED_URL: ${{ vars.COSEAT_UPDATE_FEED_URL }}
 
       - name: Ensure Electron native runtime
         shell: bash
@@ -307,6 +310,7 @@ jobs:
           COSEAT_PUBLISH_OWNER: ${{ needs.plan.outputs.repo_owner }}
           COSEAT_PUBLISH_REPO: ${{ needs.plan.outputs.repo_name }}
           COSEAT_MANAGED_RELAY_URL: ${{ vars.COSEAT_MANAGED_RELAY_URL }}
+          COSEAT_UPDATE_FEED_URL: ${{ vars.COSEAT_UPDATE_FEED_URL }}
           COSEAT_WIN_PUBLISHER_NAME: ${{ vars.COSEAT_WIN_PUBLISHER_NAME }}
         run: |
           set -euo pipefail
@@ -339,6 +343,14 @@ jobs:
       needs.plan.outputs.tag != ''
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout R2 mirror script
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.plan.outputs.checkout_ref }}
+          sparse-checkout: |
+            config/scripts/desktop-distribution/mirror-release-to-r2.mjs
+          sparse-checkout-cone-mode: false
+
       - name: Download built desktop artifacts
         uses: actions/download-artifact@v8
         with:
@@ -454,7 +466,7 @@ jobs:
               "${draft_flag[@]}"
           fi
 
-      - name: Mirror latest desktop installers to Cloudflare R2 (optional)
+      - name: Mirror latest desktop installers and updater assets to Cloudflare R2 (optional)
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -467,20 +479,7 @@ jobs:
             exit 0
           fi
           bucket="${R2_BUCKET:-coseat-releases}"
-          for file in coseat-macos-arm64.dmg coseat-macos-x64.dmg coseat-windows-setup.exe; do
-            if [[ -f "merged-assets/$file" ]]; then
-              npx --yes wrangler@4 r2 object put "${bucket}/latest/${file}" \
-                --file "merged-assets/${file}" \
-                --content-type application/octet-stream \
-                --content-disposition "attachment; filename=\"${file}\"" \
-                --remote
-            fi
-          done
-          for manifest in latest-mac.yml latest.yml; do
-            if [[ -f "merged-assets/$manifest" ]]; then
-              npx --yes wrangler@4 r2 object put "${bucket}/latest/${manifest}" \
-                --file "merged-assets/${manifest}" \
-                --content-type text/yaml \
-                --remote
-            fi
-          done
+          node config/scripts/desktop-distribution/mirror-release-to-r2.mjs \
+            --dir merged-assets \
+            --bucket "${bucket}" \
+            --prefix latest
